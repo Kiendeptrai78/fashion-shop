@@ -133,38 +133,28 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
             ),
             const SizedBox(height: 16),
 
-            // Colorless underline sub-tab bar
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _SubTabButton(
-                      label: 'Video đang ghim (${featuredProducts.length})',
-                      selected: _activeTab == 0,
-                      onTap: () => setState(() => _activeTab = 0),
-                    ),
-                    _SubTabButton(
-                      label: 'Bình luận (${allComments.length})',
-                      badge:
-                          pendingComments > 0 ? '$pendingComments' : null,
-                      selected: _activeTab == 1,
-                      onTap: () => setState(() => _activeTab = 1),
-                    ),
-                    _SubTabButton(
-                      label: 'Khách quan tâm (${videoInterests.length})',
-                      selected: _activeTab == 2,
-                      onTap: () => setState(() => _activeTab = 2),
-                    ),
-                  ],
+            // Shared mobile glass tabs
+            ShopFilterTabs(
+              tabs: [
+                ShopFilterTab(
+                  label: adminTr('Video đang ghim'),
+                  selected: _activeTab == 0,
+                  onTap: () => setState(() => _activeTab = 0),
+                  count: featuredProducts.length,
                 ),
-              ),
+                ShopFilterTab(
+                  label: adminTr('Bình luận (${allComments.length})'),
+                  count: pendingComments,
+                  selected: _activeTab == 1,
+                  onTap: () => setState(() => _activeTab = 1),
+                ),
+                ShopFilterTab(
+                  label: adminTr('Khách quan tâm'),
+                  selected: _activeTab == 2,
+                  onTap: () => setState(() => _activeTab = 2),
+                  count: videoInterests.length,
+                ),
+              ],
             ),
             const SizedBox(height: 16),
 
@@ -209,25 +199,22 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                   hint: 'Tìm theo tên giày hoặc danh mục...',
                   onChanged: (v) => setState(() => _search = v),
                 ),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text(
-                        'Đang ghim trên Nổi bật (${allProducts.where((p) => p.isFeatured == true).length})',
-                      ),
-                      selected: _onlyFeatured,
-                      onSelected: (_) => setState(() => _onlyFeatured = true),
-                    ),
-                    ChoiceChip(
-                      label: Text(
-                        'Tất cả kho sản phẩm (${allProducts.length})',
-                      ),
-                      selected: !_onlyFeatured,
-                      onSelected: (_) => setState(() => _onlyFeatured = false),
-                    ),
-                  ],
+            ShopFilterTabs(
+              tabs: [
+                ShopFilterTab(
+                  label: adminTr('Đang ghim trên Nổi bật'),
+                  selected: _onlyFeatured,
+                  onTap: () => setState(() => _onlyFeatured = true),
+                  count: allProducts.where((p) => p.isFeatured == true).length,
                 ),
+                ShopFilterTab(
+                  label: adminTr('Tất cả kho sản phẩm'),
+                  selected: !_onlyFeatured,
+                  onTap: () => setState(() => _onlyFeatured = false),
+                  count: allProducts.length,
+                ),
+              ],
+            ),
               ],
             ),
           ),
@@ -322,8 +309,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: Text(
-                                      p.title,
+                                    child: AdminText(p.title, verbatim: true,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -342,7 +328,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              AdminText(
                                 'Giá bán: ${c.formatMoney(p.salePrice > 0 ? p.salePrice : p.price)} • Tồn kho: ${p.stock} đôi • 💬 $commentCount bình luận video',
                                 style: const TextStyle(
                                   fontSize: 12,
@@ -392,7 +378,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                           : AdminColors.inkMuted,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
+                                    AdminText(
                                       '▶️ Xem ${videos.length} video & giày',
                                       style: TextStyle(
                                         fontSize: 12,
@@ -416,11 +402,11 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         children: [
                           Switch(
                             value: isFeat,
-                            activeTrackColor: AdminColors.forest,
+
                             onChanged: (val) =>
                                 c.toggleProductFeatured(p, val),
                           ),
-                          Text(
+                          AdminText(
                             isFeat ? 'Đang Nổi bật' : 'Ẩn khỏi feed chung',
                             style: TextStyle(
                               fontSize: 12,
@@ -472,33 +458,28 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text('Tất cả (${allComments.length})'),
-                      selected: _commentFilter == 'all',
-                      onSelected: (_) =>
-                          setState(() => _commentFilter = 'all'),
-                    ),
-                    ChoiceChip(
-                      label: Text(
-                        'Chờ trả lời (${allComments.where((e) => !e.hasAdminReply).length})',
-                      ),
-                      selected: _commentFilter == 'pending',
-                      onSelected: (_) =>
-                          setState(() => _commentFilter = 'pending'),
-                    ),
-                    ChoiceChip(
-                      label: Text(
-                        'Đã phản hồi (${allComments.where((e) => e.hasAdminReply).length})',
-                      ),
-                      selected: _commentFilter == 'replied',
-                      onSelected: (_) =>
-                          setState(() => _commentFilter = 'replied'),
-                    ),
-                  ],
+            ShopFilterTabs(
+              tabs: [
+                ShopFilterTab(
+                  label: adminTr('Tất cả'),
+                  selected: _commentFilter == 'all',
+                  onTap: () => setState(() => _commentFilter = 'all'),
+                  count: allComments.length,
                 ),
+                ShopFilterTab(
+                  label: adminTr('Chờ trả lời'),
+                  selected: _commentFilter == 'pending',
+                  onTap: () => setState(() => _commentFilter = 'pending'),
+                  count: allComments.where((e) => !e.hasAdminReply).length,
+                ),
+                ShopFilterTab(
+                  label: adminTr('Đã phản hồi'),
+                  selected: _commentFilter == 'replied',
+                  onTap: () => setState(() => _commentFilter = 'replied'),
+                  count: allComments.where((e) => e.hasAdminReply).length,
+                ),
+              ],
+            ),
                 Wrap(
                   spacing: 10,
                   children: [
@@ -618,7 +599,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                 children: [
                                   Row(
                                     children: [
-                                      Text(
+                                      AdminText(
                                         cm.authorName,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w700,
@@ -640,7 +621,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                       ),
                                       const SizedBox(width: 8),
                                       if (cm.createdAt != null)
-                                        Text(
+                                        AdminText(
                                           DateFormat('dd/MM/yyyy HH:mm')
                                               .format(cm.createdAt!),
                                           style: const TextStyle(
@@ -674,7 +655,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                               color: AdminColors.sky,
                                             ),
                                             const SizedBox(width: 5),
-                                            Text(
+                                            AdminText(
                                               'Bấm xem Video & Giày: ${cm.productTitle}',
                                               style: const TextStyle(
                                                 fontSize: 11.5,
@@ -685,7 +666,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                           ],
                                         ),
                                       ),
-                                      Text(
+                                      AdminText(
                                         'Danh mục: ${c.localizeCategory(cm.categoryName)}',
                                         style: const TextStyle(
                                           fontSize: 11.5,
@@ -694,7 +675,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                         ),
                                       ),
                                       if (watchedProduct != null)
-                                        Text(
+                                        AdminText(
                                           '• Giá: ${c.formatMoney(watchedProduct.salePrice > 0 ? watchedProduct.salePrice : watchedProduct.price)}',
                                           style: const TextStyle(
                                             fontSize: 11.5,
@@ -757,7 +738,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                           color: AdminColors.surfaceMuted,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
+                        child: AdminText(
                           '"${cm.text}"',
                           style: const TextStyle(
                             fontSize: 13,
@@ -787,7 +768,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               ),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
+                                child: AdminText(
                                   'Phản hồi của VELORA: ${cm.adminReply}',
                                   style: const TextStyle(
                                     fontSize: 12.5,
@@ -886,7 +867,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AdminText(
                       'Danh sách Khách Thả tim (❤️) & Bình luận (💬) trên tab Nổi bật',
                       style: TextStyle(
                         fontSize: 14.5,
@@ -895,7 +876,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       ),
                     ),
                     SizedBox(height: 2),
-                    Text(
+                    AdminText(
                       'Bấm "⚡ Auto đẩy 3 giày tương tự" hoặc "🎯 Tự chọn nhiều sản phẩm tương tự" để mở khóa riêng trên tab Nổi bật của khách đó.',
                       style: TextStyle(
                         fontSize: 12,
@@ -967,7 +948,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                           children: [
                             Row(
                               children: [
-                                Text(
+                                AdminText(
                                   row.userName,
                                   style: const TextStyle(
                                     fontSize: 14,
@@ -977,7 +958,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                 ),
                                 if (row.userEmail.isNotEmpty) ...[
                                   const SizedBox(width: 8),
-                                  Text(
+                                  AdminText(
                                     '(${row.userEmail})',
                                     style: const TextStyle(
                                       fontSize: 12,
@@ -995,7 +976,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               ],
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            AdminText(
                               row.actionSummary,
                               style: const TextStyle(
                                 fontSize: 12.5,
@@ -1008,7 +989,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               runSpacing: 6,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const Text(
+                                const AdminText(
                                   'Đề xuất tự động cùng dòng:',
                                   style: TextStyle(
                                     fontSize: 11.5,
@@ -1024,7 +1005,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                       color: AdminColors.sageSoft,
                                       borderRadius: BorderRadius.circular(6),
                                     ),
-                                    child: Text(
+                                    child: AdminText(
                                       sim.title,
                                       style: const TextStyle(
                                         fontSize: 11,
@@ -1122,10 +1103,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                 p.categoryName.toLowerCase().contains(q);
           }).take(30).toList();
 
-          return Dialog(
-            backgroundColor: AdminColors.surface,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          return AdminDialog(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 680, maxHeight: 760),
               child: Padding(
@@ -1137,7 +1115,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text(
+                          child: AdminText(
                             'Thêm Video Quảng cáo cho Sản phẩm trên tab Nổi bật',
                             style: TextStyle(
                               fontSize: 16.5,
@@ -1158,7 +1136,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const AdminText(
                               '1. Tìm & Chọn Sản phẩm cần gắn video quảng cáo',
                               style: TextStyle(
                                 fontSize: 13,
@@ -1172,7 +1150,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                   setModalState(() => productSearch = v),
                               decoration: InputDecoration(
                                 hintText:
-                                    'Gõ tên giày để tìm nhanh trong 105 sản phẩm (VD: AeroPulse, CloudPace...)...',
+                                    adminTrNullable('Gõ tên giày để tìm nhanh trong 105 sản phẩm (VD: AeroPulse, CloudPace...)...'),
                                 prefixIcon:
                                     const Icon(Iconsax.search_normal, size: 17),
                                 isDense: true,
@@ -1198,7 +1176,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                     dense: true,
                                     selected: isSel,
                                     selectedTileColor: AdminColors.sageSoft,
-                                    title: Text(
+                                    title: AdminText(
                                       item.title,
                                       style: TextStyle(
                                         fontWeight: isSel
@@ -1207,7 +1185,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                         fontSize: 12.5,
                                       ),
                                     ),
-                                    subtitle: Text(
+                                    subtitle: AdminText(
                                       '${c.localizeCategory(item.categoryName)} • Hiện có ${VeloraReviewVideoCatalog.videosForProduct(item).length} video',
                                       style: const TextStyle(fontSize: 11),
                                     ),
@@ -1234,17 +1212,17 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
                               value: makeFeatured,
-                              activeTrackColor: AdminColors.forest,
+
                               onChanged: (v) =>
                                   setModalState(() => makeFeatured = v),
-                              title: const Text(
+                              title: const AdminText(
                                 'Hiển thị sản phẩm này trên tab Nổi bật (Featured Feed)',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              subtitle: const Text(
+                              subtitle: const AdminText(
                                 'Bật để khách hàng lướt thấy ngay trên tab Nổi bật; tắt nếu chỉ muốn mở khóa khi khách quan tâm mẫu tương tự.',
                                 style: TextStyle(fontSize: 11.5),
                               ),
@@ -1253,7 +1231,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
+                                AdminText(
                                   '2. Danh sách Video Quảng cáo (${videoUrls.length} video)',
                                   style: const TextStyle(
                                     fontSize: 13,
@@ -1316,7 +1294,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                 });
                               },
                               icon: const Icon(Icons.video_library_outlined),
-                              label: const Text('Tìm video từ Pixabay Free'),
+                              label: const AdminText('Tìm video từ Pixabay Free'),
                             ),
                             const SizedBox(height: 10),
                             Row(
@@ -1325,7 +1303,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                   child: TextField(
                                     controller: urlCtrl,
                                     decoration: InputDecoration(
-                                      hintText: 'Hoặc dán đường dẫn .mp4 URL...',
+                                      hintText: adminTrNullable('Hoặc dán đường dẫn .mp4 URL...'),
                                       isDense: true,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(10),
@@ -1358,7 +1336,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                   color: AdminColors.surfaceMuted,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Text(
+                                child: const AdminText(
                                   'Chưa có video nào được gắn. Hãy tải file .mp4 hoặc tìm video từ Pixabay ở trên.',
                                   style: TextStyle(
                                     fontSize: 12,
@@ -1385,7 +1363,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                               color: AdminColors.forest),
                                           const SizedBox(width: 8),
                                           Expanded(
-                                            child: Text(
+                                            child: AdminText(
                                               'Video #${i + 1}: ${videoUrls[i]}',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -1415,7 +1393,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.of(dialogCtx).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 10),
                         AdminPrimaryButton(
@@ -1465,9 +1443,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
 
     await showDialog<void>(
       context: context,
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: AdminColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      builder: (dialogCtx) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Padding(
@@ -1476,7 +1452,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AdminText(
                   'Trả lời bình luận video của ${record.authorName}',
                   style: const TextStyle(
                     fontSize: 16,
@@ -1485,7 +1461,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
+                AdminText(
                   'Sản phẩm: ${record.productTitle} • Bình luận: "${record.text}"',
                   style: const TextStyle(
                     fontSize: 12.5,
@@ -1496,7 +1472,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    const AdminText(
                       'Nội dung phản hồi (có thể sửa trực tiếp):',
                       style: TextStyle(
                         fontSize: 12.5,
@@ -1506,7 +1482,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     TextButton.icon(
                       onPressed: () => replyCtrl.text = autoGenerated,
                       icon: const Icon(Iconsax.magicpen, size: 14),
-                      label: const Text(
+                      label: const AdminText(
                         'Điền mẫu tự động',
                         style: TextStyle(fontSize: 12),
                       ),
@@ -1528,7 +1504,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(dialogCtx).pop(),
-                      child: const Text('Hủy'),
+                      child: const AdminText('Hủy'),
                     ),
                     const SizedBox(width: 8),
                     AdminPrimaryButton(
@@ -1600,10 +1576,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
               return aSame.compareTo(bSame);
             });
 
-          return Dialog(
-            backgroundColor: AdminColors.surface,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          return AdminDialog(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 660, maxHeight: 740),
               child: Padding(
@@ -1614,7 +1587,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             'Tung sản phẩm tương tự tới $userName',
                             style: const TextStyle(
                               fontSize: 16,
@@ -1629,7 +1602,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         ),
                       ],
                     ),
-                    Text(
+                    AdminText(
                       'Khách vừa quan tâm video: ${watchedProduct.title} (${c.localizeCategory(watchedProduct.categoryName)})',
                       style: const TextStyle(
                         fontSize: 12.5,
@@ -1645,7 +1618,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             onChanged: (v) =>
                                 setModalState(() => search = v),
                             decoration: InputDecoration(
-                              hintText: 'Tìm thêm mẫu giày để gợi ý...',
+                              hintText: adminTrNullable('Tìm thêm mẫu giày để gợi ý...'),
                               prefixIcon:
                                   const Icon(Iconsax.search_normal, size: 16),
                               isDense: true,
@@ -1688,14 +1661,14 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               dense: true,
                               value: checked,
                               activeColor: AdminColors.forest,
-                              title: Text(
+                              title: AdminText(
                                 item.title,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12.5,
                                 ),
                               ),
-                              subtitle: Text(
+                              subtitle: AdminText(
                                 '${c.localizeCategory(item.categoryName)} • ${c.formatMoney(item.salePrice > 0 ? item.salePrice : item.price)}${isSameCat ? " • ★ Cùng dòng sản phẩm" : ""}',
                                 style: TextStyle(
                                   fontSize: 11.5,
@@ -1723,7 +1696,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        const AdminText(
                           'Lời nhắn thông báo gửi kèm (tự động điền từ mẫu, có thể sửa):',
                           style: TextStyle(
                             fontSize: 12.5,
@@ -1732,7 +1705,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         ),
                         TextButton(
                           onPressed: () => msgCtrl.text = buildAutoMessage(),
-                          child: const Text(
+                          child: const AdminText(
                             'Làm mới theo mẫu tự động',
                             style: TextStyle(fontSize: 11.5),
                           ),
@@ -1754,7 +1727,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.of(dialogCtx).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 8),
                         AdminPrimaryButton(
@@ -1807,10 +1780,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
     await showDialog<void>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        builder: (ctx, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: Padding(
@@ -1823,7 +1793,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text(
+                          child: AdminText(
                             'Cấu hình & Chỉnh sửa Mẫu Tự động trên tab Nổi bật',
                             style: TextStyle(
                               fontSize: 16,
@@ -1838,7 +1808,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         ),
                       ],
                     ),
-                    const Text(
+                    const AdminText(
                       'Bạn có thể bật/tắt tự động và tùy chỉnh nội dung mẫu tự động bất cứ lúc nào. Biến hỗ trợ: {name}, {product}, {similar}, {category}.',
                       style: TextStyle(
                         fontSize: 12,
@@ -1849,16 +1819,16 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       value: autoReply,
-                      activeTrackColor: AdminColors.forest,
+
                       onChanged: (v) => setModalState(() => autoReply = v),
-                      title: const Text(
+                      title: const AdminText(
                         '1. Tự động trả lời bình luận trên video Nổi bật',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: const AdminText(
                         'Khi khách hàng bình luận video, hệ thống tự động phản hồi ngay theo mẫu dưới đây.',
                         style: TextStyle(fontSize: 11.5),
                       ),
@@ -1866,7 +1836,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        const AdminText(
                           'Mẫu tự động trả lời bình luận ({name}, {product}, {category}):',
                           style: TextStyle(
                             fontSize: 12,
@@ -1876,7 +1846,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         TextButton(
                           onPressed: () => replyTplCtrl.text =
                               defaults.templateVideoCommentReply,
-                          child: const Text(
+                          child: const AdminText(
                             'Khôi phục mẫu mặc định',
                             style: TextStyle(fontSize: 11.5),
                           ),
@@ -1896,16 +1866,16 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       value: autoPush,
-                      activeTrackColor: AdminColors.forest,
+
                       onChanged: (v) => setModalState(() => autoPush = v),
-                      title: const Text(
+                      title: const AdminText(
                         '2. Tự động mở khóa & tung nhiều sản phẩm tương tự khi khách Thả tim / Bình luận',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
                       ),
-                      subtitle: const Text(
+                      subtitle: const AdminText(
                         'Mở khóa 3 mẫu giày cùng dòng vào tab Nổi bật của riêng khách đó và gửi thông báo gợi ý.',
                         style: TextStyle(fontSize: 11.5),
                       ),
@@ -1913,7 +1883,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        const AdminText(
                           'Mẫu thông báo gợi ý giày tương tự ({name}, {product}, {similar}, {category}):',
                           style: TextStyle(
                             fontSize: 12,
@@ -1923,7 +1893,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         TextButton(
                           onPressed: () => pushTplCtrl.text =
                               defaults.templateVideoSimilarPush,
-                          child: const Text(
+                          child: const AdminText(
                             'Khôi phục mẫu mặc định',
                             style: TextStyle(fontSize: 11.5),
                           ),
@@ -1945,7 +1915,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       children: [
                         TextButton(
                           onPressed: () => Navigator.of(dialogCtx).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 8),
                         AdminPrimaryButton(
@@ -2003,74 +1973,7 @@ class _SecondaryBtn extends StatelessWidget {
         textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
       ),
       icon: Icon(icon, size: 15),
-      label: Text(label),
-    );
-  }
-}
-
-class _SubTabButton extends StatelessWidget {
-  const _SubTabButton({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.badge,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final String? badge;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 22),
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? const Color(0xFF111827) : Colors.transparent,
-              width: 2.2,
-            ),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected
-                    ? const Color(0xFF111827)
-                    : const Color(0xFF64748B),
-              ),
-            ),
-            if (badge != null) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge!,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFB91C1C),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+      label: AdminText(label),
     );
   }
 }

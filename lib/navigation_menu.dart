@@ -33,7 +33,6 @@ class NavigationMenu extends StatelessWidget {
 
     return Obx(() {
       final selectedIdx = controller.selectedIndex.value.clamp(0, 3);
-      final overVideo = selectedIdx == 1;
       final bottomGap = (mq.viewPadding.bottom - 10).clamp(12.0, double.infinity).toDouble();
       final navOccupiedHeight = 60.0 + bottomGap;
       final adjustedBottomInset = (mq.viewInsets.bottom - navOccupiedHeight)
@@ -139,25 +138,85 @@ class NavigationMenu extends StatelessWidget {
             data: bodyMedia.copyWith(
               viewInsets: bodyMedia.viewInsets.copyWith(bottom: adjustedBottomInset),
             ),
-            child: ShopTabBody(
+            child: _NavigationPages(
               index: selectedIdx,
-              backgroundColor: overVideo ? const Color(0xFF0B0E0D)
-                  : selectedIdx == 2
-                      ? (darkMode ? ShopChatBackground.darkColor : ShopChatBackground.lightColor)
-                      : null,
-              child: RepaintBoundary(
-              key: ValueKey(selectedIdx),
-              child: Padding(
-                padding: EdgeInsets.only(bottom: selectedIdx == 2 ? navOccupiedHeight : 0),
-                child: controller.screens[selectedIdx],
-              ),
-              ),
+              children: [for (var index = 0; index < controller.screens.length; index++)
+                ColoredBox(
+                  color: index == 1 ? const Color(0xFF0B0E0D)
+                      : index == 2
+                          ? (darkMode ? ShopChatBackground.darkColor : ShopChatBackground.lightColor)
+                          : (darkMode ? const Color(0xFF0D1913) : ShopGlass.pageBackground),
+                  child: RepaintBoundary(
+                    key: ValueKey(index),
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: index == 2 ? navOccupiedHeight : 0),
+                      child: controller.screens[index],
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         }),
       );
     });
   }
+}
+
+/// Mount a tab only on first visit; retain its scroll position and media player.
+class _NavigationPages extends StatefulWidget {
+  const _NavigationPages({required this.index, required this.children});
+  final int index;
+  final List<Widget> children;
+  @override
+  State<_NavigationPages> createState() => _NavigationPagesState();
+}
+
+class _NavigationPagesState extends State<_NavigationPages> {
+  late final Set<int> _visited = {widget.index};
+  int? _previous;
+  int? _entering;
+  double _direction = 1;
+
+  @override
+  void didUpdateWidget(covariant _NavigationPages oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.index == oldWidget.index) return;
+    _direction = widget.index > oldWidget.index ? 1 : -1;
+    _previous = oldWidget.index;
+    _entering = widget.index;
+    _visited.add(widget.index);
+    final target = widget.index;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _entering == target) setState(() => _entering = null);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ClipRect(child: Stack(fit: StackFit.expand,
+    children: [for (final index in _visited)
+      Offstage(
+        key: ValueKey(index),
+        offstage: index != widget.index && index != _previous,
+        child: IgnorePointer(ignoring: index != widget.index,
+            child: ExcludeSemantics(excluding: index != widget.index,
+              child: AnimatedSlide(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero : ShopTabBody.transitionDuration,
+                curve: Curves.easeOutCubic,
+                offset: index == _entering ? Offset(_direction, 0)
+                    : index == widget.index ? Offset.zero
+                    : Offset(index < widget.index ? -1 : 1, 0),
+                onEnd: () {
+                  if (mounted && _previous == index) setState(() => _previous = null);
+                },
+                child: TickerMode(enabled: index == widget.index, child: widget.children[index]),
+              ),
+            ),
+        ),
+      ),
+    ],
+  ));
 }
 
 class NavigationController extends GetxController {

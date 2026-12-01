@@ -1,5 +1,6 @@
 import 'package:fashion_business_app/admin/web/theme/admin_theme.dart';
 import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
+import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
 import 'package:fashion_business_app/data/repositories/authentication/authentication_repository.dart';
 import 'package:fashion_business_app/features/authentication/screens/login/login.dart';
 import 'package:fashion_business_app/utils/constants/admin_config.dart';
@@ -86,10 +87,8 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
     final resetEmail = TextEditingController(text: AdminConfig.adminEmail);
     final sent = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AdminColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
+      builder: (context) => ShopGlassAlertDialog(
+        title: const AdminText(
           'Khôi phục mật khẩu quản trị',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
@@ -99,7 +98,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              const AdminText(
                 'Hệ thống sẽ gửi liên kết đặt lại mật khẩu về email quản trị viên đã đăng ký trên Firebase Auth.',
                 style: TextStyle(fontSize: 13, color: AdminColors.inkSecondary, height: 1.5),
               ),
@@ -118,7 +117,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Đóng'),
+            child: const AdminText('Đóng'),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -129,7 +128,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Không gửi được email: $e')),
+                    SnackBar(content: AdminText('Không gửi được email: $e')),
                   );
                 }
               }
@@ -138,7 +137,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
               backgroundColor: AdminColors.forest,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Gửi email khôi phục'),
+            child: const AdminText('Gửi email khôi phục'),
           ),
         ],
       ),
@@ -147,7 +146,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
     if (sent == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Đã gửi liên kết đặt lại mật khẩu tới email quản trị viên.'),
+          content: AdminText('Đã gửi liên kết đặt lại mật khẩu tới email quản trị viên.'),
         ),
       );
     }
@@ -159,17 +158,9 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
     final isDesktop = width >= 940;
 
     return Theme(
-      data: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'BeVietnamPro',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AdminColors.forest,
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: Colors.transparent,
-      ),
+      data: AdminTheme.light,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AdminColors.canvas,
         body: isDesktop
             ? Row(
                 children: [
@@ -190,7 +181,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [AdminColors.forest, AdminColors.canvas],
+                    colors: [AdminColors.canvas, AdminColors.canvas],
                     stops: [0.0, 0.34],
                   ),
                 ),
@@ -243,13 +234,13 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                       TextButton.icon(
                         onPressed: () => Get.offAll(() => const LoginScreen()),
                         icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                        label: const Text('App khách', style: TextStyle(fontSize: 12)),
+                        label: const AdminText('App khách', style: TextStyle(fontSize: 12)),
                       ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              const AdminText(
                 'Đăng nhập quản trị',
                 style: TextStyle(
                   fontSize: 26,
@@ -259,7 +250,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              const AdminText(
                 'Quản lý sản phẩm, đơn hàng, thương hiệu, danh mục, banner, đánh giá và thông báo cửa hàng VELORA.',
                 style: TextStyle(
                   fontSize: 13,
@@ -284,7 +275,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                       const Icon(Iconsax.warning_2, size: 18, color: AdminColors.rose),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(
+                        child: AdminText(
                           _errorText!,
                           style: const TextStyle(
                             fontSize: 12.5,
@@ -302,8 +293,8 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Vui lòng nhập email quản trị';
-                  if (!v.contains('@')) return 'Email không hợp lệ';
+                  if (v == null || v.trim().isEmpty) return adminTr('Vui lòng nhập email quản trị');
+                  if (!v.contains('@')) return adminTr('Email không hợp lệ');
                   return null;
                 },
                 decoration: adminInputDecoration(
@@ -319,7 +310,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 validator: (v) {
-                  if (v == null || v.isEmpty) return 'Vui lòng nhập mật khẩu';
+                  if (v == null || v.isEmpty) return adminTr('Vui lòng nhập mật khẩu');
                   return null;
                 },
                 decoration: adminInputDecoration(
@@ -358,7 +349,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        const AdminText(
                           'Ghi nhớ email',
                           style: TextStyle(fontSize: 12.5, color: AdminColors.inkSecondary),
                         ),
@@ -366,7 +357,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                     ),
                     TextButton(
                       onPressed: _showResetPasswordDialog,
-                      child: const Text(
+                      child: const AdminText(
                         'Quên mật khẩu?',
                         style: TextStyle(
                           fontSize: 12.5,
@@ -401,7 +392,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
+                      : const AdminText(
                           'Đăng nhập bảng điều khiển',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                         ),
@@ -420,7 +411,7 @@ class _AdminLoginWebScreenState extends State<AdminLoginWebScreen> {
                     Icon(Iconsax.security_user, size: 17, color: AdminColors.forestLight),
                     SizedBox(width: 10),
                     Expanded(
-                      child: Text(
+                      child: AdminText(
                         'Chỉ email ${AdminConfig.adminEmail} có quyền Quản trị viên. Các email khác thuộc tài khoản Khách hàng.',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -445,39 +436,41 @@ class _AdminLoginShowcasePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AdminColors.forestDark, AdminColors.forest, Color(0xFF1F4E40)],
-        ),
-      ),
-      child: Stack(
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: ClipRRect(borderRadius: BorderRadius.circular(32), child: Stack(
+        fit: StackFit.expand,
         children: [
-          Positioned.fill(child: CustomPaint(painter: _ShowcaseRingsPainter())),
+          Image.asset('assets/images/banners/login-velora-concept.png', fit: BoxFit.cover),
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+            begin: Alignment.topCenter, end: Alignment.bottomCenter,
+            colors: [Color(0x55FAFAFB), Color(0x00FAFAFB), Color(0xF2FAFAFB)],
+            stops: [0, 0.2, 0.58],
+          ))),
           Padding(
-            padding: const EdgeInsets.all(56),
+            padding: const EdgeInsets.all(36),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                ShopGlass(radius: 20, color: const Color(0xD9FAFAFB),
+                  padding: const EdgeInsets.all(14), refraction: false,
+                  child: Row(mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: AdminColors.sage.withValues(alpha: 0.14),
+                        color: AdminColors.forest.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: AdminColors.sage.withValues(alpha: 0.35)),
+                        border: Border.all(color: AdminColors.forest.withValues(alpha: 0.16)),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
+                      child: const AdminText(
                         'V',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
-                          color: AdminColors.sage,
+                          color: AdminColors.forest,
                         ),
                       ),
                     ),
@@ -485,28 +478,28 @@ class _AdminLoginShowcasePanel extends StatelessWidget {
                     const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AdminText(
                           'VELORA',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AdminColors.ink,
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 3.5,
                           ),
                         ),
-                        Text(
-                          'Commerce Operating System',
-                          style: TextStyle(color: Colors.white60, fontSize: 12),
+                        AdminText(
+                          'Cổng quản trị cửa hàng',
+                          style: TextStyle(color: AdminColors.inkSecondary, fontSize: 12),
                         ),
                       ],
                     ),
                   ],
-                ),
-                const Spacer(),
-                const Text(
+                )),
+                const Spacer(flex: 3),
+                const AdminText(
                   'Toàn bộ cửa hàng\ntrong một giao diện.',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AdminColors.ink,
                     fontSize: 40,
                     fontWeight: FontWeight.w700,
                     height: 1.18,
@@ -514,15 +507,15 @@ class _AdminLoginShowcasePanel extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const Text(
-                  'Đồng bộ trực tiếp với Firebase Firestore & Cloudinary của ứng dụng di động VELORA theo thời gian thực.',
+                const AdminText(
+                  'Sản phẩm, đơn hàng và khách hàng. Cùng một trải nghiệm VELORA trên mọi thiết bị.',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: AdminColors.inkSecondary,
                     fontSize: 15,
                     height: 1.65,
                   ),
                 ),
-                const SizedBox(height: 36),
+                const SizedBox(height: 20),
                 const Wrap(
                   spacing: 12,
                   runSpacing: 12,
@@ -535,16 +528,16 @@ class _AdminLoginShowcasePanel extends StatelessWidget {
                     _FeatureChip(icon: Iconsax.notification, label: 'Gửi Thông báo'),
                   ],
                 ),
-                const Spacer(),
-                const Text(
-                  '© 2026 VELORA Storefront • Flutter Web Admin',
-                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                const SizedBox(height: 24),
+                const AdminText(
+                  'VELORA · Phong cách từng bước chân',
+                  style: TextStyle(color: AdminColors.inkSecondary, fontSize: 12),
                 ),
               ],
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -558,17 +551,17 @@ class _FeatureChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ShopGlass(
-      dark: true,
+      refraction: false,
       radius: 13,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: AdminColors.sage),
+          Icon(icon, size: 16, color: AdminColors.forest),
           const SizedBox(width: 8),
-          Text(
+          AdminText(
             label,
-            style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w500),
+            style: const TextStyle(color: AdminColors.ink, fontSize: 12.5, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -583,41 +576,21 @@ class _MobileBrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Column(
       children: [
-        Text(
+        AdminText(
           'VELORA',
           style: TextStyle(
-            color: Colors.white,
+            color: AdminColors.ink,
             fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: 4,
           ),
         ),
         SizedBox(height: 6),
-        Text(
+        AdminText(
           'Cổng quản trị cửa hàng',
-          style: TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: AdminColors.inkSecondary, fontSize: 13),
         ),
       ],
     );
   }
-}
-
-class _ShowcaseRingsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.05)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (var i = 0; i < 4; i++) {
-      canvas.drawCircle(
-        Offset(size.width * 0.92, size.height * 0.18),
-        size.width * (0.28 + i * 0.18),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

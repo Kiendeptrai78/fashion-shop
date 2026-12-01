@@ -6,6 +6,20 @@ const collections = {running: 'running sport', training: 'fitness workout',
   basketball: 'basketball', trail: 'hiking', lifestyle: 'skateboard sneakers',
   animals: 'cute animals', travel: 'travel', nature: 'nature waterfall',
   sports: 'sport action', city: 'city lifestyle'};
+const dailyQueries = {
+  animals: ['cute animals', 'pets', 'wildlife', 'birds'],
+  travel: ['travel', 'beach', 'mountains', 'landscape'],
+  nature: ['nature waterfall', 'forest', 'ocean', 'nature'],
+  sports: ['sport action', 'running', 'fitness', 'cycling'],
+  city: ['city lifestyle', 'city', 'street', 'urban'],
+};
+
+export function dailyCollectionQuery(id, time = Date.now()) {
+  const queries = dailyQueries[id];
+  if (!queries) return collections[id];
+  const day = Math.floor((time + 7 * 3600000) / 86400000);
+  return queries[day % queries.length];
+}
 const decode = text => JSON.parse(new TextDecoder().decode(Uint8Array.from(
   atob(text.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0))));
 
@@ -36,6 +50,7 @@ export async function isAdmin(token, env, fetcher = fetch) {
 }
 
 export function normalizeVideo(hit) {
+  if (typeof hit.duration !== 'number' || hit.duration <= 0 || hit.duration > 30) return null;
   const variants = [hit.videos?.small, hit.videos?.tiny, hit.videos?.medium]
     .filter(video => video?.url?.startsWith('https://cdn.pixabay.com/'));
   // Pixabay's "medium" can be 1440p; prefer mobile-sized original files.
@@ -104,7 +119,7 @@ export default {
       const page = Number(url.searchParams.get('page') ?? 1);
       if (!Number.isInteger(page) || page < 1 || page > 3) return json({error: 'Trang không hợp lệ.'}, 400);
       if (page > 1) return json({videos: [], page, hasMore: false});
-      const cacheKey = new Request(`${url.origin}/cached-open-movies-v1`);
+      const cacheKey = new Request(`${url.origin}/cached-open-movies-short-v2`);
       const cached = await caches.default.match(cacheKey);
       if (cached) return json(await cached.json());
       const result = {videos: await loadOpenMovies(), page: 1, hasMore: false};
@@ -114,7 +129,7 @@ export default {
     }
     const collectionId = url.pathname.slice('/collections/'.length);
     const collection = url.pathname.startsWith('/collections/') && Object.hasOwn(collections, collectionId)
-      ? collections[collectionId] : null;
+      ? dailyCollectionQuery(collectionId) : null;
     if (request.method !== 'GET' || (url.pathname !== '/videos' && !collection)) return json({error: 'Not found'}, 404);
     if (!collection && !await isAdmin((request.headers.get('Authorization') ?? '').replace(/^Bearer /, ''), env)) {
       return json({error: 'Vui lòng đăng nhập tài khoản Admin.'}, 403);
@@ -123,7 +138,7 @@ export default {
     const query = collection ?? (url.searchParams.get('q') ?? 'sneakers').trim().slice(0, 100);
     const page = Number(url.searchParams.get('page') ?? 1);
     if (!Number.isInteger(page) || page < 1 || page > (collection ? 3 : 50)) return json({error: 'Trang không hợp lệ.'}, 400);
-    const cacheKey = new Request(`${url.origin}/cached-videos-audible-v2?q=${encodeURIComponent(query)}&page=${page}`);
+    const cacheKey = new Request(`${url.origin}/cached-videos-short-v3?q=${encodeURIComponent(query)}&page=${page}`);
     const cache = caches.default;
     const saved = await cache.match(cacheKey);
     const pageResult = data => ({...data, hasMore: data.hasMore && (!collection || page < 3)});

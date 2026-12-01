@@ -5,23 +5,36 @@ import 'package:http/http.dart' as http;
 class EntertainmentVideoSource {
   static const categories = {
     'animals': 'Thú cưng', 'travel': 'Du lịch', 'nature': 'Thiên nhiên',
-    'sports': 'Thể thao', 'city': 'Nhịp sống', 'animation': 'Hoạt hình',
+    'sports': 'Thể thao', 'city': 'Nhịp sống',
   };
 
   /// The server caches each fixed collection for 24 hours; no API key in the app.
   static Future<List<Map<String, dynamic>>> load() async {
-    final pages = await Future.wait([
-      for (final category in categories.keys)
-      for (var page = 1; page <= (category == 'animation' ? 1 : 3); page++) _loadPage(category, page),
-    ]);
-    return arrange(pages.expand((page) => page).toList());
+    final today = DateTime.now();
+    final page = dailySeed(today) % 3 + 1;
+    // One rotating page per topic gets the first frame ready without waiting
+    // for all fifteen collection pages.
+    final pages = await Future.wait(categories.keys.map((category) => _loadPage(category, page)));
+    return arrange(pages.expand((page) => page).toList(), date: today);
   }
 
-  static List<Map<String, dynamic>> arrange(List<Map<String, dynamic>> videos, {Random? random}) {
+  static int dailySeed(DateTime time) {
+    final day = time.toUtc().add(const Duration(hours: 7));
+    return day.year * 10000 + day.month * 100 + day.day;
+  }
+
+  static bool isShortVideo(Map<String, dynamic> video) {
+    final seconds = video['duration'];
+    return seconds is num && seconds > 0 && seconds <= 30;
+  }
+
+  static List<Map<String, dynamic>> arrange(List<Map<String, dynamic>> videos,
+      {Random? random, DateTime? date}) {
     final seen = <String>{};
-    final unique = videos.where((video) => seen.add(video['url'].toString())).toList();
-    unique.shuffle(random);
-    // Genuine sound first; shuffle within each group on every new feed load.
+    final unique = videos.where((video) => isShortVideo(video) &&
+        seen.add(video['url'].toString())).toList();
+    unique.shuffle(random ?? Random(dailySeed(date ?? DateTime.now())));
+    // Stable within a day, different next day; genuine sound stays prioritized.
     return [
       ...unique.where((video) => video['audiblePreview'] == true),
       ...unique.where((video) => video['audiblePreview'] != true),

@@ -36,7 +36,7 @@ class AdminWebController extends GetxController {
 
   final activeSection = AdminSection.dashboard.obs;
   final showVnd = true.obs;
-  final isVi = true.obs;
+  final isVi = (Get.locale?.languageCode != 'en').obs;
   final isLoading = false.obs;
   final isRefreshing = false.obs;
   final errorMessage = ''.obs;
@@ -50,6 +50,7 @@ class AdminWebController extends GetxController {
 
   void setLanguage(bool vi) {
     isVi.value = vi;
+    Get.updateLocale(Locale(vi ? 'vi' : 'en'));
     if (Get.isRegistered<ShopLocale>()) {
       Get.find<ShopLocale>().change(vi ? 'vi' : 'en');
     }

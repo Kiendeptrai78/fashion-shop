@@ -124,14 +124,14 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                     OutlinedButton.icon(
                       onPressed: _openStockHistoryDialog,
                       icon: const Icon(Iconsax.receipt_text, size: 16),
-                      label: Text(
+                      label: AdminText(
                         vi
                             ? 'Phiếu nhập (${widget.controller.stockReceipts.length})'
                             : 'Receipts (${widget.controller.stockReceipts.length})',
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111827),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        foregroundColor: AdminColors.ink,
+                        side: const BorderSide(color: AdminColors.borderStrong),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -144,10 +144,10 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                     OutlinedButton.icon(
                       onPressed: () => _openProductEditor(),
                       icon: const Icon(Iconsax.add_circle, size: 16),
-                      label: Text(vi ? 'Thêm mới' : 'Add Product'),
+                      label: AdminText(vi ? 'Thêm mới' : 'Add Product'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111827),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        foregroundColor: AdminColors.ink,
+                        side: const BorderSide(color: AdminColors.borderStrong),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -156,14 +156,9 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                 ),
                 const SizedBox(height: 16),
 
-                // Clean Filter Bar (colorless underline tabs + search + category dropdown)
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
+                // Shared mobile tabs, search and category filter
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -174,92 +169,51 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                             all.where((p) => p.isDiscontinued).length;
                         final lowCount =
                             widget.controller.lowStockProducts.length;
-                        Widget buildTab({
-                          required String label,
-                          required bool selected,
-                          required VoidCallback onTap,
-                        }) {
-                          return InkWell(
-                            onTap: onTap,
-                            child: Container(
-                              margin: const EdgeInsets.only(right: 22),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: selected
-                                        ? const Color(0xFF111827)
-                                        : Colors.transparent,
-                                    width: 2.2,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                label,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: selected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: selected
-                                      ? const Color(0xFF111827)
-                                      : const Color(0xFF64748B),
-                                ),
-                              ),
+                        return ShopFilterTabs(
+                          tabs: [
+                            ShopFilterTab(
+                              label: adminTr(vi ? 'Tất cả' : 'All'),
+                              selected: _sellingTab == 'all',
+                              onTap:
+                                  () => setState(() {
+                                    _sellingTab = 'all';
+                                    _onlyLowStock = false;
+                                  }),
+                              count: all.length,
                             ),
-                          );
-                        }
-
-                        return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: [
-                              buildTab(
-                                label: vi
-                                    ? 'Tất cả (${all.length})'
-                                    : 'All (${all.length})',
-                                selected: _sellingTab == 'all',
-                                onTap: () => setState(() {
-                                  _sellingTab = 'all';
-                                  _onlyLowStock = false;
-                                }),
-                              ),
-                              buildTab(
-                                label: vi
-                                    ? 'Đang bán ($activeCount)'
-                                    : 'Active ($activeCount)',
-                                selected: _sellingTab == 'active',
-                                onTap: () => setState(() {
-                                  _sellingTab = 'active';
-                                  _onlyLowStock = false;
-                                }),
-                              ),
-                              buildTab(
-                                label: vi
-                                    ? 'Sắp hết ($lowCount)'
-                                    : 'Low Stock ($lowCount)',
-                                selected:
-                                    _sellingTab == 'lowStock' || _onlyLowStock,
-                                onTap: () => setState(() {
-                                  _sellingTab = 'lowStock';
-                                  _onlyLowStock = true;
-                                }),
-                              ),
-                              buildTab(
-                                label: vi
-                                    ? 'Ngừng bán ($discontinuedCount)'
-                                    : 'Discontinued ($discontinuedCount)',
-                                selected: _sellingTab == 'discontinued',
-                                onTap: () => setState(() {
-                                  _sellingTab = 'discontinued';
-                                  _onlyLowStock = false;
-                                }),
-                              ),
-                            ],
-                          ),
+                            ShopFilterTab(
+                              label: adminTr(vi ? 'Đang bán' : 'Active'),
+                              selected: _sellingTab == 'active',
+                              onTap:
+                                  () => setState(() {
+                                    _sellingTab = 'active';
+                                    _onlyLowStock = false;
+                                  }),
+                              count: activeCount,
+                            ),
+                            ShopFilterTab(
+                              label: adminTr(vi ? 'Sắp hết' : 'Low Stock'),
+                              selected: _sellingTab == 'lowStock' || _onlyLowStock,
+                              onTap:
+                                  () => setState(() {
+                                    _sellingTab = 'lowStock';
+                                    _onlyLowStock = true;
+                                  }),
+                              count: lowCount,
+                            ),
+                            ShopFilterTab(
+                              label: adminTr(vi ? 'Ngừng bán' : 'Discontinued'),
+                              selected: _sellingTab == 'discontinued',
+                              onTap:
+                                  () => setState(() {
+                                    _sellingTab = 'discontinued';
+                                    _onlyLowStock = false;
+                                  }),
+                              count: discontinuedCount,
+                            ),
+                          ],
                         );
                       }),
-                      const Divider(height: 1, color: Color(0xFFF1F5F9)),
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 12,
@@ -282,7 +236,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                               items: [
                                 DropdownMenuItem(
                                   value: '',
-                                  child: Text(
+                                  child: AdminText(
                                     vi
                                         ? 'Tất cả (${all.length})'
                                         : 'All (${all.length})',
@@ -297,7 +251,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                       widget.controller.localizeCategory(c.name);
                                   return DropdownMenuItem(
                                     value: c.id,
-                                    child: Text(
+                                    child: AdminText(
                                       '$label ($count)',
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -342,12 +296,12 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                               dataRowMinHeight: 68,
                               dataRowMaxHeight: 76,
                               columns: [
-                                DataColumn(label: Text(vi ? 'Sản phẩm' : 'Product', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text(vi ? 'Danh mục' : 'Category', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text(vi ? 'Giá bán' : 'Price', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text(vi ? 'Tồn kho' : 'Stock', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text(vi ? 'Trạng thái' : 'Status', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text(vi ? 'Thao tác' : 'Actions', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Sản phẩm' : 'Product', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Danh mục' : 'Category', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Giá bán' : 'Price', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Tồn kho' : 'Stock', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Trạng thái' : 'Status', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText(vi ? 'Thao tác' : 'Actions', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
                               ],
                               rows: filtered.map((product) {
                                 final hasSale =
@@ -373,8 +327,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                               mainAxisAlignment: MainAxisAlignment.center,
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Text(
-                                                  product.title,
+                                                AdminText(product.title, verbatim: true,
                                                   softWrap: true,
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.w700,
@@ -385,7 +338,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                                         : null,
                                                   ),
                                                 ),
-                                                Text(
+                                                AdminText(
                                                   product.id,
                                                   softWrap: true,
                                                   style: const TextStyle(
@@ -399,7 +352,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                         ],
                                       ),
                                     )),
-                                    DataCell(Text(
+                                    DataCell(AdminText(
                                       product.categoryName.isNotEmpty
                                           ? widget.controller.localizeCategory(product.categoryName)
                                           : '—',
@@ -409,7 +362,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
+                                        AdminText(
                                           widget.controller.formatMoney(
                                               hasSale ? product.salePrice : product.price),
                                           style: const TextStyle(
@@ -419,7 +372,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                           ),
                                         ),
                                         if (hasSale)
-                                          Text(
+                                          AdminText(
                                             widget.controller.formatMoney(product.price),
                                             style: const TextStyle(
                                               fontSize: 11,
@@ -476,7 +429,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                           child: FilledButton.tonalIcon(
                                             onPressed: () => _openRestockDialog(product: product),
                                             icon: const Icon(Iconsax.box_add, size: 14),
-                                            label: Text(vi ? 'Theo size' : 'By Size', style: const TextStyle(fontSize: 11.5)),
+                                            label: AdminText(vi ? 'Theo size' : 'By Size', style: const TextStyle(fontSize: 11.5)),
                                             style: FilledButton.styleFrom(
                                               backgroundColor: AdminColors.sageSoft,
                                               foregroundColor: AdminColors.forest,
@@ -496,7 +449,7 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                                 : Icons.block_rounded,
                                             size: 13,
                                           ),
-                                          label: Text(
+                                          label: AdminText(
                                             isDisc
                                                 ? (vi ? 'Mở bán lại' : 'Re-list')
                                                 : (vi ? 'Ngừng bán' : 'Discontinue'),
@@ -525,14 +478,14 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                         const SizedBox(width: 2),
                                         IconButton(
                                           visualDensity: VisualDensity.compact,
-                                          tooltip: 'Chỉnh sửa sản phẩm',
+                                          tooltip: adminTrNullable('Chỉnh sửa sản phẩm'),
                                           onPressed: () =>
                                               _openProductEditor(existing: product),
                                           icon: const Icon(Iconsax.edit_2, size: 17, color: AdminColors.forest),
                                         ),
                                         IconButton(
                                           visualDensity: VisualDensity.compact,
-                                          tooltip: 'Xóa hẳn khỏi kho',
+                                          tooltip: adminTrNullable('Xóa hẳn khỏi kho'),
                                           onPressed: () async {
                                             final ok = await showAdminConfirmDialog(
                                               context,
@@ -785,7 +738,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi tải video lên Cloudinary: $e')),
+          SnackBar(content: AdminText('Lỗi tải video lên Cloudinary: $e')),
         );
       }
     } finally {
@@ -798,7 +751,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
     if (_images.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Vui lòng tải lên ít nhất 1 hình ảnh cho sản phẩm.'),
+          content: AdminText('Vui lòng tải lên ít nhất 1 hình ảnh cho sản phẩm.'),
         ),
       );
       return;
@@ -867,9 +820,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
     final previewPriceUsd = _parsePriceToUsd(_priceCtrl.text);
     final allColors = {..._presetColors, ..._selectedColors}.toList();
 
-    return Dialog(
-      backgroundColor: AdminColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AdminDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 840, maxHeight: 840),
         child: Column(
@@ -883,7 +834,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AdminText(
                       _isNew ? 'Thêm sản phẩm mới' : 'Chỉnh sửa: ${widget.existing!.title}',
                       style: const TextStyle(
                         fontSize: 18,
@@ -944,7 +895,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: Text(
+                                  child: AdminText(
                                     'Video quảng cáo sản phẩm (${_videos.length} video — hiển thị trên VELORA Reels kiểu TikTok)',
                                     style: const TextStyle(
                                       fontSize: 13.5,
@@ -962,7 +913,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                           child: CircularProgressIndicator(strokeWidth: 2),
                                         )
                                       : const Icon(Iconsax.video_add, size: 16),
-                                  label: Text(
+                                  label: AdminText(
                                     _uploadingVideos
                                         ? 'Đang tải lên...'
                                         : 'Thêm 1 hoặc nhiều Video (MP4)',
@@ -1000,7 +951,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                         const SizedBox(width: 6),
                                         ConstrainedBox(
                                           constraints: const BoxConstraints(maxWidth: 190),
-                                          child: Text(
+                                          child: AdminText(
                                             'Video #${vIdx + 1}: $fileName',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -1050,7 +1001,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                         items: categories
                             .map((c) => DropdownMenuItem(
                                   value: c.id,
-                                  child: Text(c.name, overflow: TextOverflow.ellipsis),
+                                  child: AdminText(c.name, overflow: TextOverflow.ellipsis),
                                 ))
                             .toList(),
                         onChanged: (v) => setState(() => _selectedCategoryId = v ?? ''),
@@ -1104,7 +1055,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
-                        child: Text(
+                        child: AdminText(
                           _inputInVnd
                               ? 'Giá hiển thị: ${formatShopMoney(previewPriceUsd, language: 'vi')} (≈ ${formatShopMoney(previewPriceUsd, language: 'en')})'
                               : 'Quy đổi VNĐ trên app: ${formatShopMoney(previewPriceUsd, language: 'vi')}',
@@ -1133,10 +1084,10 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                             children: [
                               Switch(
                                 value: _isFeatured,
-                                activeColor: AdminColors.forest,
+
                                 onChanged: (v) => setState(() => _isFeatured = v),
                               ),
-                              const Text('Sản phẩm nổi bật',
+                              const AdminText('Sản phẩm nổi bật',
                                   style: TextStyle(fontSize: 13)),
                             ],
                           ),
@@ -1145,10 +1096,10 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                             children: [
                               Switch(
                                 value: _isVariable,
-                                activeColor: AdminColors.forest,
+
                                 onChanged: (v) => setState(() => _isVariable = v),
                               ),
-                              const Text('Có biến thể (Màu / Size)',
+                              const AdminText('Có biến thể (Màu / Size)',
                                   style: TextStyle(fontSize: 13)),
                             ],
                           ),
@@ -1158,11 +1109,11 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                               children: [
                                 Switch(
                                   value: _sendNotification,
-                                  activeColor: AdminColors.forest,
+
                                   onChanged: (v) =>
                                       setState(() => _sendNotification = v),
                                 ),
-                                const Text('Thông báo khách thích danh mục này',
+                                const AdminText('Thông báo khách thích danh mục này',
                                     style: TextStyle(fontSize: 13)),
                               ],
                             ),
@@ -1184,7 +1135,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                               Row(
                                 children: [
                                   const Expanded(
-                                    child: Text(
+                                    child: AdminText(
                                       'Chọn Màu sắc & Kích cỡ (chạm để bật/tắt)',
                                       style: TextStyle(
                                         fontSize: 14,
@@ -1196,12 +1147,12 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                   OutlinedButton.icon(
                                     onPressed: _generateVariationsFromAttributes,
                                     icon: const Icon(Iconsax.magicpen, size: 15),
-                                    label: const Text('Tạo bảng biến thể'),
+                                    label: const AdminText('Tạo bảng biến thể'),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              const Text(
+                              const AdminText(
                                 'Màu sắc',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -1217,7 +1168,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                 children: [
                                   for (final color in allColors)
                                     FilterChip(
-                                      label: Text(
+                                      label: AdminText(
                                         color,
                                         style: TextStyle(
                                           fontSize: 12,
@@ -1247,7 +1198,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                       onSubmitted: (_) => _addCustomColor(),
                                       style: const TextStyle(fontSize: 12),
                                       decoration: InputDecoration(
-                                        hintText: '+ Thêm màu...',
+                                        hintText: adminTrNullable('+ Thêm màu...'),
                                         isDense: true,
                                         contentPadding:
                                             const EdgeInsets.symmetric(
@@ -1268,7 +1219,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                 ],
                               ),
                               const SizedBox(height: 14),
-                              const Text(
+                              const AdminText(
                                 'Kích cỡ (Size)',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -1283,7 +1234,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                 children: [
                                   for (final size in _presetSizes)
                                     FilterChip(
-                                      label: Text(
+                                      label: AdminText(
                                         size,
                                         style: TextStyle(
                                           fontSize: 12,
@@ -1309,7 +1260,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                 ],
                               ),
                               const SizedBox(height: 14),
-                              Text(
+                              AdminText(
                                 'Hiện có ${_variations.length} biến thể • Tổng tồn kho: ${_variations.fold<int>(0, (s, v) => s + v.stock)}',
                                 style: const TextStyle(
                                   fontSize: 12,
@@ -1341,11 +1292,11 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                           borderRadius: 7,
                                           fit: BoxFit.contain,
                                         ),
-                                        title: Text(label,
+                                        title: AdminText(label,
                                             style: const TextStyle(
                                                 fontSize: 12.5,
                                                 fontWeight: FontWeight.w600)),
-                                        subtitle: Text(
+                                        subtitle: AdminText(
                                           'Giá: ${widget.controller.formatMoney(v.price)} • Kho: ${v.stock}',
                                           style: const TextStyle(fontSize: 11.5),
                                         ),
@@ -1353,7 +1304,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             IconButton(
-                                              tooltip: 'Giảm kho',
+                                              tooltip: adminTrNullable('Giảm kho'),
                                               icon: const Icon(
                                                   Icons.remove_circle_outline,
                                                   size: 18),
@@ -1366,7 +1317,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                               }),
                                             ),
                                             IconButton(
-                                              tooltip: 'Tăng kho',
+                                              tooltip: adminTrNullable('Tăng kho'),
                                               icon: const Icon(
                                                   Icons.add_circle_outline,
                                                   size: 18),
@@ -1379,7 +1330,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                                               }),
                                             ),
                                             IconButton(
-                                              tooltip: 'Xóa biến thể',
+                                              tooltip: adminTrNullable('Xóa biến thể'),
                                               icon: const Icon(Iconsax.trash,
                                                   size: 16,
                                                   color: AdminColors.rose),
@@ -1419,7 +1370,7 @@ class _ProductEditorDialogState extends State<_ProductEditorDialog> {
                 children: [
                   OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Hủy'),
+                    child: const AdminText('Hủy'),
                   ),
                   const SizedBox(width: 12),
                   AdminPrimaryButton(
@@ -1559,7 +1510,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
     final added = _totalAdded;
     if (added <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng nhập số lượng hàng bổ sung (> 0).')),
+        const SnackBar(content: AdminText('Vui lòng nhập số lượng hàng bổ sung (> 0).')),
       );
       return;
     }
@@ -1605,9 +1556,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
       return label.contains(varQuery) || v.id.toLowerCase().contains(varQuery);
     }).toList();
 
-    return Dialog(
-      backgroundColor: AdminColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AdminDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760, maxHeight: 860),
         child: Column(
@@ -1634,11 +1583,11 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AdminText(
                           'Phiếu Nhập hàng / Bổ sung tồn kho',
                           style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700),
                         ),
-                        Text(
+                        AdminText(
                           'Tìm kiếm nhanh mẫu giày, lọc theo danh mục hoặc tồn kho thấp để nhập hàng.',
                           style: TextStyle(fontSize: 12, color: AdminColors.inkSecondary),
                         ),
@@ -1687,7 +1636,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                       bgColor: Colors.white,
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
+                                    AdminText(
                                       _categoryLabel(_product),
                                       style: const TextStyle(
                                         fontSize: 11.5,
@@ -1698,7 +1647,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                   ],
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
+                                AdminText(
                                   _product.title,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
@@ -1707,7 +1656,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                Text(
+                                AdminText(
                                   'Tồn kho: ${_product.stock} đôi  →  $newStock đôi (+$added)',
                                   style: const TextStyle(
                                     fontSize: 12.5,
@@ -1727,7 +1676,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                   : Iconsax.search_normal_1,
                               size: 16,
                             ),
-                            label: Text(_showProductPicker ? 'Thu gọn' : 'Đổi sản phẩm'),
+                            label: AdminText(_showProductPicker ? 'Thu gọn' : 'Đổi sản phẩm'),
                           ),
                         ],
                       ),
@@ -1765,40 +1714,29 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  ChoiceChip(
-                                    label: Text('Tất cả (${allProducts.length})'),
-                                    selected: _stockFilter == 'all',
-                                    onSelected: (_) =>
-                                        setState(() => _stockFilter = 'all'),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  ChoiceChip(
-                                    label: Text('Tồn thấp ≤15 ($lowStockCount)'),
-                                    selected: _stockFilter == 'low',
-                                    onSelected: (_) =>
-                                        setState(() => _stockFilter = 'low'),
-                                  ),
-                                  ...categories.map((cat) {
-                                    final count = allProducts
-                                        .where((p) => p.categoryId == cat.id)
-                                        .length;
-                                    if (count == 0) return const SizedBox.shrink();
-                                    return Padding(
-                                      padding: const EdgeInsets.only(left: 6),
-                                      child: ChoiceChip(
-                                        label: Text('${cat.name} ($count)'),
-                                        selected: _stockFilter == cat.id,
-                                        onSelected: (_) =>
-                                            setState(() => _stockFilter = cat.id),
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
+                            ShopFilterTabs(
+                              tabs: [
+                                ShopFilterTab(
+                                  label: adminTr('Tất cả'),
+                                  count: allProducts.length,
+                                  selected: _stockFilter == 'all',
+                                  onTap: () => setState(() => _stockFilter = 'all'),
+                                ),
+                                ShopFilterTab(
+                                  label: adminTr('Tồn thấp ≤15'),
+                                  count: lowStockCount,
+                                  selected: _stockFilter == 'low',
+                                  onTap: () => setState(() => _stockFilter = 'low'),
+                                ),
+                                for (final cat in categories)
+                                  if (allProducts.any((p) => p.categoryId == cat.id))
+                                    ShopFilterTab(
+                                      label: adminTr(cat.name),
+                                      count: allProducts.where((p) => p.categoryId == cat.id).length,
+                                      selected: _stockFilter == cat.id,
+                                      onTap: () => setState(() => _stockFilter = cat.id),
+                                    ),
+                              ],
                             ),
                             const SizedBox(height: 10),
                             ConstrainedBox(
@@ -1807,7 +1745,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                   ? Container(
                                       padding: const EdgeInsets.symmetric(vertical: 22),
                                       alignment: Alignment.center,
-                                      child: const Text(
+                                      child: const AdminText(
                                         'Không tìm thấy mẫu giày nào khớp từ khóa.',
                                         style: TextStyle(
                                           fontSize: 12.5,
@@ -1860,7 +1798,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                                     crossAxisAlignment:
                                                         CrossAxisAlignment.start,
                                                     children: [
-                                                      Text(
+                                                      AdminText(
                                                         item.title,
                                                         style: TextStyle(
                                                           fontSize: 13,
@@ -1870,7 +1808,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                                           color: AdminColors.ink,
                                                         ),
                                                       ),
-                                                      Text(
+                                                      AdminText(
                                                         '${_categoryLabel(item)} • Mã: ${item.id}',
                                                         style: const TextStyle(
                                                           fontSize: 11,
@@ -1916,7 +1854,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                       Row(
                         children: [
                           const Expanded(
-                            child: Text(
+                            child: AdminText(
                               'Nhập số lượng theo từng Màu / Size',
                               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                             ),
@@ -1924,16 +1862,16 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                           TextButton(
                             onPressed: () =>
                                 _fillAllVariations(5, subset: filteredVariations),
-                            child: const Text('+5 size đang lọc'),
+                            child: const AdminText('+5 size đang lọc'),
                           ),
                           TextButton(
                             onPressed: () =>
                                 _fillAllVariations(10, subset: filteredVariations),
-                            child: const Text('+10 size đang lọc'),
+                            child: const AdminText('+10 size đang lọc'),
                           ),
                           TextButton(
                             onPressed: _resetAllVariations,
-                            child: const Text('Đặt lại 0'),
+                            child: const AdminText('Đặt lại 0'),
                           ),
                         ],
                       ),
@@ -1980,12 +1918,12 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(
+                                        AdminText(
                                           label.isNotEmpty ? label : 'Biến thể #${v.id}',
                                           style: const TextStyle(
                                               fontSize: 13, fontWeight: FontWeight.w600),
                                         ),
-                                        Text(
+                                        AdminText(
                                           'Hiện còn: ${v.stock} đôi',
                                           style: TextStyle(
                                             fontSize: 11.5,
@@ -2024,7 +1962,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                         spacing: 8,
                         children: [5, 10, 20, 50].map((n) {
                           return ActionChip(
-                            label: Text('+$n đôi'),
+                            label: AdminText('+$n đôi'),
                             onPressed: () {
                               final cur = int.tryParse(_singleAddCtrl.text.trim()) ?? 0;
                               setState(() => _singleAddCtrl.text = '${cur + n}');
@@ -2071,12 +2009,12 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                     const SizedBox(height: 10),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      activeColor: AdminColors.forest,
-                      title: const Text(
+
+                      title: const AdminText(
                         'Gửi thông báo "Hàng đã về kho" cho khách quan tâm',
                         style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                       ),
-                      subtitle: const Text(
+                      subtitle: const AdminText(
                         'Tự động gửi tới khách thích danh mục hoặc từng hỏi AI về dòng giày này.',
                         style: TextStyle(fontSize: 11.5, color: AdminColors.inkMuted),
                       ),
@@ -2097,7 +2035,7 @@ class _RestockProductDialogState extends State<_RestockProductDialog> {
                 children: [
                   OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                    child: const Text('Hủy'),
+                    child: const AdminText('Hủy'),
                   ),
                   const SizedBox(width: 10),
                   AdminPrimaryButton(
@@ -2144,9 +2082,7 @@ class _StockHistoryDialogState extends State<_StockHistoryDialog> {
           r.note.toLowerCase().contains(q);
     }).toList();
 
-    return Dialog(
-      backgroundColor: AdminColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AdminDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720, maxHeight: 740),
         child: Column(
@@ -2159,7 +2095,7 @@ class _StockHistoryDialogState extends State<_StockHistoryDialog> {
               child: Row(
                 children: [
                   const Expanded(
-                    child: Text(
+                    child: AdminText(
                       'Lịch sử Phiếu nhập kho',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                     ),
@@ -2225,20 +2161,20 @@ class _StockHistoryDialogState extends State<_StockHistoryDialog> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    AdminText(
                                       r.productTitle,
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w700, fontSize: 13.5),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
+                                    AdminText(
                                       'Tồn: ${r.previousStock} → ${r.newStock} đôi'
                                       '${r.supplier.isNotEmpty ? ' • NCC: ${r.supplier}' : ''}',
                                       style: const TextStyle(
                                           fontSize: 12, color: AdminColors.inkSecondary),
                                     ),
                                     if (r.note.isNotEmpty)
-                                      Text(
+                                      AdminText(
                                         r.note,
                                         style: const TextStyle(
                                             fontSize: 11.5, color: AdminColors.inkMuted),
@@ -2256,7 +2192,7 @@ class _StockHistoryDialogState extends State<_StockHistoryDialog> {
                                   ),
                                   if (r.createdAt != null) ...[
                                     const SizedBox(height: 4),
-                                    Text(
+                                    AdminText(
                                       DateFormat('dd/MM/yyyy HH:mm').format(r.createdAt!),
                                       style: const TextStyle(
                                           fontSize: 11, color: AdminColors.inkMuted),
@@ -2336,7 +2272,7 @@ class _InlineQuickRestockBoxState extends State<_InlineQuickRestockBox> {
               color: AdminColors.ink,
             ),
             decoration: InputDecoration(
-              hintText: '+SL',
+              hintText: adminTrNullable('+SL'),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               filled: true,
@@ -2374,7 +2310,7 @@ class _InlineQuickRestockBoxState extends State<_InlineQuickRestockBox> {
                       color: Colors.white,
                     ),
                   )
-                : const Text(
+                : const AdminText(
                     '+ Nhập',
                     style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
                   ),

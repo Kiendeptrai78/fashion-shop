@@ -656,7 +656,6 @@ class _CouponsScreenState extends State<CouponsScreen> {
                                   color: _ink,
                                 ),
                               ),
-                              const SizedBox(height: 12),
                               GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),

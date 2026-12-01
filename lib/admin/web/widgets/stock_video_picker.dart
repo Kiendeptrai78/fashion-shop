@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:fashion_business_app/admin/web/theme/admin_theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -52,22 +53,23 @@ class _StockVideoPickerState extends State<_StockVideoPicker> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog(child: SizedBox(width: 780, height: 680,
+  Widget build(BuildContext context) => AdminDialog(
+    child: SizedBox(width: 780, height: 680,
     child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
-      Row(children: [const Expanded(child: Text('Kho video Pixabay',
+      Row(children: [const Expanded(child: AdminText('Kho video Pixabay',
         style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700))),
         IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close))]),
-      const Text('Video cảm hứng từ tác giả thật. Sản phẩm được gắn là gợi ý mua sắm, không phải lời chứng thực của tác giả.'),
+      const AdminText('Video cảm hứng từ tác giả thật. Sản phẩm được gắn là gợi ý mua sắm, không phải lời chứng thực của tác giả.'),
       const SizedBox(height: 16),
       Row(children: [Expanded(child: TextField(controller: _search,
-        decoration: const InputDecoration(hintText: 'Tìm: sneakers, running, basketball…'),
+        decoration: InputDecoration(hintText: adminTrNullable('Tìm: sneakers, running, basketball…')),
         onSubmitted: (_) => _load(search: true))), const SizedBox(width: 10),
-        FilledButton(onPressed: _loading ? null : () => _load(search: true), child: const Text('Tìm video'))]),
+        FilledButton(onPressed: _loading ? null : () => _load(search: true), child: const AdminText('Tìm video'))]),
       const SizedBox(height: 16),
-      if (_error != null) Padding(padding: const EdgeInsets.all(12), child: Text(_error!,
+      if (_error != null) Padding(padding: const EdgeInsets.all(12), child: AdminText(_error!,
         style: TextStyle(color: Theme.of(context).colorScheme.error))),
       Expanded(child: _loading ? const Center(child: CircularProgressIndicator())
-        : _videos.isEmpty ? const Center(child: Text('Chưa có video. Thử từ khóa khác hoặc bấm tìm lại.'))
+        : _videos.isEmpty ? const Center(child: AdminText('Chưa có video. Thử từ khóa khác hoặc bấm tìm lại.'))
         : ListView.separated(itemCount: _videos.length, separatorBuilder: (_, __) => const Divider(),
           itemBuilder: (context, index) {
             final video = _videos[index];
@@ -75,22 +77,23 @@ class _StockVideoPickerState extends State<_StockVideoPicker> {
               leading: SizedBox(width: 96, child: (video['thumbnail'] as String? ?? '').isEmpty
                 ? const Icon(Icons.movie_outlined) : Image.network(video['thumbnail'], fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Icon(Icons.movie_outlined))),
-              title: Text('${video['author']} · Pixabay'),
+              title: AdminText('${video['author']} · Pixabay'),
               subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${video['duration']}s · ${video['tags']}'),
+                AdminText('${video['duration']}s · ${video['tags']}'),
                 TextButton(onPressed: () => launchUrl(Uri.parse(video['sourceUrl'])),
-                  child: const Text('Xem video & nguồn ↗')),
+                  child: const AdminText('Xem video & nguồn ↗')),
               ]),
               trailing: FilledButton(onPressed: () => Navigator.pop(context, video),
-                child: const Text('Gắn video')));
+                child: const AdminText('Gắn video')));
           })),
       const SizedBox(height: 12),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         TextButton(onPressed: _loading || _page <= 1 ? null : () => _load(page: _page - 1),
-          child: const Text('Trang trước')),
-        Text('Trang $_page · 10 video / trang'),
+          child: const AdminText('Trang trước')),
+        AdminText('Trang $_page · 10 video / trang'),
         TextButton(onPressed: _loading || !_more ? null : () => _load(page: _page + 1),
-          child: const Text('Trang sau')),
+          child: const AdminText('Trang sau')),
       ]),
-    ]))));
+    ]))),
+  );
 }

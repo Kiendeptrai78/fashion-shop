@@ -25,8 +25,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
 
   AdminWebController get c => widget.controller;
 
-  ReturnRequestStatus? _nextLogicalStatus(ReturnRequestStatus status) =>
-      switch (status) {
+  ReturnRequestStatus? _nextLogicalStatus(ReturnRequestStatus status) => switch (status) {
         ReturnRequestStatus.pending => ReturnRequestStatus.approvedPickup,
         ReturnRequestStatus.approvedPickup => ReturnRequestStatus.inspecting,
         ReturnRequestStatus.inspecting => ReturnRequestStatus.completed,
@@ -34,9 +33,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
       };
 
   String _nextStepActionLabel(ReturnRequestStatus status) => switch (status) {
-        ReturnRequestStatus.pending => 'Duyệt & Điều Shipper',
-        ReturnRequestStatus.approvedPickup => 'Kho HN đã nhận & Đổi mới',
-        ReturnRequestStatus.inspecting => 'Xác nhận Hoàn tất',
+        ReturnRequestStatus.pending => 'Duyệt thu hồi',
+        ReturnRequestStatus.approvedPickup => 'Nhận hàng hoàn',
+        ReturnRequestStatus.inspecting => 'Hoàn tất xử lý',
         _ => '',
       };
 
@@ -54,17 +53,16 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
   }
 
   void _openInspectSneaker(ReturnRequestModel req) {
-    final matched =
-        c.products.firstWhereOrNull((p) => p.id == req.productId) ??
-            ProductModel(
-              id: req.productId,
-              title: req.productTitle,
-              stock: 20,
-              price: req.refundAmountUsd,
-              thumbnail: req.productThumbnail,
-              productType: 'ProductType.variable',
-              isFeatured: true,
-            );
+    final matched = c.products.firstWhereOrNull((p) => p.id == req.productId) ??
+        ProductModel(
+          id: req.productId,
+          title: req.productTitle,
+          stock: 20,
+          price: req.refundAmountUsd,
+          thumbnail: req.productThumbnail,
+          productType: 'ProductType.variable',
+          isFeatured: true,
+        );
     showAdminProductAndVideoPreviewDialog(
       context,
       controller: c,
@@ -116,10 +114,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
             });
           }
 
-          return Dialog(
-            backgroundColor: AdminColors.surface,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          return AdminDialog(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 780, maxHeight: 820),
               child: Column(
@@ -128,8 +123,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   Container(
                     padding: const EdgeInsets.fromLTRB(24, 18, 16, 16),
                     decoration: const BoxDecoration(
-                      border:
-                          Border(bottom: BorderSide(color: AdminColors.border)),
+                      border: Border(bottom: BorderSide(color: AdminColors.border)),
                     ),
                     child: Row(
                       children: [
@@ -140,8 +134,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                               Row(
                                 children: [
                                   Flexible(
-                                    child: Text(
-                                      'Xử lý ${request.typeLabel()}: ${request.productTitle}',
+                                    child: AdminText(
+                                      '${adminTr('Xử lý yêu cầu')}: ${request.productTitle}',
+                                      verbatim: true,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 17.5,
@@ -152,19 +147,15 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                   ),
                                   const SizedBox(width: 10),
                                   AdminBadge(
-                                    label: ReturnRequestModel.statusLabelOf(
-                                        currentStatus),
-                                    color: ReturnRequestModel.statusColorOf(
-                                        currentStatus),
-                                    bgColor: ReturnRequestModel.statusBgColorOf(
-                                        currentStatus),
-                                    icon: ReturnRequestModel.statusIconOf(
-                                        currentStatus),
+                                    label: ReturnRequestModel.statusLabelOf(currentStatus),
+                                    color: ReturnRequestModel.statusColorOf(currentStatus),
+                                    bgColor: ReturnRequestModel.statusBgColorOf(currentStatus),
+                                    icon: ReturnRequestModel.statusIconOf(currentStatus),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              AdminText(
                                 'Khách hàng: ${request.customerName} (${request.customerPhone}) • Gửi lúc ${DateFormat('dd/MM/yyyy HH:mm').format(request.createdAt)}',
                                 style: const TextStyle(
                                   fontSize: 12.5,
@@ -190,278 +181,177 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // 4-Step Visual Return Pipeline
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AdminColors.surfaceMuted,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AdminColors.border),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (currentStatus !=
-                                    ReturnRequestStatus.rejected) ...[
-                                  Row(
-                                    children: List.generate(4, (i) {
-                                      const steps = [
-                                        (
-                                          '1. Chờ duyệt',
-                                          Iconsax.clock,
-                                          AdminColors.amber,
-                                          AdminColors.amberBg
-                                        ),
-                                        (
-                                          '2. Shipper thu hồi',
-                                          Iconsax.truck_time,
-                                          AdminColors.violet,
-                                          AdminColors.violetBg
-                                        ),
-                                        (
-                                          '3. Kho HN đổi mới',
-                                          Iconsax.box,
-                                          AdminColors.sky,
-                                          AdminColors.skyBg
-                                        ),
-                                        (
-                                          '4. Hoàn tất',
-                                          Iconsax.tick_circle,
-                                          AdminColors.emerald,
-                                          AdminColors.emeraldBg
-                                        ),
-                                      ];
-                                      final active = (i + 1) <= stepIdx;
-                                      final current = (i + 1) == stepIdx;
-                                      final sColor = steps[i].$3;
-                                      final sBg = steps[i].$4;
-                                      return Expanded(
-                                        child: Container(
-                                          margin: EdgeInsets.only(
-                                              right: i < 3 ? 8 : 0),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 10,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: current
-                                                ? sColor
-                                                : (active ? sBg : Colors.white),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            border: Border.all(
-                                              color: active
-                                                  ? sColor
-                                                  : AdminColors.border,
-                                            ),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                steps[i].$2,
-                                                size: 15,
-                                                color: current
-                                                    ? Colors.white
-                                                    : (active
-                                                        ? sColor
-                                                        : AdminColors.inkMuted),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              Flexible(
-                                                child: Text(
-                                                  steps[i].$1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w700,
-                                                    color: current
-                                                        ? Colors.white
-                                                        : (active
-                                                            ? sColor
-                                                            : AdminColors
-                                                                .inkMuted),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }),
+                          AdminCard(
+                            padding: const EdgeInsets.all(20),
+                            color: AdminColors.surfaceMuted,
+                            child:
+                                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              if (currentStatus != ReturnRequestStatus.rejected) ...[
+                                AdminWorkflowSteps(labels: const [
+                                  'Chờ duyệt',
+                                  'Shipper thu hồi',
+                                  'Kho HN đổi mới',
+                                  'Hoàn tất'
+                                ], currentStep: stepIdx),
+                                const SizedBox(height: 20),
+                              ],
+                              Wrap(spacing: 10, runSpacing: 10, children: [
+                                if (nextStep != null)
+                                  AdminPrimaryButton(
+                                    label: _nextStepActionLabel(currentStatus),
+                                    icon: Iconsax.arrow_right_3,
+                                    loading: saving,
+                                    onPressed: () => applyStatus(nextStep),
                                   ),
-                                  const SizedBox(height: 14),
-                                ],
-                                Wrap(
-                                  spacing: 10,
-                                  runSpacing: 10,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    if (nextStep != null)
-                                      AdminPrimaryButton(
-                                        label:
-                                            'Bước tiếp theo: ${_nextStepActionLabel(currentStatus)} →',
-                                        icon: Iconsax.arrow_right_3,
-                                        loading: saving,
-                                        onPressed: () => applyStatus(nextStep),
+                                if (currentStatus != ReturnRequestStatus.completed &&
+                                    currentStatus != ReturnRequestStatus.rejected)
+                                  OutlinedButton.icon(
+                                    onPressed: saving
+                                        ? null
+                                        : () async {
+                                            final reason = await _promptRejectReason(request);
+                                            if (reason == null) return;
+                                            responseCtrl.text = reason;
+                                            await applyStatus(
+                                              ReturnRequestStatus.rejected,
+                                            );
+                                          },
+                                    icon: const Icon(
+                                      Iconsax.close_circle,
+                                      size: 16,
+                                      color: AdminColors.rose,
+                                    ),
+                                    label: const AdminText(
+                                      'Từ chối yêu cầu',
+                                      style: TextStyle(
+                                        color: AdminColors.rose,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                    if (currentStatus !=
-                                            ReturnRequestStatus.completed &&
-                                        currentStatus !=
-                                            ReturnRequestStatus.rejected)
+                                    ),
+                                  ),
+                              ]),
+                              const SizedBox(height: 12),
+                              ExpansionTile(
+                                  tilePadding: EdgeInsets.zero,
+                                  childrenPadding: const EdgeInsets.only(top: 12),
+                                  shape: const Border(),
+                                  collapsedShape: const Border(),
+                                  title: const AdminText('Liên hệ & điều chỉnh',
+                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                                  children: [
+                                    Wrap(spacing: 12, runSpacing: 12, children: [
                                       OutlinedButton.icon(
-                                        onPressed: saving
-                                            ? null
-                                            : () async {
-                                                final reason =
-                                                    await _promptRejectReason(
-                                                        request);
-                                                if (reason == null) return;
-                                                responseCtrl.text = reason;
-                                                await applyStatus(
-                                                  ReturnRequestStatus.rejected,
-                                                );
-                                              },
+                                        onPressed: () {
+                                          Navigator.of(dialogCtx).pop();
+                                          c.openSupportChatForCustomer(
+                                            userId: request.userId,
+                                            customerName: request.customerName,
+                                            customerEmail: request.customerEmail,
+                                            orderId: request.orderId,
+                                            returnRequestId: request.id,
+                                            productTitle: request.productTitle,
+                                            productThumbnail: request.productThumbnail,
+                                            contextSummary:
+                                                '${request.typeLabel()} • ${request.requestedSizeOrColor}'
+                                                '${request.pickupAddress.isNotEmpty ? ' • Địa chỉ đổi mới: ${request.pickupAddress}' : ''}',
+                                            draftMessage:
+                                                'Chào ${request.customerName}, VELORA đã tiếp nhận yêu cầu ${request.typeLabel()} cho đôi ${request.productTitle} và sẽ gửi về địa chỉ đổi mới: ${request.pickupAddress}. ',
+                                          );
+                                        },
                                         icon: const Icon(
-                                          Iconsax.close_circle,
+                                          Iconsax.message_text_1,
                                           size: 16,
-                                          color: AdminColors.rose,
+                                          color: AdminColors.forest,
                                         ),
-                                        label: const Text(
-                                          'Từ chối yêu cầu',
+                                        label: const AdminText(
+                                          'Nhắn tin riêng cho khách',
                                           style: TextStyle(
-                                            color: AdminColors.rose,
+                                            color: AdminColors.forest,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                       ),
-                                    OutlinedButton.icon(
-                                      onPressed: () {
-                                        Navigator.of(dialogCtx).pop();
-                                        c.openSupportChatForCustomer(
-                                          userId: request.userId,
-                                          customerName: request.customerName,
-                                          customerEmail: request.customerEmail,
-                                          orderId: request.orderId,
-                                          returnRequestId: request.id,
-                                          productTitle: request.productTitle,
-                                          productThumbnail:
-                                              request.productThumbnail,
-                                          contextSummary:
-                                              '${request.typeLabel()} • ${request.requestedSizeOrColor}'
-                                              '${request.pickupAddress.isNotEmpty ? ' • Địa chỉ đổi mới: ${request.pickupAddress}' : ''}',
-                                          draftMessage:
-                                              'Chào ${request.customerName}, VELORA đã tiếp nhận yêu cầu ${request.typeLabel()} cho đôi ${request.productTitle} và sẽ gửi về địa chỉ đổi mới: ${request.pickupAddress}. ',
-                                        );
-                                      },
-                                      icon: const Icon(
-                                        Iconsax.message_text_1,
-                                        size: 16,
-                                        color: AdminColors.forest,
-                                      ),
-                                      label: const Text(
-                                        'Nhắn tin riêng cho khách',
-                                        style: TextStyle(
-                                          color: AdminColors.forest,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                    FilledButton.tonalIcon(
-                                      onPressed: saving
-                                          ? null
-                                          : () async {
-                                              setModalState(
-                                                  () => saving = true);
-                                              final msg =
-                                                  'Chào ${request.customerName}, VELORA xác nhận địa chỉ đổi trả cho mẫu ${request.productTitle} (${request.typeLabel()}) là: ${request.pickupAddress}. Bạn kiểm tra xem địa chỉ đổi mới này đã chính xác chưa để Tổng Kho Hà Nội xử lý gửi hàng ngay nhé!';
-                                              final ok = await c
-                                                  .sendAdminSupportMessage(
-                                                userId: request.userId,
-                                                customerName:
-                                                    request.customerName,
-                                                customerEmail:
-                                                    request.customerEmail,
-                                                text: msg,
-                                                orderId: request.orderId,
-                                                returnRequestId: request.id,
-                                                productId: request.productId,
-                                                productTitle:
-                                                    request.productTitle,
-                                                productThumbnail:
-                                                    request.productThumbnail,
-                                                contextSummary:
-                                                    'Xác nhận địa chỉ đổi trả • ${request.pickupAddress}',
-                                              );
-                                              if (ctx.mounted) {
-                                                setModalState(
-                                                    () => saving = false);
-                                                if (ok) {
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        'Đã gửi tin nhắn xác nhận địa chỉ đổi trả tới khung Chat 1-1 của khách!',
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-                                              }
-                                            },
-                                      icon: const Icon(
-                                        Iconsax.location,
-                                        size: 16,
-                                        color: AdminColors.sky,
-                                      ),
-                                      label: const Text(
-                                        'Gửi xác nhận địa chỉ đổi trả',
-                                        style: TextStyle(
-                                          color: AdminColors.sky,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: AdminColors.skyBg,
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 240,
-                                      child: DropdownButtonFormField<
-                                          ReturnRequestStatus>(
-                                        value: currentStatus,
-                                        decoration: adminInputDecoration(
-                                          label: 'Chuyển trạng thái bất kỳ',
-                                        ),
-                                        items: ReturnRequestStatus.values
-                                            .map((st) {
-                                          return DropdownMenuItem(
-                                            value: st,
-                                            child: Text(
-                                              ReturnRequestModel.statusLabelOf(
-                                                  st),
-                                              style: TextStyle(
-                                                fontSize: 12.5,
-                                                fontWeight: FontWeight.w700,
-                                                color: ReturnRequestModel
-                                                    .statusColorOf(st),
-                                              ),
-                                            ),
-                                          );
-                                        }).toList(),
-                                        onChanged: saving
+                                      FilledButton.tonalIcon(
+                                        onPressed: saving
                                             ? null
-                                            : (next) {
-                                                if (next != null) {
-                                                  applyStatus(next);
+                                            : () async {
+                                                setModalState(() => saving = true);
+                                                final msg =
+                                                    'Chào ${request.customerName}, VELORA xác nhận địa chỉ đổi trả cho mẫu ${request.productTitle} (${request.typeLabel()}) là: ${request.pickupAddress}. Bạn kiểm tra xem địa chỉ đổi mới này đã chính xác chưa để Tổng Kho Hà Nội xử lý gửi hàng ngay nhé!';
+                                                final ok = await c.sendAdminSupportMessage(
+                                                  userId: request.userId,
+                                                  customerName: request.customerName,
+                                                  customerEmail: request.customerEmail,
+                                                  text: msg,
+                                                  orderId: request.orderId,
+                                                  returnRequestId: request.id,
+                                                  productId: request.productId,
+                                                  productTitle: request.productTitle,
+                                                  productThumbnail: request.productThumbnail,
+                                                  contextSummary:
+                                                      'Xác nhận địa chỉ đổi trả • ${request.pickupAddress}',
+                                                );
+                                                if (ctx.mounted) {
+                                                  setModalState(() => saving = false);
+                                                  if (ok) {
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      const SnackBar(
+                                                        content: AdminText(
+                                                          'Đã gửi tin nhắn xác nhận địa chỉ đổi trả tới khung Chat 1-1 của khách!',
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
                                                 }
                                               },
+                                        icon: const Icon(
+                                          Iconsax.location,
+                                          size: 16,
+                                          color: AdminColors.sky,
+                                        ),
+                                        label: const AdminText(
+                                          'Gửi xác nhận địa chỉ đổi trả',
+                                          style: TextStyle(
+                                            color: AdminColors.sky,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        style: FilledButton.styleFrom(
+                                          backgroundColor: AdminColors.skyBg,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                      SizedBox(
+                                        width: 240,
+                                        child: DropdownButtonFormField<ReturnRequestStatus>(
+                                          value: currentStatus,
+                                          decoration: adminInputDecoration(
+                                            label: 'Chuyển trạng thái bất kỳ',
+                                          ),
+                                          items: ReturnRequestStatus.values.map((st) {
+                                            return DropdownMenuItem(
+                                              value: st,
+                                              child: AdminText(
+                                                ReturnRequestModel.statusLabelOf(st),
+                                                style: TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: ReturnRequestModel.statusColorOf(st),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                          onChanged: saving
+                                              ? null
+                                              : (next) {
+                                                  if (next != null) {
+                                                    applyStatus(next);
+                                                  }
+                                                },
+                                        ),
+                                      )
+                                    ])
+                                  ]),
+                            ]),
                           ),
                           const SizedBox(height: 18),
 
@@ -490,20 +380,17 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                     const SizedBox(width: 14),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           InkWell(
-                                            onTap: () =>
-                                                _openInspectSneaker(request),
-                                            child: Text(
+                                            onTap: () => _openInspectSneaker(request),
+                                            child: AdminText(
                                               request.productTitle,
                                               style: const TextStyle(
                                                 fontSize: 15,
                                                 fontWeight: FontWeight.w800,
                                                 color: AdminColors.forest,
-                                                decoration:
-                                                    TextDecoration.underline,
+                                                decoration: TextDecoration.underline,
                                               ),
                                             ),
                                           ),
@@ -514,18 +401,15 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                             children: [
                                               AdminBadge(
                                                 label: request.typeLabel(),
-                                                color: ReturnRequestModel
-                                                    .typeColorOf(request.type),
-                                                bgColor: ReturnRequestModel
-                                                        .typeColorOf(
-                                                            request.type)
-                                                    .withValues(alpha: 0.12),
+                                                color: ReturnRequestModel.typeColorOf(request.type),
+                                                bgColor:
+                                                    ReturnRequestModel.typeColorOf(request.type)
+                                                        .withValues(alpha: 0.12),
                                               ),
-                                              if (request.requestedSizeOrColor
-                                                  .isNotEmpty)
+                                              if (request.requestedSizeOrColor.isNotEmpty)
                                                 AdminBadge(
-                                                  label: request
-                                                      .requestedSizeOrColor,
+                                                  label: request.requestedSizeOrColor,
+                                                  verbatim: true,
                                                   color: AdminColors.forest,
                                                   bgColor: AdminColors.sageSoft,
                                                 ),
@@ -533,8 +417,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                                 label:
                                                     'Giá trị: ${c.formatMoney(request.refundAmountUsd)} (SL: ${request.quantity})',
                                                 color: AdminColors.ink,
-                                                bgColor:
-                                                    AdminColors.surfaceMuted,
+                                                bgColor: AdminColors.surfaceMuted,
                                               ),
                                             ],
                                           ),
@@ -542,10 +425,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                       ),
                                     ),
                                     OutlinedButton.icon(
-                                      onPressed: () =>
-                                          _openInspectSneaker(request),
+                                      onPressed: () => _openInspectSneaker(request),
                                       icon: const Icon(Iconsax.eye, size: 15),
-                                      label: const Text(
+                                      label: const AdminText(
                                         'Xem Đôi giày & Video',
                                         style: TextStyle(fontSize: 12),
                                       ),
@@ -553,8 +435,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                   ],
                                 ),
                                 const Divider(height: 22),
-                                Text(
-                                  '• Lý do khách chọn: ${request.reasonCategory}',
+                                AdminText(
+                                  '${adminTr('Lý do:')} ${request.reasonCategory}',
+                                  verbatim: true,
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -562,16 +445,18 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  '• Mô tả chi tiết của khách: "${request.description}"',
+                                AdminText(
+                                  '${adminTr('Mô tả:')} ${request.description}',
+                                  verbatim: true,
                                   style: const TextStyle(
                                     fontSize: 13,
                                     color: AdminColors.inkSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  '• Địa chỉ đổi mới (nhận sản phẩm đổi mới): ${request.pickupAddress}',
+                                AdminText(
+                                  '${adminTr('Địa chỉ đổi mới:')} ${request.pickupAddress}',
+                                  verbatim: true,
                                   style: const TextStyle(
                                     fontSize: 12.5,
                                     color: AdminColors.sky,
@@ -580,7 +465,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                 ),
                                 if (request.hasMedia) ...[
                                   const SizedBox(height: 12),
-                                  const Text(
+                                  const AdminText(
                                     'Hình ảnh / Video tình trạng thực tế khách gửi:',
                                     style: TextStyle(
                                       fontSize: 12.5,
@@ -594,11 +479,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                     children: [
                                       for (final img in request.imageUrls)
                                         InkWell(
-                                          onTap: () =>
-                                              _openInspectSneaker(request),
+                                          onTap: () => _openInspectSneaker(request),
                                           child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(10),
                                             child: CachedNetworkImage(
                                               imageUrl: img,
                                               width: 84,
@@ -607,32 +490,26 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                             ),
                                           ),
                                         ),
-                                      for (var i = 0;
-                                          i < request.videoUrls.length;
-                                          i++)
+                                      for (var i = 0; i < request.videoUrls.length; i++)
                                         InkWell(
-                                          onTap: () =>
-                                              _openInspectSneaker(request),
+                                          onTap: () => _openInspectSneaker(request),
                                           child: Container(
                                             width: 96,
                                             height: 84,
                                             decoration: BoxDecoration(
                                               color: AdminColors.forest,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
+                                              borderRadius: BorderRadius.circular(10),
                                             ),
                                             child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
+                                              mainAxisAlignment: MainAxisAlignment.center,
                                               children: [
                                                 const Icon(
-                                                  Icons
-                                                      .play_circle_fill_rounded,
+                                                  Icons.play_circle_fill_rounded,
                                                   color: AdminColors.sage,
                                                   size: 26,
                                                 ),
                                                 const SizedBox(height: 4),
-                                                Text(
+                                                AdminText(
                                                   'Video lỗi #${i + 1}',
                                                   style: const TextStyle(
                                                     color: Colors.white,
@@ -656,7 +533,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
+                              const AdminText(
                                 'Phản hồi từ Trung tâm Đổi trả & Bảo hành VELORA:',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -664,10 +541,9 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                                 ),
                               ),
                               TextButton.icon(
-                                onPressed: () =>
-                                    responseCtrl.text = autoGenerated,
+                                onPressed: () => responseCtrl.text = autoGenerated,
                                 icon: const Icon(Iconsax.magicpen, size: 14),
-                                label: const Text(
+                                label: const AdminText(
                                   'Điền mẫu tự động',
                                   style: TextStyle(fontSize: 12),
                                 ),
@@ -719,10 +595,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
     await showDialog<void>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        builder: (ctx, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
@@ -734,7 +607,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   Row(
                     children: [
                       const Expanded(
-                        child: Text(
+                        child: AdminText(
                           'Cấu hình Mẫu Tự động Đổi trả & Bảo hành',
                           style: TextStyle(
                             fontSize: 16.5,
@@ -748,7 +621,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                       ),
                     ],
                   ),
-                  const Text(
+                  const AdminText(
                     'Biến hỗ trợ: {name} (tên khách), {product} (tên giày), {type} (loại đổi trả), {newSize} (size/mẫu muốn đổi).',
                     style: TextStyle(
                       fontSize: 12,
@@ -758,17 +631,17 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   const Divider(height: 20),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeTrackColor: AdminColors.forest,
+
                     value: autoEnabled,
                     onChanged: (v) => setModalState(() => autoEnabled = v),
-                    title: const Text(
+                    title: const AdminText(
                       'Tự động duyệt & phản hồi yêu cầu Đổi Size / Bảo hành ngay khi khách gửi',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    subtitle: const Text(
+                    subtitle: const AdminText(
                       'Khi bật, yêu cầu đổi trả mới sẽ tự động được phản hồi theo mẫu dưới đây và chuyển sang trạng thái Shipper lấy hàng.',
                       style: TextStyle(fontSize: 11.5),
                     ),
@@ -776,7 +649,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      const AdminText(
                         'Mẫu phản hồi tự động ({name}, {product}, {type}, {newSize}):',
                         style: TextStyle(
                           fontSize: 12.5,
@@ -784,9 +657,8 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () =>
-                            tplCtrl.text = defaults.templateReturnReply,
-                        child: const Text(
+                        onPressed: () => tplCtrl.text = defaults.templateReturnReply,
+                        child: const AdminText(
                           'Khôi phục mặc định',
                           style: TextStyle(fontSize: 11.5),
                         ),
@@ -808,7 +680,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(dialogCtx).pop(),
-                        child: const Text('Hủy'),
+                        child: const AdminText('Hủy'),
                       ),
                       const SizedBox(width: 8),
                       AdminPrimaryButton(
@@ -847,9 +719,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
     final reasonCtrl = TextEditingController(text: presetReasons.first);
     final res = await showDialog<String>(
       context: context,
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: AdminColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      builder: (dialogCtx) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: Padding(
@@ -877,7 +747,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          const AdminText(
                             'Từ chối yêu cầu Đổi / Trả',
                             style: TextStyle(
                               fontSize: 16.5,
@@ -885,7 +755,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                               color: AdminColors.ink,
                             ),
                           ),
-                          Text(
+                          AdminText(
                             '${req.customerName} • ${req.productTitle}',
                             style: const TextStyle(
                               fontSize: 12,
@@ -898,7 +768,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                const AdminText(
                   'Chọn nhanh lý do từ chối (tự động gửi thông báo & nhắn tin 1-1 cho khách):',
                   style: TextStyle(
                     fontSize: 12,
@@ -915,7 +785,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                       ActionChip(
                         onPressed: () => reasonCtrl.text = presetReasons[i],
                         backgroundColor: AdminColors.surfaceMuted,
-                        label: Text(
+                        label: AdminText(
                           i == 0
                               ? 'Quá hạn 7 ngày'
                               : i == 1
@@ -946,7 +816,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(dialogCtx).pop(),
-                      child: const Text('Hủy bỏ'),
+                      child: const AdminText('Hủy bỏ'),
                     ),
                     const SizedBox(width: 8),
                     FilledButton.icon(
@@ -961,7 +831,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
                         foregroundColor: Colors.white,
                       ),
                       icon: const Icon(Iconsax.close_circle, size: 16),
-                      label: const Text('Xác nhận Từ chối'),
+                      label: const AdminText('Xác nhận Từ chối'),
                     ),
                   ],
                 ),
@@ -976,584 +846,175 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    return Obx(() {
-      final all = c.returnRequests.toList();
-      final filtered = _filtered(all);
-      final pendingCount =
-          all.where((r) => r.status == ReturnRequestStatus.pending).length;
-
-      return SingleChildScrollView(
-        padding: EdgeInsets.all(width < 700 ? 16 : 28),
-        child: Center(
-          child: ConstrainedBox(
+  Widget build(BuildContext context) => Obx(() {
+        final all = c.returnRequests.toList();
+        final filtered = _filtered(all);
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
+          child: Center(
+              child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1440),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AdminSectionToolbar(
-                  title: c.tr(
-                    'Đổi trả (${all.length})',
-                    'Returns (${all.length})',
-                  ),
-                  actions: [
-                    AdminSearchField(
-                      hint: 'Tìm sản phẩm, khách hàng...',
-                      width: 240,
-                      onChanged: (v) => setState(() => _query = v),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _openReturnTemplatesDialog,
-                      icon: const Icon(Iconsax.setting_2, size: 16),
-                      label: const Text('Mẫu phản hồi'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111827),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                    AdminPrimaryButton(
-                      label: 'Duyệt tự động ($pendingCount)',
-                      icon: Iconsax.tick_circle,
-                      onPressed: c.autoApproveAllPendingReturnRequests,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Colorless underline filter tabs
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        _ReturnStatusChip(
-                          label: 'Tất cả (${all.length})',
-                          selected: _selectedStatus == null,
-                          onTap: () => setState(() => _selectedStatus = null),
-                        ),
-                        for (final st in ReturnRequestStatus.values)
-                          _ReturnStatusChip(
-                            label:
-                                '${ReturnRequestModel.statusLabelOf(st)} (${all.where((e) => e.status == st).length})',
-                            selected: _selectedStatus == st,
-                            onTap: () => setState(() => _selectedStatus = st),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Full-Width Responsive Flex Table
-                AdminCard(
-                  padding: EdgeInsets.zero,
-                  child: filtered.isEmpty
-                      ? const AdminEmptyState(
-                          icon: Iconsax.refresh_circle,
-                          title: 'Chưa có yêu cầu Đổi trả & Bảo hành nào',
-                          subtitle:
-                              'Khi khách hàng gửi yêu cầu Đổi Size, Đổi giày lỗi hoặc Trả hàng hoàn tiền từ ứng dụng Mobile, yêu cầu sẽ đồng bộ tức thì tại đây.',
-                        )
-                      : Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 18,
-                                vertical: 13,
-                              ),
-                              decoration: const BoxDecoration(
-                                color: AdminColors.surfaceMuted,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(16),
-                                ),
-                                border: Border(
-                                  bottom: BorderSide(color: AdminColors.border),
-                                ),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Expanded(
-                                    flex: 25,
-                                    child: Text(
-                                      'Sản phẩm & Yêu cầu đổi',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: AdminColors.inkSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 20,
-                                    child: Text(
-                                      'Khách hàng & Địa chỉ thu hồi',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: AdminColors.inkSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 22,
-                                    child: Text(
-                                      'Lý do & Ảnh/Video thực tế',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: AdminColors.inkSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 16,
-                                    child: Text(
-                                      'Trạng thái',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: AdminColors.inkSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 23,
-                                    child: Text(
-                                      'Thao tác nhanh',
-                                      textAlign: TextAlign.right,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                        color: AdminColors.inkSecondary,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: filtered.length,
-                              separatorBuilder: (_, __) => const Divider(
-                                height: 1,
-                                color: AdminColors.border,
-                              ),
-                              itemBuilder: (context, index) {
-                                final req = filtered[index];
-                                final nextStep = _nextLogicalStatus(req.status);
-                                return InkWell(
-                                  onTap: () => _openReturnDetailModal(req),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 18,
-                                      vertical: 14,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        // 1. Product & Exchange Target
-                                        Expanded(
-                                          flex: 25,
-                                          child: Row(
-                                            children: [
-                                              InkWell(
-                                                onTap: () =>
-                                                    _openInspectSneaker(req),
-                                                child: AdminImageThumb(
-                                                  url: req.productThumbnail,
-                                                  width: 46,
-                                                  height: 46,
-                                                  fit: BoxFit.contain,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      req.productTitle,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        fontSize: 13,
-                                                        color:
-                                                            AdminColors.forest,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 3),
-                                                    Wrap(
-                                                      spacing: 6,
-                                                      runSpacing: 4,
-                                                      children: [
-                                                        AdminBadge(
-                                                          label:
-                                                              req.typeLabel(),
-                                                          color: ReturnRequestModel
-                                                              .typeColorOf(
-                                                                  req.type),
-                                                          bgColor: ReturnRequestModel
-                                                                  .typeColorOf(
-                                                                      req.type)
-                                                              .withValues(
-                                                                  alpha: 0.12),
-                                                        ),
-                                                        if (req
-                                                            .requestedSizeOrColor
-                                                            .isNotEmpty)
-                                                          Text(
-                                                            req.requestedSizeOrColor,
-                                                            style:
-                                                                const TextStyle(
-                                                              fontSize: 11.5,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
-                                                              color: AdminColors
-                                                                  .ink,
-                                                            ),
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-
-                                        // 2. Customer & Pickup Address
-                                        Expanded(
-                                          flex: 20,
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                '${req.customerName} (${req.customerPhone})',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 12.5,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                req.pickupAddress.isNotEmpty
-                                                    ? '📍 ${req.pickupAddress}'
-                                                    : DateFormat(
-                                                            'dd/MM/yyyy HH:mm')
-                                                        .format(req.createdAt),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontSize: 11.5,
-                                                  color:
-                                                      AdminColors.inkSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-
-                                        // 3. Reason & Media
-                                        Expanded(
-                                          flex: 22,
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                req.reasonCategory,
-                                                softWrap: true,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                  fontSize: 12,
-                                                  color: AdminColors.ink,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  if (req.hasMedia) ...[
-                                                    const Icon(
-                                                      Iconsax.camera,
-                                                      size: 13,
-                                                      color: AdminColors.violet,
-                                                    ),
-                                                    const SizedBox(width: 4),
-                                                    Text(
-                                                      '${req.imageUrls.length} ảnh • ${req.videoUrls.length} video',
-                                                      style: const TextStyle(
-                                                        fontSize: 11,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color:
-                                                            AdminColors.violet,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                  ],
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              AdminSectionToolbar(title: 'Đổi trả', actions: [
+                AdminSearchField(
+                    hint: 'Tìm sản phẩm, khách hàng...',
+                    onChanged: (value) => setState(() => _query = value)),
+                OutlinedButton.icon(
+                    onPressed: _openReturnTemplatesDialog,
+                    icon: const Icon(Iconsax.setting_2, size: 16),
+                    label: const AdminText('Mẫu phản hồi')),
+                PopupMenuButton<String>(
+                    tooltip: adminTr('Thao tác khác'),
+                    itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'approveAll', child: AdminText('Duyệt tự động'))
+                        ],
+                    onSelected: (_) => c.autoApproveAllPendingReturnRequests(),
+                    icon: const Icon(Iconsax.more, color: AdminColors.inkSecondary)),
+              ]),
+              const SizedBox(height: 20),
+              ShopFilterTabs(tabs: [
+                ShopFilterTab(
+                    label: adminTr('Tất cả'),
+                    count: all.length,
+                    selected: _selectedStatus == null,
+                    onTap: () => setState(() => _selectedStatus = null)),
+                for (final status in ReturnRequestStatus.values)
+                  ShopFilterTab(
+                      label: adminTr(ReturnRequestModel.statusLabelOf(status)),
+                      count: all.where((r) => r.status == status).length,
+                      selected: _selectedStatus == status,
+                      onTap: () => setState(() => _selectedStatus = status)),
+              ]),
+              const SizedBox(height: 20),
+              AdminCard(
+                padding: EdgeInsets.zero,
+                child: filtered.isEmpty
+                    ? const AdminEmptyState(
+                        icon: Iconsax.refresh_circle,
+                        title: 'Chưa có yêu cầu Đổi trả & Bảo hành nào',
+                        subtitle:
+                            'Khi khách hàng gửi yêu cầu Đổi Size, Đổi giày lỗi hoặc Trả hàng hoàn tiền từ ứng dụng Mobile, yêu cầu sẽ đồng bộ tức thì tại đây.')
+                    : LayoutBuilder(
+                        builder: (context, constraints) => SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                    minWidth:
+                                        constraints.maxWidth < 1000 ? 1000 : constraints.maxWidth),
+                                child: DataTable(
+                                  horizontalMargin: 20,
+                                  columnSpacing: 24,
+                                  headingRowHeight: 48,
+                                  dataRowMinHeight: 88,
+                                  dataRowMaxHeight: 88,
+                                  columns: const [
+                                    DataColumn(label: AdminText('Yêu cầu')),
+                                    DataColumn(label: AdminText('Khách hàng')),
+                                    DataColumn(label: AdminText('Loại yêu cầu')),
+                                    DataColumn(label: AdminText('Trạng thái')),
+                                    DataColumn(label: AdminText('Thao tác')),
+                                  ],
+                                  rows: [
+                                    for (final request in filtered)
+                                      DataRow(cells: [
+                                        DataCell(
+                                            SizedBox(
+                                                width: 265,
+                                                child: Row(children: [
+                                                  AdminImageThumb(
+                                                      url: request.productThumbnail,
+                                                      width: 42,
+                                                      height: 42),
+                                                  const SizedBox(width: 12),
                                                   Expanded(
-                                                    child: Text(
-                                                      '"${req.description}"',
-                                                      softWrap: true,
-                                                      style: const TextStyle(
-                                                        fontSize: 11.5,
-                                                        color: AdminColors
-                                                            .inkSecondary,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-
-                                        // 4. Multi-Color Status Badge
-                                        Expanded(
-                                          flex: 16,
-                                          child: Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: AdminBadge(
-                                              label: req.statusLabel(),
-                                              color: req.statusColor,
-                                              bgColor: req.statusBgColor,
-                                              icon: req.statusIcon,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-
-                                        // 5. Quick Actions
-                                        Expanded(
-                                          flex: 23,
-                                          child: Wrap(
-                                            spacing: 4,
-                                            runSpacing: 4,
-                                            alignment: WrapAlignment.end,
-                                            crossAxisAlignment:
-                                                WrapCrossAlignment.center,
-                                            children: [
-                                              if (nextStep != null)
-                                                FilledButton.tonalIcon(
-                                                  onPressed: () =>
-                                                      c.updateReturnRequest(
-                                                    request: req,
-                                                    nextStatus: nextStep,
-                                                  ),
-                                                  icon: const Icon(
-                                                    Iconsax.arrow_right_3,
-                                                    size: 13,
-                                                  ),
-                                                  label: Text(
-                                                    _nextStepActionLabel(
-                                                        req.status),
-                                                    style: const TextStyle(
-                                                      fontSize: 11,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                  style: FilledButton.styleFrom(
-                                                    backgroundColor:
-                                                        ReturnRequestModel
-                                                            .statusBgColorOf(
-                                                                nextStep),
-                                                    foregroundColor:
-                                                        ReturnRequestModel
-                                                            .statusColorOf(
-                                                                nextStep),
-                                                    side: BorderSide(
-                                                      color: ReturnRequestModel
-                                                              .statusColorOf(
-                                                                  nextStep)
-                                                          .withValues(
-                                                              alpha: 0.35),
-                                                    ),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 9,
-                                                      vertical: 5,
-                                                    ),
-                                                    minimumSize:
-                                                        const Size(0, 30),
-                                                  ),
-                                                ),
-                                              if (req.status !=
-                                                      ReturnRequestStatus
-                                                          .completed &&
-                                                  req.status !=
-                                                      ReturnRequestStatus
-                                                          .rejected)
-                                                IconButton(
-                                                  visualDensity:
-                                                      VisualDensity.compact,
-                                                  tooltip:
-                                                      'Từ chối yêu cầu đổi trả (kèm lý do)',
-                                                  onPressed: () async {
-                                                    final reason =
-                                                        await _promptRejectReason(
-                                                            req);
-                                                    if (reason == null) return;
-                                                    await c.updateReturnRequest(
-                                                      request: req,
-                                                      nextStatus:
-                                                          ReturnRequestStatus
-                                                              .rejected,
-                                                      customAdminResponse:
-                                                          reason,
-                                                    );
-                                                  },
-                                                  icon: const Icon(
-                                                    Iconsax.close_circle,
-                                                    size: 17,
-                                                    color: AdminColors.rose,
-                                                  ),
-                                                ),
-                                              IconButton(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                tooltip:
-                                                    'Nhắn tin riêng cho khách hàng',
-                                                onPressed: () =>
-                                                    c.openSupportChatForCustomer(
-                                                  userId: req.userId,
-                                                  customerName:
-                                                      req.customerName,
-                                                  customerEmail:
-                                                      req.customerEmail,
-                                                  orderId: req.orderId,
-                                                  returnRequestId: req.id,
-                                                  productTitle:
-                                                      req.productTitle,
-                                                  productThumbnail:
-                                                      req.productThumbnail,
-                                                  contextSummary:
-                                                      '${req.typeLabel()} • ${req.requestedSizeOrColor}'
-                                                      '${req.pickupAddress.isNotEmpty ? ' • Địa chỉ đổi mới: ${req.pickupAddress}' : ''}',
-                                                  draftMessage:
-                                                      'Chào ${req.customerName}, VELORA cập nhật yêu cầu ${req.typeLabel()} cho đôi ${req.productTitle} (Địa chỉ đổi mới: ${req.pickupAddress}): ',
-                                                ),
-                                                icon: const Icon(
-                                                  Iconsax.message_text_1,
-                                                  size: 17,
-                                                  color: AdminColors.sky,
-                                                ),
-                                              ),
-                                              IconButton(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                tooltip:
-                                                    'Xem ảnh/video lỗi & xử lý đổi trả',
-                                                onPressed: () =>
-                                                    _openReturnDetailModal(req),
-                                                icon: const Icon(
-                                                  Iconsax.eye,
-                                                  size: 17,
-                                                  color: AdminColors.forest,
-                                                ),
-                                              ),
-                                              IconButton(
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                tooltip: 'Xóa bản ghi',
-                                                onPressed: () =>
-                                                    c.deleteReturnRequest(req),
-                                                icon: const Icon(
-                                                  Iconsax.trash,
-                                                  size: 17,
-                                                  color: AdminColors.rose,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
-
-class _ReturnStatusChip extends StatelessWidget {
-  const _ReturnStatusChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.accentColor,
-    this.accentBg,
-    this.icon,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color? accentColor;
-  final Color? accentBg;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 22),
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? const Color(0xFF111827) : Colors.transparent,
-              width: 2.2,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? const Color(0xFF111827) : const Color(0xFF64748B),
-          ),
-        ),
-      ),
-    );
-  }
+                                                      child: Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment.center,
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment.start,
+                                                          children: [
+                                                        AdminText(request.productTitle,
+                                                            verbatim: true,
+                                                            maxLines: 2,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            style: const TextStyle(
+                                                                fontSize: 13,
+                                                                fontWeight: FontWeight.w600)),
+                                                        const SizedBox(height: 4),
+                                                        AdminText(
+                                                            DateFormat('dd/MM/yyyy · HH:mm')
+                                                                .format(request.createdAt),
+                                                            style: const TextStyle(
+                                                                fontSize: 11,
+                                                                color: AdminColors.inkSecondary)),
+                                                      ])),
+                                                ])),
+                                            onTap: () => _openReturnDetailModal(request)),
+                                        DataCell(SizedBox(
+                                            width: 150,
+                                            child: AdminText(request.customerName,
+                                                verbatim: true, maxLines: 2))),
+                                        DataCell(SizedBox(
+                                            width: 175,
+                                            child: AdminText(request.typeLabel(),
+                                                maxLines: 2,
+                                                style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: AdminColors.inkSecondary)))),
+                                        DataCell(AdminBadge(
+                                            label: ReturnRequestModel.statusLabelOf(request.status),
+                                            color: ReturnRequestModel.statusColorOf(request.status),
+                                            bgColor: ReturnRequestModel.statusBgColorOf(
+                                                request.status))),
+                                        DataCell(Row(mainAxisSize: MainAxisSize.min, children: [
+                                          if (_nextLogicalStatus(request.status) != null)
+                                            AdminPrimaryButton(
+                                                label: _nextStepActionLabel(request.status),
+                                                onPressed: () => _openReturnDetailModal(request))
+                                          else
+                                            OutlinedButton(
+                                                onPressed: () => _openReturnDetailModal(request),
+                                                child: const AdminText('Chi tiết')),
+                                          const SizedBox(width: 8),
+                                          PopupMenuButton<String>(
+                                              tooltip: adminTr('Thao tác khác'),
+                                              icon: const Icon(Iconsax.more,
+                                                  size: 20, color: AdminColors.inkSecondary),
+                                              itemBuilder: (_) => const [
+                                                    PopupMenuItem(
+                                                        value: 'message',
+                                                        child:
+                                                            AdminText('Nhắn tin riêng cho khách')),
+                                                    PopupMenuItem(
+                                                        value: 'delete',
+                                                        child: AdminText('Xóa bản ghi',
+                                                            style: TextStyle(
+                                                                color: AdminColors.rose))),
+                                                  ],
+                                              onSelected: (action) {
+                                                if (action == 'message') {
+                                                  c.openSupportChatForCustomer(
+                                                      userId: request.userId,
+                                                      customerName: request.customerName,
+                                                      customerEmail: request.customerEmail,
+                                                      orderId: request.orderId,
+                                                      returnRequestId: request.id,
+                                                      productTitle: request.productTitle,
+                                                      productThumbnail: request.productThumbnail,
+                                                      contextSummary: request.typeLabel());
+                                                } else {
+                                                  c.deleteReturnRequest(request);
+                                                }
+                                              }),
+                                        ])),
+                                      ])
+                                  ],
+                                ),
+                              ),
+                            )),
+              ),
+            ]),
+          )),
+        );
+      });
 }

@@ -5,6 +5,12 @@ import 'package:fashion_business_app/utils/constants/enums.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:fashion_business_app/utils/theme/theme.dart';
+import 'package:fashion_business_app/utils/theme/custom_themes/text_field_theme.dart';
+
+export 'package:fashion_business_app/common/widgets/tabs/shop_filter_tab.dart';
+export 'admin_localizations.dart';
+import 'admin_localizations.dart';
 
 class AdminColors {
   AdminColors._();
@@ -15,15 +21,18 @@ class AdminColors {
   static const Color sage = Color(0xFFDDEABB);
   static const Color sageSoft = Color(0xFFEAF2EE);
 
-  static const Color canvas = Color(0xFFF4F7F5);
+  static const Color canvas = ShopGlass.pageBackground;
+  static const Color sidebar = Color(0xFF182B28);
+  static const Color sidebarSelected = Color(0xFF304C44);
+  static const Color action = Color(0xFF245577);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF8FAF9);
+  static const Color surfaceMuted = Color(0xFFF1F4F1);
   static const Color border = Color(0xFFE2EAE6);
   static const Color borderStrong = Color(0xFFCBD8D2);
 
   static const Color ink = Color(0xFF111C18);
   static const Color inkSecondary = Color(0xFF5A6B64);
-  static const Color inkMuted = Color(0xFF8A9B94);
+  static const Color inkMuted = Color(0xFF66776E);
 
   static const Color emerald = Color(0xFF15803D);
   static const Color emeraldBg = Color(0xFFDCFCE7);
@@ -35,6 +44,99 @@ class AdminColors {
   static const Color roseBg = Color(0xFFFFE4E6);
   static const Color violet = Color(0xFF6D28D9);
   static const Color violetBg = Color(0xFFEDE9FE);
+}
+
+/// Portal uses the mobile tokens; dense tables keep their own readable spacing.
+class AdminTheme {
+  AdminTheme._();
+
+  static ThemeData get light => TAppTheme.lightTheme.copyWith(
+    scaffoldBackgroundColor: AdminColors.canvas,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
+    hoverColor: const Color(0x08000000),
+    dividerColor: AdminColors.border,
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return const Color(0xFFF0F3F5);
+        return states.contains(WidgetState.selected) ? Colors.white : const Color(0xFF607582);
+      }),
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return const Color(0xFFC4CFD5);
+        return states.contains(WidgetState.selected) ? AdminColors.action : const Color(0xFFE2E9ED);
+      }),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.selected) ? Colors.transparent : const Color(0xFF96A8B3)),
+    ),
+    colorScheme: TAppTheme.lightTheme.colorScheme.copyWith(
+      primary: AdminColors.action, onPrimary: Colors.white,
+      primaryContainer: const Color(0xFFE0EBF2), onPrimaryContainer: AdminColors.action,
+      secondary: AdminColors.forest, onSecondary: Colors.white,
+      secondaryContainer: AdminColors.sageSoft, onSecondaryContainer: AdminColors.forest,
+      surface: AdminColors.surface, onSurface: AdminColors.ink,
+      outline: AdminColors.borderStrong,
+    ),
+    textTheme: TAppTheme.lightTheme.textTheme.apply(
+      bodyColor: AdminColors.ink, displayColor: AdminColors.ink,
+    ),
+    dataTableTheme: DataTableThemeData(
+      headingRowColor: WidgetStateProperty.all(AdminColors.surfaceMuted),
+      headingTextStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontSize: 12,
+        fontWeight: FontWeight.w700, color: AdminColors.inkSecondary),
+      dataTextStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontSize: 13,
+        color: AdminColors.ink, fontFeatures: [FontFeature.tabularFigures()]),
+      dataRowMinHeight: 64, dataRowMaxHeight: 88,
+      dividerThickness: 0.5,
+    ),
+    chipTheme: TAppTheme.lightTheme.chipTheme.copyWith(
+      backgroundColor: AdminColors.surfaceMuted,
+      selectedColor: const Color(0xFFDEE6E0),
+      checkmarkColor: AdminColors.forest,
+      labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
+        color: AdminColors.ink),
+      side: const BorderSide(color: AdminColors.border),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+      backgroundColor: AdminColors.action, foregroundColor: Colors.white,
+      side: const BorderSide(color: Color(0xFF9CACAA)),
+      minimumSize: const Size(44, 42),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    )),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+      foregroundColor: AdminColors.ink, backgroundColor: Colors.white,
+      minimumSize: const Size(44, 42), side: const BorderSide(color: Color(0xFF9CACAA), width: 1.1),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    )),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(
+      foregroundColor: AdminColors.action,
+      backgroundColor: const Color(0xFFE8EFF5),
+      disabledForegroundColor: const Color(0xFF75858F),
+      disabledBackgroundColor: const Color(0xFFF0F3F5),
+      side: const BorderSide(color: Color(0xFF9CB1C1)),
+      minimumSize: const Size(44, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    )),
+    popupMenuTheme: PopupMenuThemeData(color: const Color(0xF2FAFAFB),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+  );
+}
+
+/// Glass form and preview surface with the same neutral optics as mobile sheets.
+class AdminDialog extends StatelessWidget {
+  const AdminDialog({super.key, required this.child,
+    this.insetPadding = const EdgeInsets.symmetric(horizontal: 24, vertical: 24)});
+  final Widget child;
+  final EdgeInsets insetPadding;
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent,
+    elevation: 0, insetPadding: insetPadding,
+    child: ShopGlass(radius: 28, refraction: false,
+      color: const Color(0xE6FAFAFB), child: child),
+  );
 }
 
 class AdminOrderStatusMeta {
@@ -97,7 +199,7 @@ class AdminCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color = AdminColors.surface,
-    this.borderRadius = 16,
+    this.borderRadius = 22,
   });
 
   final Widget child;
@@ -108,25 +210,11 @@ class AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDefaultSurface = color == AdminColors.surface;
-    return Container(
+    return ShopGlass(
       padding: padding,
-      decoration: isDefaultSurface
-          ? ShopGlassDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(borderRadius),
-            )
-          : BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(borderRadius),
-              border: Border.all(color: AdminColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: AdminColors.forestDark.withValues(alpha: 0.03),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
+      radius: borderRadius,
+      refraction: false,
+      color: isDefaultSurface ? const Color(0xB8FFFFFF) : color,
       child: child,
     );
   }
@@ -169,17 +257,17 @@ class AdminStatCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, color: const Color(0xFF64748B), size: 16),
+                Icon(icon, color: accentColor, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: AdminText(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
+                      color: AdminColors.inkSecondary,
                     ),
                   ),
                 ),
@@ -189,25 +277,26 @@ class AdminStatCard extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
+              child: AdminText(
                 value,
                 style: const TextStyle(
-                  fontSize: 21,
+                  fontSize: 24,
+                  fontFeatures: [FontFeature.tabularFigures()],
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+                  color: AdminColors.ink,
                   letterSpacing: -0.4,
                 ),
               ),
             ),
             if (subtitle.trim().isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(
+              AdminText(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11.5,
-                  color: Color(0xFF64748B),
+                  color: AdminColors.inkSecondary,
                 ),
               ),
             ],
@@ -225,12 +314,14 @@ class AdminBadge extends StatelessWidget {
     required this.color,
     required this.bgColor,
     this.icon,
+    this.verbatim = false,
   });
 
   final String label;
   final Color color;
   final Color bgColor;
   final IconData? icon;
+  final bool verbatim;
 
   @override
   Widget build(BuildContext context) {
@@ -249,8 +340,9 @@ class AdminBadge extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Flexible(
-            child: Text(
+            child: AdminText(
               label,
+              verbatim: verbatim,
               softWrap: true,
               style: TextStyle(
                 fontSize: 12,
@@ -279,44 +371,47 @@ class AdminSectionToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      runAlignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 12,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 21,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
-                letterSpacing: -0.4,
-              ),
-            ),
-            if (subtitle.trim().isNotEmpty) ...[
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        runAlignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16,
+        runSpacing: 12,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AdminText(
+                title,
                 style: const TextStyle(
-                  fontSize: 12.5,
-                  color: Color(0xFF64748B),
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                  color: AdminColors.ink,
+                  letterSpacing: -0.4,
                 ),
               ),
+              if (subtitle.trim().isNotEmpty) ...[
+                const SizedBox(height: 3),
+                AdminText(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AdminColors.inkSecondary,
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
-        if (actions.isNotEmpty)
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            children: actions,
           ),
-      ],
+          if (actions.isNotEmpty)
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              children: actions,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -340,10 +435,12 @@ class AdminPrimaryButton extends StatelessWidget {
     return GlassButton.custom(
       useOwnLayer: true,
       height: 40,
-      stretch: 0.14,
+      stretch: 0.04,
       enabled: !loading && onPressed != null,
-      shape: const LiquidRoundedSuperellipse(borderRadius: 12),
-      tintColor: AdminColors.forest,
+      shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+      surfaceStyle: GlassSurfaceStyle.solid,
+      color: AdminColors.action,
+      glowColor: Colors.transparent,
       onTap: () {
         if (!loading) onPressed?.call();
       },
@@ -361,10 +458,9 @@ class AdminPrimaryButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            else
-              Icon(icon ?? Icons.add_rounded, size: 17, color: Colors.white),
-            const SizedBox(width: 7),
-            Text(
+            else if (icon != null) Icon(icon, size: 17, color: Colors.white),
+            if (loading || icon != null) const SizedBox(width: 7),
+            AdminText(
               label,
               style: const TextStyle(
                 fontSize: 13,
@@ -397,22 +493,13 @@ class AdminSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      child: ShopGlass(
-        radius: 13,
-        child: TextField(
-          controller: controller,
-          onChanged: onChanged,
-          style: const TextStyle(fontSize: 13, color: AdminColors.ink),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(fontSize: 13, color: AdminColors.inkMuted),
-            prefixIcon: const Icon(Iconsax.search_normal_1, size: 17, color: AdminColors.inkMuted),
-            filled: false,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        style: const TextStyle(fontSize: 13, color: AdminColors.ink),
+        decoration: adminInputDecoration(
+          hint: hint,
+          prefixIcon: const Icon(Iconsax.search_normal_1, size: 18),
         ),
       ),
     );
@@ -530,7 +617,7 @@ class _AdminImageUploadFieldState extends State<AdminImageUploadField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AdminText(
           widget.label,
           style: const TextStyle(
             fontSize: 12.5,
@@ -570,7 +657,7 @@ class _AdminImageUploadFieldState extends State<AdminImageUploadField> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          AdminText(
                             _uploading
                                 ? 'Đang tải ảnh lên...'
                                 : hasImage
@@ -583,7 +670,7 @@ class _AdminImageUploadFieldState extends State<AdminImageUploadField> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          const AdminText(
                             'Hỗ trợ JPG, PNG, WEBP • Tự động lưu trên đám mây',
                             style: TextStyle(fontSize: 11.5, color: AdminColors.inkMuted),
                           ),
@@ -611,7 +698,7 @@ class _AdminImageUploadFieldState extends State<AdminImageUploadField> {
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       )
                                     : const Icon(Iconsax.document_upload, size: 15),
-                                label: Text(hasImage ? 'Đổi ảnh khác' : 'Chọn ảnh từ máy'),
+                                label: AdminText(hasImage ? 'Đổi ảnh khác' : 'Chọn ảnh từ máy'),
                               ),
                               if (hasImage)
                                 TextButton.icon(
@@ -625,13 +712,13 @@ class _AdminImageUploadFieldState extends State<AdminImageUploadField> {
                                     foregroundColor: AdminColors.rose,
                                   ),
                                   icon: const Icon(Iconsax.trash, size: 15),
-                                  label: const Text('Xóa ảnh', style: TextStyle(fontSize: 12)),
+                                  label: const AdminText('Xóa ảnh', style: TextStyle(fontSize: 12)),
                                 ),
                             ],
                           ),
                           if (_error != null) ...[
                             const SizedBox(height: 6),
-                            Text(
+                            AdminText(
                               _error!,
                               style: const TextStyle(fontSize: 12, color: AdminColors.rose),
                             ),
@@ -757,7 +844,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AdminText(
                     'Hình ảnh sản phẩm *',
                     style: TextStyle(
                       fontSize: 13,
@@ -766,7 +853,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                     ),
                   ),
                   SizedBox(height: 2),
-                  Text(
+                  AdminText(
                     'Chọn một hoặc nhiều ảnh từ máy tính. Nhấn biểu tượng ngôi sao để chọn làm ảnh đại diện.',
                     style: TextStyle(fontSize: 11.5, color: AdminColors.inkMuted),
                   ),
@@ -793,7 +880,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                       ),
                     )
                   : const Icon(Iconsax.gallery_add, size: 17),
-              label: Text(
+              label: AdminText(
                 _uploading
                     ? 'Đang tải $_uploadedCount/$_totalToUpload ảnh...'
                     : 'Thêm ảnh từ máy',
@@ -828,7 +915,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                         size: 24, color: AdminColors.forest),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  const AdminText(
                     'Nhấn vào đây để chọn ảnh sản phẩm (có thể chọn nhiều ảnh cùng lúc)',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -838,7 +925,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  const AdminText(
                     'Ảnh đầu tiên sẽ tự động làm ảnh đại diện hiển thị ngoài trang chủ',
                     style: TextStyle(fontSize: 11.5, color: AdminColors.inkMuted),
                   ),
@@ -887,7 +974,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                               color: AdminColors.forest,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
+                            child: const AdminText(
                               'Ảnh chính',
                               style: TextStyle(
                                 color: Colors.white,
@@ -976,7 +1063,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
                         const Icon(Iconsax.add_circle,
                             size: 24, color: AdminColors.forest),
                       const SizedBox(height: 6),
-                      Text(
+                      AdminText(
                         _uploading ? '$_uploadedCount/$_totalToUpload' : 'Thêm ảnh',
                         style: const TextStyle(
                           fontSize: 11.5,
@@ -992,7 +1079,7 @@ class _AdminMultiImageUploaderState extends State<AdminMultiImageUploader> {
           ),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(
+          AdminText(
             _error!,
             style: const TextStyle(fontSize: 12, color: AdminColors.rose),
           ),
@@ -1054,7 +1141,7 @@ class _AdminVideoUploadFieldState extends State<AdminVideoUploadField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AdminText(
           widget.label,
           style: const TextStyle(
             fontSize: 12.5,
@@ -1095,7 +1182,7 @@ class _AdminVideoUploadFieldState extends State<AdminVideoUploadField> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AdminText(
                           _uploading
                               ? 'Đang tải video lên Cloudinary...'
                               : hasVideo
@@ -1108,7 +1195,7 @@ class _AdminVideoUploadFieldState extends State<AdminVideoUploadField> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        AdminText(
                           hasVideo
                               ? 'Video tự động phát không tiếng trên banner trang chủ.'
                               : 'Tải lên video ngắn MP4 từ máy nếu muốn làm banner chuyển động.',
@@ -1127,11 +1214,11 @@ class _AdminVideoUploadFieldState extends State<AdminVideoUploadField> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Iconsax.document_upload, size: 15),
-                    label: Text(hasVideo ? 'Đổi video' : 'Tải video'),
+                    label: AdminText(hasVideo ? 'Đổi video' : 'Tải video'),
                   ),
                   if (hasVideo)
                     IconButton(
-                      tooltip: 'Gỡ video',
+                      tooltip: adminTrNullable('Gỡ video'),
                       onPressed: _uploading
                           ? null
                           : () {
@@ -1147,7 +1234,7 @@ class _AdminVideoUploadFieldState extends State<AdminVideoUploadField> {
         ),
         if (_error != null) ...[
           const SizedBox(height: 6),
-          Text(_error!, style: const TextStyle(fontSize: 12, color: AdminColors.rose)),
+          AdminText(_error!, style: const TextStyle(fontSize: 12, color: AdminColors.rose)),
         ],
       ],
     );
@@ -1186,7 +1273,7 @@ class AdminEmptyState extends StatelessWidget {
               child: Icon(icon, size: 28, color: AdminColors.forest),
             ),
             const SizedBox(height: 16),
-            Text(
+            AdminText(
               title,
               style: const TextStyle(
                 fontSize: 16,
@@ -1195,7 +1282,7 @@ class AdminEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
+            AdminText(
               subtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: AdminColors.inkSecondary),
@@ -1217,32 +1304,18 @@ InputDecoration adminInputDecoration({
   Widget? prefixIcon,
   Widget? suffixIcon,
 }) {
+  final shared = TTextFieldTheme.lightInputDecorationTheme;
   return InputDecoration(
-    labelText: label,
-    hintText: hint,
-    prefixIcon: prefixIcon,
-    suffixIcon: suffixIcon,
-    filled: true,
-    fillColor: AdminColors.surfaceMuted,
+    labelText: adminTrNullable(label), hintText: adminTrNullable(hint), prefixIcon: prefixIcon, suffixIcon: suffixIcon,
+    filled: shared.filled, fillColor: shared.fillColor,
+    floatingLabelBehavior: shared.floatingLabelBehavior,
     labelStyle: const TextStyle(fontSize: 13, color: AdminColors.inkSecondary),
     hintStyle: const TextStyle(fontSize: 13, color: AdminColors.inkMuted),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: AdminColors.border),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: AdminColors.border),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: AdminColors.forest, width: 1.5),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(color: AdminColors.rose),
-    ),
+    floatingLabelStyle: shared.floatingLabelStyle,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+    border: shared.border, enabledBorder: shared.enabledBorder,
+    focusedBorder: shared.focusedBorder, errorBorder: shared.errorBorder,
+    focusedErrorBorder: shared.focusedErrorBorder,
   );
 }
 
@@ -1256,16 +1329,16 @@ Future<bool> showAdminConfirmDialog(
   final result = await GlassDialog.show<bool>(
     context: context,
     barrierDismissible: true,
-    title: title,
-    message: message,
+    title: adminTr(title),
+    message: adminTr(message),
     maxWidth: 380,
     actions: [
       GlassDialogAction(
-        label: 'Hủy',
+        label: adminTr('Hủy'),
         onPressed: () => Navigator.of(context, rootNavigator: true).pop(false),
       ),
       GlassDialogAction(
-        label: confirmLabel,
+        label: adminTr(confirmLabel),
         isPrimary: !destructive,
         isDestructive: destructive,
         tintColor: destructive ? null : AdminColors.forest,
@@ -1275,4 +1348,43 @@ Future<bool> showAdminConfirmDialog(
     ],
   );
   return result == true;
+}
+
+/// Read-only progress. Only the separate primary button advances the workflow.
+class AdminWorkflowSteps extends StatelessWidget {
+  const AdminWorkflowSteps({super.key, required this.labels, required this.currentStep});
+  final List<String> labels;
+  final int currentStep;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+    final compact = constraints.maxWidth < 560;
+    final steps = <Widget>[
+      for (var i = 0; i < labels.length; i++) Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 28, height: 28, alignment: Alignment.center,
+          decoration: BoxDecoration(shape: BoxShape.circle,
+            color: i + 1 == currentStep ? AdminColors.action
+                : i + 1 < currentStep ? AdminColors.sageSoft : AdminColors.surfaceMuted,
+            border: Border.all(color: i + 1 <= currentStep ? AdminColors.action : AdminColors.borderStrong)),
+          child: i + 1 < currentStep
+              ? const Icon(Icons.check_rounded, size: 16, color: AdminColors.forest)
+              : Text('${i + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700,
+                  color: i + 1 == currentStep ? Colors.white : AdminColors.inkSecondary))),
+        const SizedBox(width: 8),
+        Flexible(child: AdminText(labels[i], maxLines: 2,
+          style: TextStyle(fontSize: 12, height: 1.4,
+            fontWeight: i + 1 == currentStep ? FontWeight.w700 : FontWeight.w500,
+            color: i + 1 == currentStep ? AdminColors.ink : AdminColors.inkSecondary))),
+      ]),
+    ];
+    if (compact) {
+      return Wrap(spacing: 12, runSpacing: 12,
+        children: [for (final step in steps) SizedBox(width: (constraints.maxWidth - 12) / 2, child: step)]);
+    }
+    return Row(children: [for (var i = 0; i < steps.length; i++) ...[
+      Expanded(child: steps[i]),
+      if (i < steps.length - 1) const Padding(padding: EdgeInsets.symmetric(horizontal: 10),
+        child: SizedBox(width: 20, child: Divider(color: AdminColors.borderStrong))),
+    ]]);
+  });
 }

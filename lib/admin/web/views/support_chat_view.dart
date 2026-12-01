@@ -9,6 +9,7 @@ import 'package:fashion_business_app/features/shop/models/support_chat_model.dar
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:fashion_business_app/common/widgets/chat/shop_chat_background.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:intl/intl.dart';
@@ -178,7 +179,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi tải ảnh: $e')),
+          SnackBar(content: AdminText('Lỗi tải ảnh: $e')),
         );
       }
     } finally {
@@ -226,7 +227,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi tải video: $e')),
+          SnackBar(content: AdminText('Lỗi tải video: $e')),
         );
       }
     } finally {
@@ -242,8 +243,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
   void _openAdminImageZoom(String imageUrl) {
     showDialog<void>(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.black,
+      builder: (ctx) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760, maxHeight: 680),
           child: Stack(
@@ -282,9 +282,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
     final clients = widget.controller.clientUsers;
     await showDialog<void>(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: AdminColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      builder: (ctx) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480, maxHeight: 560),
           child: Column(
@@ -294,7 +292,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                 child: Row(
                   children: [
                     const Expanded(
-                      child: Text(
+                      child: AdminText(
                         'Chọn khách hàng để nhắn tin riêng 1-1',
                         style: TextStyle(
                           fontSize: 16,
@@ -314,7 +312,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
               Expanded(
                 child: clients.isEmpty
                     ? const Center(
-                        child: Text('Chưa có khách hàng nào trong hệ thống.'),
+                        child: AdminText('Chưa có khách hàng nào trong hệ thống.'),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.all(12),
@@ -326,7 +324,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                           return ListTile(
                             leading: CircleAvatar(
                               backgroundColor: AdminColors.sageSoft,
-                              child: Text(
+                              child: AdminText(
                                 u.fullName.isNotEmpty
                                     ? u.fullName[0].toUpperCase()
                                     : 'K',
@@ -336,14 +334,14 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 ),
                               ),
                             ),
-                            title: Text(
+                            title: AdminText(
                               u.fullName.isNotEmpty ? u.fullName : u.email,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.5,
                               ),
                             ),
-                            subtitle: Text(
+                            subtitle: AdminText(
                               u.email,
                               style: const TextStyle(fontSize: 12),
                             ),
@@ -385,9 +383,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
     await showDialog<void>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (dialogCtx, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        builder: (dialogCtx, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640, maxHeight: 720),
             child: SingleChildScrollView(
@@ -415,7 +411,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AdminText(
                               'Cài đặt Auto Chat 1-1 với Khách hàng',
                               style: TextStyle(
                                 fontSize: 17,
@@ -423,7 +419,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 color: AdminColors.ink,
                               ),
                             ),
-                            Text(
+                            AdminText(
                               'Tự động nhắn tin riêng khi Đơn hàng đổi trạng thái hoặc khi lên kệ Sản phẩm mới.',
                               style: TextStyle(
                                 fontSize: 12,
@@ -444,14 +440,14 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   // 1. Auto Chat on Order Status Change
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: AdminColors.forest,
+
                     value: autoOrder,
                     onChanged: (v) => setModalState(() => autoOrder = v),
-                    title: const Text(
+                    title: const AdminText(
                       'Tự động nhắn tin 1-1 khi Đơn hàng thay đổi trạng thái',
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                     ),
-                    subtitle: const Text(
+                    subtitle: const AdminText(
                       'Tự động nhắn riêng cho khách khi đơn chuyển sang Đang đóng gói, Đang vận chuyển, Giao thành công hoặc Đã hủy.',
                       style: TextStyle(fontSize: 12),
                     ),
@@ -459,7 +455,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      const AdminText(
                         'Mẫu tin nhắn Đơn hàng ({name}, {items}, {status}, {eta}):',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -470,7 +466,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                       TextButton(
                         onPressed: () =>
                             orderTplCtrl.text = defaults.templateChatOrderStatus,
-                        child: const Text('Khôi phục mặc định',
+                        child: const AdminText('Khôi phục mặc định',
                             style: TextStyle(fontSize: 11.5)),
                       ),
                     ],
@@ -487,14 +483,14 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   // 2. Auto Chat on New Product Launch
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: AdminColors.forest,
+
                     value: autoNewProduct,
                     onChanged: (v) => setModalState(() => autoNewProduct = v),
-                    title: const Text(
+                    title: const AdminText(
                       'Tự động nhắn tin giới thiệu khi thêm Sản phẩm mới',
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
                     ),
-                    subtitle: const Text(
+                    subtitle: const AdminText(
                       'Mỗi khi Admin thêm 1 mẫu giày mới vào kho, tự động nhắn tin 1-1 kèm ảnh giày tới khách hàng.',
                       style: TextStyle(fontSize: 12),
                     ),
@@ -502,7 +498,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      const AdminText(
                         'Mẫu tin nhắn Sản phẩm mới ({name}, {product}, {category}, {price}):',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -513,7 +509,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                       TextButton(
                         onPressed: () =>
                             productTplCtrl.text = defaults.templateChatNewProduct,
-                        child: const Text('Khôi phục mặc định',
+                        child: const AdminText('Khôi phục mặc định',
                             style: TextStyle(fontSize: 11.5)),
                       ),
                     ],
@@ -531,7 +527,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(dialogCtx).pop(),
-                        child: const Text('Hủy'),
+                        child: const AdminText('Hủy'),
                       ),
                       const SizedBox(width: 8),
                       AdminPrimaryButton(
@@ -582,9 +578,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
     await showDialog<void>(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (dialogCtx, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        builder: (dialogCtx, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: SingleChildScrollView(
@@ -612,7 +606,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AdminText(
                               'Gửi tin nhắn 1-1 giới thiệu Sản phẩm mới',
                               style: TextStyle(
                                 fontSize: 16.5,
@@ -620,7 +614,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 color: AdminColors.ink,
                               ),
                             ),
-                            Text(
+                            AdminText(
                               'Tự động đính kèm ảnh đôi giày, giá bán và bắn thông báo tới điện thoại khách hàng.',
                               style: TextStyle(
                                 fontSize: 12,
@@ -647,7 +641,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         .map(
                           (p) => DropdownMenuItem<String>(
                             value: p.id,
-                            child: Text(
+                            child: AdminText(
                               '${p.title} (${c.localizeCategory(p.categoryName)}) — ${c.formatMoney(p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price)}',
                             ),
                           ),
@@ -661,7 +655,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                     },
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  const AdminText(
                     'Đối tượng khách nhận tin nhắn:',
                     style: TextStyle(
                       fontSize: 12,
@@ -670,33 +664,29 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      if (_selectedUserId != null)
-                        ChoiceChip(
-                          label: const Text('Chỉ khách đang chat'),
-                          selected: audience == 'current',
-                          onSelected: (_) =>
-                              setModalState(() => audience = 'current'),
-                        ),
-                      ChoiceChip(
-                        label: const Text('Khách quan tâm cùng danh mục'),
-                        selected: audience == 'category',
-                        onSelected: (_) =>
-                            setModalState(() => audience = 'category'),
+                ShopFilterTabs(
+                  tabs: [
+                    if (_selectedUserId != null)
+                      ShopFilterTab(
+                        label: adminTr('Chỉ khách đang chat'),
+                        selected: audience == 'current',
+                        onTap: () => setModalState(() => audience = 'current'),
+                        count: 0,
                       ),
-                      ChoiceChip(
-                        label: Text(
-                          'Tất cả khách hàng (${c.clientUsers.length})',
-                        ),
-                        selected: audience == 'all',
-                        onSelected: (_) =>
-                            setModalState(() => audience = 'all'),
-                      ),
-                    ],
-                  ),
+                    ShopFilterTab(
+                      label: adminTr('Khách quan tâm cùng danh mục'),
+                      selected: audience == 'category',
+                      onTap: () => setModalState(() => audience = 'category'),
+                      count: 0,
+                    ),
+                    ShopFilterTab(
+                      label: adminTr('Tất cả khách hàng'),
+                      selected: audience == 'all',
+                      onTap: () => setModalState(() => audience = 'all'),
+                      count: c.clientUsers.length,
+                    ),
+                  ],
+                ),
                   const SizedBox(height: 14),
                   TextField(
                     controller: msgCtrl,
@@ -712,7 +702,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                     children: [
                       TextButton(
                         onPressed: () => Navigator.of(dialogCtx).pop(),
-                        child: const Text('Hủy'),
+                        child: const AdminText('Hủy'),
                       ),
                       const SizedBox(width: 8),
                       AdminPrimaryButton(
@@ -790,7 +780,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         ? AdminColors.emerald
                         : AdminColors.inkSecondary,
                   ),
-                  label: Text(
+                  label: AdminText(
                     autoCfg.autoChatOnOrderStatus
                         ? 'Auto Chat: Đang BẬT'
                         : 'Cài đặt Auto Chat',
@@ -819,7 +809,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                     size: 16,
                     color: AdminColors.sky,
                   ),
-                  label: const Text(
+                  label: const AdminText(
                     'Nhắn giới thiệu SP mới',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
@@ -950,103 +940,29 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
               children: [
                 TextField(
                   onChanged: (v) => setState(() => _search = v),
-                  decoration: InputDecoration(
-                    hintText: 'Tìm tên khách, email, sản phẩm...',
-                    prefixIcon: const Icon(Iconsax.search_normal, size: 17),
-                    filled: true,
-                    fillColor: AdminColors.surfaceMuted,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(11),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
+                  decoration: adminInputDecoration(hint: 'Tìm tên khách, email, sản phẩm...',
+                    prefixIcon: const Icon(Iconsax.search_normal_1, size: 18)),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => _listMode = 'chats'),
-                        borderRadius: BorderRadius.circular(9),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _listMode == 'chats'
-                                ? AdminColors.forest
-                                : AdminColors.surfaceMuted,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(
-                            'Đang chat (${threads.length})',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: _listMode == 'chats'
-                                  ? Colors.white
-                                  : AdminColors.inkSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
+                ShopFilterTabs(
+                  tabs: [
+                    ShopFilterTab(
+                      label: adminTr('Đang chat'),
+                      count: threads.length,
+                      selected: _listMode == 'chats',
+                      onTap: () => setState(() => _listMode = 'chats'),
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => _listMode = 'unread'),
-                        borderRadius: BorderRadius.circular(9),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _listMode == 'unread'
-                                ? AdminColors.rose
-                                : AdminColors.surfaceMuted,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(
-                            'Chưa đọc (${threads.where((t) => t.unreadByAdmin > 0).length})',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: _listMode == 'unread'
-                                  ? Colors.white
-                                  : AdminColors.inkSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
+                    ShopFilterTab(
+                      label: adminTr('Chưa đọc'),
+                      count: threads.where((t) => t.unreadByAdmin > 0).length,
+                      selected: _listMode == 'unread',
+                      onTap: () => setState(() => _listMode = 'unread'),
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() => _listMode = 'all_users'),
-                        borderRadius: BorderRadius.circular(9),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: _listMode == 'all_users'
-                                ? AdminColors.sky
-                                : AdminColors.surfaceMuted,
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(
-                            'Tất cả KH (${clients.length})',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: _listMode == 'all_users'
-                                  ? Colors.white
-                                  : AdminColors.inkSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
+                    ShopFilterTab(
+                      label: adminTr('Khách hàng'),
+                      count: clients.length,
+                      selected: _listMode == 'all_users',
+                      onTap: () => setState(() => _listMode = 'all_users'),
                     ),
                   ],
                 ),
@@ -1057,7 +973,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   child: _listMode == 'all_users'
                       ? (filteredUsers.isEmpty
                           ? const Center(
-                              child: Text(
+                              child: AdminText(
                                 'Không tìm thấy khách hàng phù hợp.',
                                 style: TextStyle(color: AdminColors.inkMuted),
                               ),
@@ -1099,7 +1015,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                           backgroundColor: selected
                                               ? AdminColors.forest
                                               : AdminColors.surfaceMuted,
-                                          child: Text(
+                                          child: AdminText(
                                             uName.isNotEmpty
                                                 ? uName[0].toUpperCase()
                                                 : 'K',
@@ -1118,7 +1034,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text(
+                                              AdminText(
                                                 uName,
                                                 style: const TextStyle(
                                                   fontSize: 13,
@@ -1126,7 +1042,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                                   color: AdminColors.ink,
                                                 ),
                                               ),
-                                              Text(
+                                              AdminText(
                                                 u.email,
                                                 style: const TextStyle(
                                                   fontSize: 11,
@@ -1146,7 +1062,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                           ? const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(20),
-                                child: Text(
+                                child: AdminText(
                                   'Chưa có cuộc hội thoại nào. Bạn có thể bấm tab "Tất cả KH" hoặc "+ Nhắn tin khách hàng mới" để bắt đầu nhắn tin riêng.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
@@ -1195,7 +1111,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                               backgroundColor: selected
                                                   ? AdminColors.forest
                                                   : AdminColors.surfaceMuted,
-                                              child: Text(
+                                              child: AdminText(
                                                 t.customerName.isNotEmpty
                                                     ? t.customerName[0]
                                                         .toUpperCase()
@@ -1211,7 +1127,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                             ),
                                             const SizedBox(width: 9),
                                             Expanded(
-                                              child: Text(
+                                              child: AdminText(
                                                 t.customerName,
                                                 style: const TextStyle(
                                                   fontSize: 13,
@@ -1233,7 +1149,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                                       BorderRadius.circular(
                                                           999),
                                                 ),
-                                                child: Text(
+                                                child: AdminText(
                                                   '${t.unreadByAdmin}',
                                                   style: const TextStyle(
                                                     color: Colors.white,
@@ -1257,7 +1173,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                               borderRadius:
                                                   BorderRadius.circular(6),
                                             ),
-                                            child: Text(
+                                            child: AdminText(
                                               t.activeReturnId.isNotEmpty
                                                   ? 'Đổi trả: ${t.activeProductTitle}'
                                                   : 'Đơn hàng: ${t.activeProductTitle}',
@@ -1270,8 +1186,8 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                           ),
                                         ],
                                         const SizedBox(height: 5),
-                                        Text(
-                                          t.lastMessage,
+                                        AdminText(
+                                          t.lastMessage, verbatim: true,
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: AdminColors.inkSecondary,
@@ -1279,7 +1195,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                           ),
                                         ),
                                         const SizedBox(height: 4),
-                                        Text(
+                                        AdminText(
                                           DateFormat('dd/MM/yyyy HH:mm')
                                               .format(t.updatedAt),
                                           style: const TextStyle(
@@ -1317,7 +1233,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                             color: AdminColors.inkMuted,
                           ),
                           SizedBox(height: 12),
-                          Text(
+                          AdminText(
                             'Chọn một khách hàng ở cột bên trái để bắt đầu nhắn tin riêng 1-1',
                             style: TextStyle(
                               fontSize: 14.5,
@@ -1326,7 +1242,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                             ),
                           ),
                           SizedBox(height: 6),
-                          Text(
+                          AdminText(
                             'Tin nhắn bạn gửi sẽ xuất hiện ngay trong mục "Chat trực tiếp với VELORA" và bắn thông báo tới điện thoại khách hàng.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -1352,7 +1268,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                           children: [
                             CircleAvatar(
                               backgroundColor: AdminColors.forest,
-                              child: Text(
+                              child: AdminText(
                                 activeName.isNotEmpty
                                     ? activeName[0].toUpperCase()
                                     : 'K',
@@ -1367,7 +1283,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  AdminText(
                                     activeName,
                                     style: const TextStyle(
                                       fontSize: 15.5,
@@ -1376,7 +1292,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                     ),
                                   ),
                                   if (activeEmail.isNotEmpty)
-                                    Text(
+                                    AdminText(
                                       activeEmail,
                                       style: const TextStyle(
                                         fontSize: 12,
@@ -1399,7 +1315,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                   color: AdminColors.skyBg,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Text(
+                                child: AdminText(
                                   selectedThread?.activeProductTitle.isNotEmpty ==
                                           true
                                       ? selectedThread!.activeProductTitle
@@ -1418,7 +1334,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
 
                       // Messages Stream
                       Expanded(
-                        child: hasFirebase
+                        child: ShopChatBackground(child: hasFirebase
                             ? StreamBuilder<
                                 QuerySnapshot<Map<String, dynamic>>>(
                                 stream: FirebaseFirestore.instance
@@ -1433,7 +1349,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                       .toList();
                                   if (msgs.isEmpty) {
                                     return const Center(
-                                      child: Text(
+                                      child: AdminText(
                                         'Chưa có tin nhắn nào với khách hàng này. Hãy gửi lời nhắn đầu tiên bên dưới!',
                                         style: TextStyle(
                                           fontSize: 13,
@@ -1452,11 +1368,11 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 },
                               )
                             : const Center(
-                                child: Text(
+                                child: AdminText(
                                   'Khung tin nhắn 1-1 thời gian thực sẵn sàng.',
                                   style: TextStyle(color: AdminColors.inkMuted),
                                 ),
-                              ),
+                              ),)
                       ),
 
                       // Quick Reply Templates for Admin
@@ -1472,7 +1388,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const AdminText(
                               'Mẫu tin nhắn nhanh cho Admin (bấm để chèn & chỉnh sửa trước khi gửi):',
                               style: TextStyle(
                                 fontSize: 11,
@@ -1500,10 +1416,8 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                     color:
                                         AdminColors.sky.withValues(alpha: 0.45),
                                   ),
-                                  label: Text(
-                                    latestCustomerReturn != null
-                                        ? '📍 Xác nhận địa chỉ đổi trả (${latestCustomerReturn.pickupAddress})'
-                                        : '📍 Xác nhận địa chỉ đổi trả',
+                                  label: AdminText(
+                                    '📍 Xác nhận địa chỉ đổi trả',
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w800,
@@ -1525,7 +1439,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                     side: const BorderSide(
                                       color: AdminColors.borderStrong,
                                     ),
-                                    label: Text(
+                                    label: AdminText(
                                       i == 0
                                           ? '✅ Duyệt đổi mới về địa chỉ mới'
                                           : i == 1
@@ -1550,7 +1464,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         const LinearProgressIndicator(),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
+                          child: AdminText(
                             _uploadingStatus,
                             style: const TextStyle(
                               fontSize: 12,
@@ -1585,7 +1499,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 size: 16,
                                 color: AdminColors.forest,
                               ),
-                              label: const Text(
+                              label: const AdminText(
                                 'Ảnh',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -1620,7 +1534,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                 size: 16,
                                 color: AdminColors.sky,
                               ),
-                              label: const Text(
+                              label: const AdminText(
                                 'Video',
                                 style: TextStyle(
                                   fontSize: 12,
@@ -1706,7 +1620,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AdminText(
                   isAdmin ? 'VELORA CSKH (Bạn)' : msg.senderName,
                   style: TextStyle(
                     fontSize: 11,
@@ -1717,7 +1631,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
+                AdminText(
                   DateFormat('dd/MM HH:mm').format(msg.createdAt),
                   style: TextStyle(
                     fontSize: 10.5,
@@ -1755,8 +1669,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            msg.productTitle,
+                          AdminText(msg.productTitle, verbatim: true,
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -1764,7 +1677,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                             ),
                           ),
                           if (msg.contextSummary.isNotEmpty)
-                            Text(
+                            AdminText(
                               msg.contextSummary,
                               style: TextStyle(
                                 fontSize: 11,
@@ -1820,7 +1733,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                         size: 44,
                       ),
                       SizedBox(height: 6),
-                      Text(
+                      AdminText(
                         'Bấm để phát Video đính kèm',
                         style: TextStyle(
                           color: Colors.white,
@@ -1834,8 +1747,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
               ),
             ],
             const SizedBox(height: 6),
-            Text(
-              msg.text,
+            AdminText(msg.text, verbatim: true,
               style: TextStyle(
                 fontSize: 13.5,
                 height: 1.45,
@@ -1890,9 +1802,7 @@ class _AdminChatVideoDialogState extends State<_AdminChatVideoDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.black,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    return AdminDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680, maxHeight: 580),
         child: Stack(
@@ -1901,7 +1811,7 @@ class _AdminChatVideoDialogState extends State<_AdminChatVideoDialog> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(_error!, style: const TextStyle(color: Colors.white)),
+                child: AdminText(_error!, style: const TextStyle(color: Colors.white)),
               )
             else if (_ready && _ctrl != null)
               GestureDetector(

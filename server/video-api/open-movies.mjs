@@ -18,7 +18,7 @@ export const openMovies = [
 ];
 
 export async function loadOpenMovies(fetcher = fetch) {
-  const movies = await Promise.all(openMovies.map(async movie => {
+  const movies = await Promise.all(openMovies.filter(movie => movie.duration > 0 && movie.duration <= 30).map(async movie => {
     try {
       const response = await fetcher(`https://archive.org/metadata/${movie.id}`,
         {signal: AbortSignal.timeout(12000)});

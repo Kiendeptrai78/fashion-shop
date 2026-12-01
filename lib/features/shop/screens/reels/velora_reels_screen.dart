@@ -73,6 +73,8 @@ class _VeloraReelsScreenState extends State<VeloraReelsScreen> {
   int _currentIndex = 0;
   bool _loading = true;
   bool _muted = false;
+  int? _feedDay;
+  int _feedRevision = 0;
 
   List<Map<String, String>> get _categories => [
     {'id': 'all', 'name': 'Dành cho bạn'},
@@ -94,12 +96,29 @@ class _VeloraReelsScreenState extends State<VeloraReelsScreen> {
     _loadReels();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.initialProduct != null || !TickerMode.of(context) || _feedDay == null) return;
+    final today = EntertainmentVideoSource.dailySeed(DateTime.now());
+    if (_feedDay != today && !_loading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_loading && _feedDay != today) _loadReels();
+      });
+    }
+  }
+
   List<String> _videosForProduct(ProductModel p) {
-    return VeloraReviewVideoCatalog.videosForProduct(p, fallbackCount: 2);
+    return VeloraReviewVideoCatalog.videosForProduct(p, fallbackCount: 2).where((url) {
+      final source = (p.videoSources ?? []).where((source) =>
+          source['url'] == url || source['originalUrl'] == url).firstOrNull;
+      return source != null && EntertainmentVideoSource.isShortVideo(source);
+    }).toList();
   }
 
   Future<void> _loadReels() async {
     setState(() => _loading = true);
+    final videos = widget.initialProduct == null ? EntertainmentVideoSource.load() : null;
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
@@ -121,11 +140,12 @@ class _VeloraReelsScreenState extends State<VeloraReelsScreen> {
 
       final snap = await _db.collection('Products').get();
       final products = snap.docs.map(ProductModel.fromSnapshot).toList();
-      if (widget.initialProduct == null) {
-        _entertainment = await EntertainmentVideoSource.load();
+      if (videos != null) {
+        _entertainment = await videos;
       }
       if (!mounted) return;
       _allProducts = products;
+      _feedDay = EntertainmentVideoSource.dailySeed(DateTime.now());
       _rebuildReelList();
     } catch (_) {
       if (widget.initialProduct != null) {
@@ -258,6 +278,7 @@ class _VeloraReelsScreenState extends State<VeloraReelsScreen> {
     setState(() {
       _reels = items;
       _currentIndex = 0;
+      _feedRevision++;
     });
   }
 
@@ -312,6 +333,7 @@ class _VeloraReelsScreenState extends State<VeloraReelsScreen> {
                 index: _categories.indexWhere((item) => item['id'] == category),
                 backgroundColor: const Color(0xFF0B0E0D),
                 child: PageView.builder(
+                key: ValueKey('$_selectedCategoryId:$_feedRevision'),
                 scrollDirection: Axis.vertical,
                 itemCount: reels.length,
                 onPageChanged: (idx) {
@@ -426,6 +448,21 @@ class _VeloraReelSlideState extends State<_VeloraReelSlide> with WidgetsBindingO
   int _commentsCount = 0;
   bool _showHeartBurst = false;
   bool _videoFailed = false;
+  bool _tabActive = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final active = TickerMode.of(context);
+    if (active != _tabActive) {
+      _tabActive = active;
+      if (active && widget.isActive && !_pausedByUser) {
+        _videoController?.play();
+      } else {
+        _videoController?.pause();
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -442,7 +479,7 @@ class _VeloraReelSlideState extends State<_VeloraReelSlide> with WidgetsBindingO
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && widget.isActive && !_pausedByUser) {
+    if (state == AppLifecycleState.resumed && _tabActive && widget.isActive && !_pausedByUser) {
       _videoController?.play();
     } else {
       _videoController?.pause();
@@ -453,7 +490,7 @@ class _VeloraReelSlideState extends State<_VeloraReelSlide> with WidgetsBindingO
   void didUpdateWidget(covariant _VeloraReelSlide oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.isActive != oldWidget.isActive) {
-      if (widget.isActive && !_pausedByUser) {
+      if (_tabActive && widget.isActive && !_pausedByUser) {
         _videoController?.play();
       } else {
         _videoController?.pause();
@@ -494,7 +531,7 @@ class _VeloraReelSlideState extends State<_VeloraReelSlide> with WidgetsBindingO
       if (start > 0 && start < ctrl.value.duration.inSeconds) {
         await ctrl.seekTo(Duration(seconds: start));
       }
-      if (widget.isActive && !_pausedByUser) {
+      if (_tabActive && widget.isActive && !_pausedByUser) {
         await ctrl.play();
       }
     } catch (error, stack) {
@@ -1096,7 +1133,7 @@ class _VeloraReelSlideState extends State<_VeloraReelSlide> with WidgetsBindingO
 
           if (_initialized && _videoController != null)
             Positioned(left: 0, right: 0, bottom: MediaQuery.paddingOf(context).bottom,
-              child: VideoSeekBar(controller: _videoController!, isActive: widget.isActive, compact: true)),
+              child: VideoSeekBar(controller: _videoController!, isActive: _tabActive && widget.isActive, compact: true)),
           ],
         ],
       ),

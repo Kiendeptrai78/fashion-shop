@@ -544,6 +544,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
     required this.orderDate,
     required this.deliveryDate,
     this.onAutoSetDeliveryDate,
+    this.translate,
   });
 
   final OrderStatus status;
@@ -551,9 +552,11 @@ class VeloraOrderTrackingMap extends StatelessWidget {
   final DateTime orderDate;
   final DateTime deliveryDate;
   final ValueChanged<DateTime>? onAutoSetDeliveryDate;
+  final String Function(String)? translate;
 
   @override
   Widget build(BuildContext context) {
+    String label(String value) => translate?.call(value) ?? value;
     final estimate = ShippingRouteHelper.estimateForAddress(address);
     final isEn = Localizations.localeOf(context).languageCode == 'en';
     final progress = estimate.progressFraction(status);
@@ -608,18 +611,18 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                       color: const Color(0xFF102B23).withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        const Icon(
                           Iconsax.building_4,
                           size: 14,
                           color: Color(0xFFDDEABB),
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
-                          'Kho xuất phát: Hà Nội (Cầu Giấy)',
-                          style: TextStyle(
+                          label('Kho xuất phát: Hà Nội (Cầu Giấy)'),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -653,7 +656,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '~${estimate.distanceKm} km • ${estimate.etaRangeText(english: isEn)}',
+                          label('~${estimate.distanceKm} km • ${estimate.etaRangeText(english: isEn)}'),
                           style: const TextStyle(
                             color: Color(0xFF0F172A),
                             fontSize: 11.5,
@@ -703,10 +706,10 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            estimate.currentLocationLabel(
+                            label(estimate.currentLocationLabel(
                               status,
                               english: isEn,
-                            ),
+                            )),
                             softWrap: true,
                             style: const TextStyle(
                               fontSize: 12,
@@ -716,7 +719,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '→ ${estimate.destinationCity}',
+                          label('→ ${estimate.destinationCity}'),
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
@@ -759,7 +762,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              estimate.customerEtaHeadline(english: isEn),
+                              label(estimate.customerEtaHeadline(english: isEn)),
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
@@ -769,7 +772,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              'Dự kiến giao muộn nhất: ${DateFormat('dd/MM/yyyy').format(estimate.latestDeliveryDate(orderDate))} • Khu vực: ${estimate.zoneName}',
+                              label('Dự kiến giao muộn nhất: ${DateFormat('dd/MM/yyyy').format(estimate.latestDeliveryDate(orderDate))} • Khu vực: ${estimate.zoneName}'),
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 color: Color(0xFF0369A1),
@@ -796,7 +799,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                           ),
                           icon: const Icon(Iconsax.magicpen, size: 13),
                           label: Text(
-                            'Set tự động (${estimate.minDays}–${estimate.maxDays} ngày)',
+                            label('Set tự động (${estimate.minDays}–${estimate.maxDays} ngày)'),
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -838,7 +841,7 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            estimate.checkpoints[i],
+                            i == estimate.checkpoints.length - 1 ? estimate.checkpoints[i] : label(estimate.checkpoints[i]),
                             softWrap: true,
                             style: TextStyle(
                               fontSize: 12,
@@ -861,9 +864,9 @@ class VeloraOrderTrackingMap extends StatelessWidget {
                               color: const Color(0xFFE0F2FE),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'Vị trí hiện tại',
-                              style: TextStyle(
+                            child: Text(
+                              label('Vị trí hiện tại'),
+                              style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 color: Color(0xFF0284C7),

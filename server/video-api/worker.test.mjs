@@ -1,24 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, {isAdmin, normalizeVideo, avcProfile, mp4HasAudio} from './worker.mjs';
+import worker, {isAdmin, normalizeVideo, avcProfile, mp4HasAudio, dailyCollectionQuery} from './worker.mjs';
 import {loadOpenMovies, openMovies} from './open-movies.mjs';
 
 const env = {FIREBASE_PROJECT_ID: 'demo', ADMIN_EMAIL: 'admin@example.com', ADMIN_UID: 'admin', PIXABAY_API_KEY: 'private-key'};
-test('open films keep genuine source, attribution and license without a Pixabay key', async () => {
+test('long open films are excluded before metadata or video downloads', async () => {
+  let requests = 0;
   const movies = await loadOpenMovies(async url => {
+    requests++;
     const movie = openMovies.find(movie => url.endsWith(`/${movie.id}`));
     return Response.json({files: [{name: movie.file}]});
   });
-  assert.equal(movies.length, 4);
-  for (const movie of movies) {
-    assert.equal(movie.audiblePreview, true);
-    assert(movie.author.includes('Blender Foundation'));
-    assert(movie.licenseUrl.startsWith('https://creativecommons.org/licenses/by/'));
-    assert(movie.url.startsWith('https://archive.org/download/'));
-  }
+  assert.equal(movies.length, 0);
+  assert.equal(requests, 0);
   const response = await worker.fetch(new Request('https://api.example/collections/animation?page=2'), {}, {});
   assert.equal(response.status, 200);
   assert.equal((await response.json()).hasMore, false);
+});
+test('collection topics change at Vietnam midnight and stay stable during the day', () => {
+  const a = Date.parse('2026-11-29T18:00:00Z'), b = Date.parse('2026-11-30T16:59:00Z');
+  const c = Date.parse('2026-11-30T17:00:00Z');
+  assert.equal(dailyCollectionQuery('animals', a), dailyCollectionQuery('animals', b));
+  assert.notEqual(dailyCollectionQuery('animals', b), dailyCollectionQuery('animals', c));
 });
 test('MP4 audio detection reads a sound handler instead of assuming volume implies sound', () => {
   const header = Uint8Array.from([0, 0, 0, 24, 0x68, 0x64, 0x6c, 0x72,
@@ -65,6 +68,12 @@ test('API keeps real creator/source metadata and rejects non-Pixabay URLs', () =
   assert.equal(video.provider, 'Pixabay');
   assert.equal(video.sourceUrl, hit.pageURL);
   assert.equal(normalizeVideo({...hit, pageURL: 'https://other.com/'}), null);
+});
+test('only original clips of at most thirty seconds are returned', () => {
+  assert(normalizeVideo({...hit, duration: 30}));
+  for (const duration of [0, -1, 31, 600, undefined]) {
+    assert.equal(normalizeVideo({...hit, duration}), null);
+  }
 });
 
 test('mobile feed prefers HD files over a 1440p medium rendition', () => {

@@ -17,7 +17,7 @@ import 'package:fashion_business_app/admin/web/views/users_view.dart';
 import 'package:fashion_business_app/admin/web/views/vouchers_view.dart';
 import 'package:fashion_business_app/data/repositories/authentication/authentication_repository.dart';
 import 'package:fashion_business_app/utils/constants/admin_config.dart';
-import 'package:fashion_business_app/utils/theme/custom_themes/chip_theme.dart';
+import 'package:fashion_business_app/common/widgets/appbar/appbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -53,52 +53,15 @@ class _AdminWebShellState extends State<AdminWebShell> {
     final isDesktop = width >= 1080;
 
     return Theme(
-      data: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'BeVietnamPro',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AdminColors.forest,
-          primary: AdminColors.forest,
-          brightness: Brightness.light,
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: AdminColors.surfaceMuted,
-          selectedColor: AdminColors.forest,
-          checkmarkColor: Colors.white,
-          labelStyle: const TextStyle(
-            color: AdminColors.ink,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-          ),
-          secondaryLabelStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-          ),
-          side: const BorderSide(color: AdminColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-        scaffoldBackgroundColor: Colors.transparent,
-        dividerColor: AdminColors.border,
-        dialogTheme: DialogTheme(
-          backgroundColor: const Color(0xF5F9FCF9),
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.92)),
-          ),
-        ),
-      ),
+      data: AdminTheme.light,
       child: Scaffold(
         key: _scaffoldKey,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AdminColors.canvas,
         drawer: isDesktop
             ? null
             : Drawer(
                 width: 272,
-                backgroundColor: AdminColors.forestDark,
+                backgroundColor: AdminColors.canvas,
                 child: _AdminSidebar(
                   controller: _controller,
                   onItemTapped: () => Navigator.of(context).pop(),
@@ -119,6 +82,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
               ),
             Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _AdminTopBar(
                     controller: _controller,
@@ -137,7 +101,7 @@ class _AdminWebShellState extends State<AdminWebShell> {
                                 strokeWidth: 2.6,
                               ),
                               SizedBox(height: 16),
-                              Text(
+                              AdminText(
                                 'Đang đồng bộ dữ liệu cửa hàng...',
                                 style: TextStyle(
                                   fontSize: 13.5,
@@ -166,9 +130,17 @@ class _AdminWebShellState extends State<AdminWebShell> {
 
                       return AnimatedSwitcher(
                         duration: const Duration(milliseconds: 220),
+                        // Only paint the incoming page; overlapping tables obscure labels.
+                        layoutBuilder: (current, previous) => current ?? const SizedBox.shrink(),
                         child: KeyedSubtree(
                           key: ValueKey(_controller.activeSection.value),
-                          child: _buildActiveView(_controller.activeSection.value),
+                          child: SizedBox.expand(
+                            child: Localizations.override(
+                              context: context,
+                              locale: Locale(_controller.isVi.value ? 'vi' : 'en'),
+                              child: _buildActiveView(_controller.activeSection.value),
+                            ),
+                          ),
                         ),
                       );
                     }),
@@ -263,88 +235,66 @@ class _AdminTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 680;
     return Padding(
-      padding: EdgeInsets.fromLTRB(compact ? 12 : 18, 12, compact ? 12 : 18, 4),
-      child: ShopGlass(
-        height: 60,
-        radius: 18,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 20),
-        child: Row(
-          children: [
+      padding: EdgeInsets.fromLTRB(compact ? 16 : 28, 18, compact ? 16 : 28, 8),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 16, runSpacing: 12,
+        children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
             if (showMenuButton) ...[
-              GlassIconButton(
-                size: 36,
-                iconSize: 19,
-                useOwnLayer: true,
-                style: GlassButtonStyle.transparent,
-                onPressed: onMenuTap,
-                icon: const Icon(Icons.menu_rounded, color: AdminColors.ink),
-              ),
-              const SizedBox(width: 8),
+              ShopGlassIconButton(icon: Iconsax.menu_1, tooltip: adminTrNullable('Menu'), onPressed: onMenuTap),
+              const SizedBox(width: 12),
             ],
-            Expanded(
-              child: Obx(() => Text(
-                    _titleFor(controller.activeSection.value),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AdminColors.ink,
-                    ),
-                  )),
-            ),
-            // Language switcher (VI / EN) via Liquid Glass Segmented Control
-            Obx(() => SizedBox(
-                  width: 96,
-                  child: GlassSegmentedControl(
-                    useOwnLayer: true,
-                    height: 33,
-                    segments: const [
-                      GlassSegment(label: 'VI'),
-                      GlassSegment(label: 'EN'),
-                    ],
-                    selectedIndex: controller.isVi.value ? 0 : 1,
-                    onSegmentSelected: (idx) => controller.setLanguage(idx == 0),
-                  ),
-                )),
+            Obx(() => AdminText(_titleFor(controller.activeSection.value),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500,
+                letterSpacing: 0, color: AdminColors.inkSecondary))),
+          ]),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Obx(() => SizedBox(width: 116, child: ShopFilterTabs(
+              tabs: [
+                ShopFilterTab(
+                  label: adminTr('VI'),
+                  selected: controller.isVi.value,
+                  onTap: () => controller.setLanguage(true),
+                  count: 0,
+                ),
+                ShopFilterTab(
+                  label: adminTr('EN'),
+                  selected: !controller.isVi.value,
+                  onTap: () => controller.setLanguage(false),
+                  count: 0,
+                ),
+              ],
+            ))),
             const SizedBox(width: 8),
-            // Currency switcher (VND / USD) via Liquid Glass Segmented Control
-            Obx(() => SizedBox(
-                  width: 112,
-                  child: GlassSegmentedControl(
-                    useOwnLayer: true,
-                    height: 33,
-                    segments: const [
-                      GlassSegment(label: 'VND'),
-                      GlassSegment(label: 'USD'),
-                    ],
-                    selectedIndex: controller.showVnd.value ? 0 : 1,
-                    onSegmentSelected: (idx) =>
-                        controller.showVnd.value = idx == 0,
-                  ),
-                )),
+            Obx(() => SizedBox(width: 150, child: ShopFilterTabs(
+              tabs: [
+                ShopFilterTab(
+                  label: adminTr('VND'),
+                  selected: controller.showVnd.value,
+                  onTap: () => controller.showVnd.value = true,
+                  count: 0,
+                ),
+                ShopFilterTab(
+                  label: adminTr('USD'),
+                  selected: !controller.showVnd.value,
+                  onTap: () => controller.showVnd.value = false,
+                  count: 0,
+                ),
+              ],
+            ))),
             const SizedBox(width: 8),
-            Obx(() => GlassIconButton(
-                  size: 36,
-                  iconSize: 17,
-                  useOwnLayer: true,
-                  semanticLabel: 'Làm mới dữ liệu',
-                  onPressed: controller.isRefreshing.value
-                      ? null
-                      : () => controller.loadAll(silent: true),
-                  icon: controller.isRefreshing.value
-                      ? const SizedBox(
-                          width: 15,
-                          height: 15,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AdminColors.forest,
-                          ),
-                        )
-                      : const Icon(Iconsax.refresh, size: 17, color: AdminColors.ink),
-                )),
-          ],
-        ),
+            Obx(() => ShopGlassIconButton.widget(
+              tooltip: adminTrNullable('Làm mới dữ liệu'),
+              onPressed: controller.isRefreshing.value ? null : () => controller.loadAll(silent: true),
+              iconWidget: controller.isRefreshing.value
+                  ? const SizedBox(width: 16, height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: AdminColors.forest))
+                  : const Icon(Iconsax.refresh, size: 18, color: AdminColors.ink),
+            )),
+          ]),
+        ],
       ),
     );
   }
@@ -365,13 +315,8 @@ class _AdminSidebar extends StatelessWidget {
         FirebaseAuth.instance.currentUser?.email ?? AdminConfig.adminEmail;
 
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AdminColors.forestDark, AdminColors.forest],
-        ),
-      ),
+      decoration: BoxDecoration(color: AdminColors.sidebar,
+        borderRadius: BorderRadius.circular(24)),
       child: SafeArea(
         child: Column(
           children: [
@@ -389,7 +334,7 @@ class _AdminSidebar extends StatelessWidget {
                       border: Border.all(color: AdminColors.sage.withValues(alpha: 0.35)),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: const AdminText(
                       'V',
                       style: TextStyle(
                         fontSize: 20,
@@ -403,16 +348,16 @@ class _AdminSidebar extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AdminText(
                           'VELORA',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFFF3F7F4),
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 3,
                           ),
                         ),
-                        Text(
+                        AdminText(
                           'ADMIN WEB',
                           style: TextStyle(
                             color: AdminColors.sage,
@@ -427,7 +372,7 @@ class _AdminSidebar extends StatelessWidget {
                 ],
               ),
             ),
-            Divider(color: Colors.white.withValues(alpha: 0.1), height: 1),
+            const Divider(color: Color(0xFF39504A), height: 1),
             Expanded(
               child: Obx(() {
                 final active = controller.activeSection.value;
@@ -529,10 +474,10 @@ class _AdminSidebar extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 17,
                         backgroundColor: AdminColors.sage,
-                        child: const Text(
+                        child: AdminText(
                           'A',
                           style: TextStyle(
                             color: AdminColors.forestDark,
@@ -546,20 +491,20 @@ class _AdminSidebar extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            const AdminText(
                               'Quản trị viên',
                               style: TextStyle(
-                                color: Colors.white,
+                                color: Color(0xFFF3F7F4),
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Text(
+                            AdminText(
                               currentEmail,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Colors.white60,
+                                color: Color(0xFFB5C8C0),
                                 fontSize: 10.5,
                               ),
                             ),
@@ -587,15 +532,15 @@ class _AdminSidebar extends StatelessWidget {
                         }
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFFFB4BE),
-                        backgroundColor: Colors.white.withValues(alpha: 0.06),
+                        foregroundColor: AdminColors.rose,
+                        backgroundColor: AdminColors.roseBg,
                         padding: const EdgeInsets.symmetric(vertical: 9),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(9),
                         ),
                       ),
                       icon: const Icon(Iconsax.logout, size: 15),
-                      label: const Text(
+                      label: const AdminText(
                         'Đăng xuất',
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                       ),
@@ -625,10 +570,10 @@ class _SidebarGroupLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
-      child: Text(
+      child: AdminText(
         text,
-        style: TextStyle(
-          color: Colors.white.withValues(alpha: 0.42),
+        style: const TextStyle(
+          color: Color(0xFFB5C8C0),
           fontSize: 10,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.2,
@@ -645,7 +590,6 @@ class _SidebarItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.badge,
-    this.mutedBadge = false,
   });
 
   final IconData icon;
@@ -653,7 +597,6 @@ class _SidebarItem extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final String? badge;
-  final bool mutedBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -664,16 +607,16 @@ class _SidebarItem extends StatelessWidget {
           Icon(
             icon,
             size: 18,
-            color: selected ? AdminColors.sage : Colors.white70,
+            color: selected ? Colors.white : const Color(0xFFD0DDD6),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: AdminText(
               label,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.82),
+                color: selected ? Colors.white : const Color(0xFFD0DDD6),
               ),
             ),
           ),
@@ -681,17 +624,15 @@ class _SidebarItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: mutedBadge
-                    ? Colors.white.withValues(alpha: selected ? 0.2 : 0.1)
-                    : AdminColors.sage,
+                color: AdminColors.rose,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Text(
+              child: AdminText(
                 badge!,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: mutedBadge ? Colors.white : AdminColors.forestDark,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -705,7 +646,7 @@ class _SidebarItem extends StatelessWidget {
           ? ShopGlass(
               dark: true,
               radius: 13,
-              color: const Color(0x52316354),
+              color: AdminColors.sidebarSelected,
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
@@ -721,7 +662,7 @@ class _SidebarItem extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(13),
-                hoverColor: Colors.white.withValues(alpha: 0.08),
+                hoverColor: const Color(0x16FFFFFF),
                 child: rowContent,
               ),
             ),

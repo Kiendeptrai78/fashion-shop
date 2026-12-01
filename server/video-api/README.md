@@ -3,16 +3,16 @@
 Worker `velora-video-api` (Cloudflare Free), endpoint `/videos?q=sneakers&page=1`.
 Public read-only collections are available at `/collections/{running|training|basketball|trail|lifestyle}?page=1`.
 The entertainment feed also uses `/collections/{animals|travel|nature|sports|city}?page=1`.
-`/collections/animation` reads a fixed catalog of four Creative Commons open
-films from the Internet Archive metadata API; it needs no API key. Their
-original AAC soundtracks were checked for an audible signal. The mobile source
-panel displays the film title, copyright holder, original page and license.
+Only videos with a known original duration greater than zero and at most 30 seconds
+are returned. The legacy `/collections/animation` catalog is subject to the same
+limit; its four full-length films are excluded and it is not a mobile feed topic.
 Each topic returns up to ten clips, interleaved in the mobile feed with suggested shoes.
 Mobile-sized originals are preferred. Bounded MP4 header probes exclude known
 unsupported AVC profiles (High 10 / 4:2:2 / 4:4:4), then the result is cached for
 24 hours. If a format probe is unavailable, the catalog stays available.
-Their queries are fixed on the server, with at most 3 pages of 10 results and a
-24-hour cache. Arbitrary public searches and additional pages are rejected.
+Queries are bounded on the server, with entertainment topics rotating between
+four fixed searches at midnight Vietnam time. Each query has at most 3 pages
+of 10 results and a 24-hour cache. Arbitrary public searches and additional pages are rejected.
 Only Firebase ID tokens for the existing Admin's pinned `ADMIN_UID` and
 `AdminConfig.adminEmail` can search. The worker validates RS256 signatures against
 Google's public keys, project, issuer, expiry, UID and email. Email verification
@@ -42,9 +42,14 @@ Audio is source-dependent. The app cannot restore audio absent from an MP4.
 An AAC track may contain digital silence. `hasAudio` describes the track;
 `audiblePreview` is set only for explicitly measured original files in
 `audio-preview-checks.mjs` (first and midpoint five-second samples), or the
-verified open-film catalog. The app shuffles each newly loaded feed, removes
-duplicates, and prioritizes verified audible originals rather than empty AAC
-tracks. It reads up to three cached pages per Pixabay topic.
+verified open-film catalog. The app removes duplicates and uses a Vietnam-date
+shuffle seed, keeping the order stable within a day and changing it the next day.
+Verified audible originals are prioritized over empty AAC tracks. Initial loading
+requests one rotating page for each of the five topics (five requests), in parallel
+with product data. Product-linked videos also need known durations of at most
+30 seconds to appear in the feed. Visited navigation tabs retain their state and
+video controllers; hidden videos pause, and returning resumes the same position.
+Returning to the feed on a new Vietnam date refreshes its daily selection.
 Mobile and Admin use an accessible seek slider, show elapsed/total time, and
 preserve the user's pause state after seeking. Video playback uses the native
 media audio session, with an explicit mute/unmute control.
