@@ -1,13 +1,11 @@
-import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
-import 'package:fashion_business_app/common/widgets/tabs/shop_tab_body.dart';
-import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
-import 'package:fashion_business_app/common/widgets/tabs/shop_filter_tab.dart';
-import 'package:fashion_business_app/common/widgets/product/badges/shop_status_badge.dart';
-import 'package:fashion_business_app/utils/constants/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fashion_business_app/common/widgets/appbar/appbar.dart';
+import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
 import 'package:fashion_business_app/common/widgets/images/rounded_image.dart';
+import 'package:fashion_business_app/common/widgets/product/badges/shop_status_badge.dart';
+import 'package:fashion_business_app/common/widgets/tabs/shop_filter_tab.dart';
+import 'package:fashion_business_app/common/widgets/tabs/shop_tab_body.dart';
 import 'package:fashion_business_app/data/repositories/orders/orders_repository.dart';
 import 'package:fashion_business_app/data/services/image_storage_service.dart';
 import 'package:fashion_business_app/features/personalization/controllers/user_controller.dart';
@@ -15,6 +13,7 @@ import 'package:fashion_business_app/features/shop/models/cart_item_model.dart';
 import 'package:fashion_business_app/features/shop/models/order_model.dart';
 import 'package:fashion_business_app/features/shop/models/return_request_model.dart';
 import 'package:fashion_business_app/features/shop/screens/support_chat/velora_support_chat_screen.dart';
+import 'package:fashion_business_app/utils/constants/colors.dart';
 import 'package:fashion_business_app/utils/constants/enums.dart';
 import 'package:fashion_business_app/utils/localization/shop_locale.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -336,7 +335,7 @@ class _ReturnRequestComposerSheetState
         'Đã gửi yêu cầu Đổi / Trả',
         'Đã ghi nhận yêu cầu cho "${widget.item.title}". Bạn có thể theo dõi trong mục Đổi trả.',
         snackPosition: SnackPosition.TOP,
-        backgroundColor: const Color(0xFF111827),
+        backgroundColor: const Color(0xFF173E32),
         colorText: Colors.white,
         margin: const EdgeInsets.all(14),
         duration: const Duration(seconds: 3),
@@ -353,9 +352,21 @@ class _ReturnRequestComposerSheetState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final locale = Localizations.localeOf(context).languageCode;
     final isEn = locale == 'en';
     final item = widget.item;
+
+    final cardBg = isDark ? const Color(0xFF14201B) : Colors.white;
+    final cardBorder =
+        isDark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6);
+    final subtleFill =
+        isDark ? const Color(0xFF1A2A23) : const Color(0xFFF4F7F5);
+    final selectedCardFill =
+        isDark ? const Color(0xFF1A3127) : const Color(0xFFF1F7F3);
+    final ink = isDark ? const Color(0xFFF2F6F3) : const Color(0xFF15201B);
+    final muted = isDark ? const Color(0xFF9EB0A6) : const Color(0xFF5A6B62);
+    final accent = isDark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -374,10 +385,10 @@ class _ReturnRequestComposerSheetState
                         isEn
                             ? 'Return / Exchange Request'
                             : 'Yêu cầu Đổi / Trả hàng',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: TColors.textPrimary,
+                          color: ink,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -385,9 +396,9 @@ class _ReturnRequestComposerSheetState
                         isEn
                             ? 'Supported within 7 days of delivery'
                             : 'Áp dụng trong vòng 7 ngày kể từ ngày nhận hàng',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF64748B),
+                          color: muted,
                         ),
                       ),
                     ],
@@ -399,15 +410,15 @@ class _ReturnRequestComposerSheetState
                 ),
               ],
             ),
-            const Divider(height: 20, color: Color(0xFFE5E7EB)),
+            Divider(height: 22, color: cardBorder),
 
             // Product summary
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: ShopGlassDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+              decoration: BoxDecoration(
+                color: subtleFill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: cardBorder),
               ),
               child: Row(
                 children: [
@@ -415,7 +426,7 @@ class _ReturnRequestComposerSheetState
                     imageUrl: item.image ?? '',
                     width: 56,
                     height: 56,
-                    borderRadius: 8,
+                    borderRadius: 9,
                     isNetworkImage: true,
                   ),
                   const SizedBox(width: 12),
@@ -426,19 +437,22 @@ class _ReturnRequestComposerSheetState
                         Text(
                           item.title,
                           softWrap: true,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
-                            color: TColors.textPrimary,
+                            color: ink,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           'x${item.quantity} · ${formatShopMoney(item.price * item.quantity, language: locale)}'
                           '${(item.selectedVariation?.entries ?? []).isNotEmpty ? ' · ${(item.selectedVariation?.entries ?? []).map((e) => '${e.key}: ${e.value}').join(' · ')}' : ''}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF64748B),
+                            color: muted,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
                           ),
                         ),
                       ],
@@ -449,80 +463,81 @@ class _ReturnRequestComposerSheetState
             ),
             const SizedBox(height: 18),
 
-            // 1. Return / Exchange Type (clean monochrome selection cards)
-            const Text(
+            // 1. Return / Exchange Type (crisp flat bordered option cards)
+            Text(
               'Hình thức hỗ trợ',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: TColors.textPrimary,
+                color: ink,
               ),
             ),
             const SizedBox(height: 8),
             for (final t in ReturnRequestType.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: InkWell(
-                  onTap: () => setState(() => _type = t),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: ShopGlassDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _type == t
-                            ? TColors.primaryColor
-                            : const Color(0xFFE2E8F0),
-                        width: _type == t ? 1.5 : 1,
+                child: Material(
+                  color: _type == t ? selectedCardFill : cardBg,
+                  borderRadius: BorderRadius.circular(11),
+                  child: InkWell(
+                    onTap: () => setState(() => _type = t),
+                    borderRadius: BorderRadius.circular(11),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 10,
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                ReturnRequestModel.typeLabelOf(
-                                  t,
-                                  english: isEn,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: _type == t ? accent : cardBorder,
+                          width: _type == t ? 1.5 : 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  ReturnRequestModel.typeLabelOf(
+                                    t,
+                                    english: isEn,
+                                  ),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13.5,
+                                    color: ink,
+                                  ),
                                 ),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 13.5,
-                                  color: TColors.textPrimary,
+                                const SizedBox(height: 2),
+                                Text(
+                                  t == ReturnRequestType.exchangeSize
+                                      ? 'Đổi sang size EU vừa chân hơn miễn phí'
+                                      : t == ReturnRequestType.defectiveExchange
+                                          ? 'Đổi 1 đôi mới cùng mẫu từ kho Hà Nội'
+                                          : 'Hoàn lại ${formatShopMoney(item.price * item.quantity, language: locale)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: muted,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                t == ReturnRequestType.exchangeSize
-                                    ? 'Đổi sang size EU vừa chân hơn miễn phí'
-                                    : t == ReturnRequestType.defectiveExchange
-                                        ? 'Đổi 1 đôi mới cùng mẫu từ kho Hà Nội'
-                                        : 'Hoàn lại ${formatShopMoney(item.price * item.quantity, language: locale)}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF64748B),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                        Radio<ReturnRequestType>(
-                          value: t,
-                          groupValue: _type,
-                          activeColor: TColors.primaryColor,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          onChanged: (v) {
-                            if (v != null) setState(() => _type = v);
-                          },
-                        ),
-                      ],
+                          Radio<ReturnRequestType>(
+                            value: t,
+                            groupValue: _type,
+                            activeColor: accent,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onChanged: (v) {
+                              if (v != null) setState(() => _type = v);
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -530,12 +545,12 @@ class _ReturnRequestComposerSheetState
 
             if (_type == ReturnRequestType.exchangeSize) ...[
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Size EU muốn đổi sang',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: TColors.textPrimary,
+                  color: ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -544,29 +559,33 @@ class _ReturnRequestComposerSheetState
                 runSpacing: 8,
                 children: _euSizes.map((sz) {
                   final sel = _targetSize == sz;
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => setState(() => _targetSize = sz),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: ShopGlassDecoration(
-                        color: sel ? TColors.primaryColor : Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: sel
-                              ? TColors.primaryColor
-                              : const Color(0xFFCBD5E1),
+                  return Material(
+                    color: sel ? const Color(0xFF173E32) : cardBg,
+                    borderRadius: BorderRadius.circular(9),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(9),
+                      onTap: () => setState(() => _targetSize = sz),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 8,
                         ),
-                      ),
-                      child: Text(
-                        sz,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: sel ? Colors.white : TColors.textPrimary,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(
+                            color: sel ? const Color(0xFF173E32) : cardBorder,
+                          ),
+                        ),
+                        child: Text(
+                          sz,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: sel ? Colors.white : ink,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -576,13 +595,13 @@ class _ReturnRequestComposerSheetState
             ],
             const SizedBox(height: 16),
 
-            // 2. Reason selector
-            const Text(
+            // 2. Reason selector (crisp flat chips, zero nested drop-shadows)
+            Text(
               'Lý do đổi / trả',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: TColors.textPrimary,
+                color: ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -591,29 +610,30 @@ class _ReturnRequestComposerSheetState
               runSpacing: 8,
               children: _reasons.map((r) {
                 final sel = _selectedReason == r;
-                return InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => setState(() => _selectedReason = r),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 7,
-                    ),
-                    decoration: ShopGlassDecoration(
-                      color: sel ? TColors.primaryColor : Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: sel
-                            ? TColors.primaryColor
-                            : const Color(0xFFCBD5E1),
+                return Material(
+                  color: sel ? const Color(0xFF173E32) : cardBg,
+                  borderRadius: BorderRadius.circular(9),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(9),
+                    onTap: () => setState(() => _selectedReason = r),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                    ),
-                    child: Text(
-                      r,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: sel ? Colors.white : const Color(0xFF334155),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(
+                          color: sel ? const Color(0xFF173E32) : cardBorder,
+                        ),
+                      ),
+                      child: Text(
+                        r,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: sel ? FontWeight.w600 : FontWeight.w500,
+                          color: sel ? Colors.white : ink,
+                        ),
                       ),
                     ),
                   ),
@@ -635,12 +655,12 @@ class _ReturnRequestComposerSheetState
             const SizedBox(height: 16),
 
             // 3. Photos / Videos
-            const Text(
+            Text(
               'Ảnh / Video thực tế',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: TColors.textPrimary,
+                color: ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -682,7 +702,7 @@ class _ReturnRequestComposerSheetState
             ),
             if (_uploading) ...[
               const SizedBox(height: 10),
-              const LinearProgressIndicator(color: TColors.textPrimary),
+              LinearProgressIndicator(color: accent),
             ],
             if (_imageUrls.isNotEmpty || _videoUrls.isNotEmpty) ...[
               const SizedBox(height: 10),
@@ -737,7 +757,7 @@ class _ReturnRequestComposerSheetState
                               width: 72,
                               height: 72,
                               decoration: BoxDecoration(
-                                color: TColors.textPrimary,
+                                color: const Color(0xFF173E32),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Center(
@@ -778,12 +798,12 @@ class _ReturnRequestComposerSheetState
             const SizedBox(height: 16),
 
             // 4. Address
-            const Text(
+            Text(
               'Địa chỉ nhận hàng đổi / thu hồi',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: TColors.textPrimary,
+                color: ink,
               ),
             ),
             const SizedBox(height: 8),
@@ -820,7 +840,7 @@ class _ReturnRequestComposerSheetState
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(11),
                   ),
                   elevation: 0,
                 ),
@@ -842,12 +862,15 @@ class _ReturnRequestComposerSheetState
   }
 }
 
-/// Customer screen listing all Return & Exchange requests with clean minimal UI.
+/// Customer screen listing all Return & Exchange requests with editorial minimal UI.
 class MyReturnRequestsScreen extends StatefulWidget {
-  const MyReturnRequestsScreen({super.key, this.highlightRequestId, this.requests});
+  const MyReturnRequestsScreen({
+    super.key,
+    this.highlightRequestId,
+    this.requests,
+  });
 
   final Stream<List<ReturnRequestModel>>? requests;
-
   final String? highlightRequestId;
 
   @override
@@ -865,14 +888,17 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
       _returnsStream = widget.requests;
       return;
     }
-    final user = Firebase.apps.isNotEmpty
-        ? FirebaseAuth.instance.currentUser
-        : null;
+    final user =
+        Firebase.apps.isNotEmpty ? FirebaseAuth.instance.currentUser : null;
     if (user != null) {
       _returnsStream = FirebaseFirestore.instance
           .collection('ReturnRequests')
           .where('userId', isEqualTo: user.uid)
-          .snapshots().map((snapshot) => snapshot.docs.map(ReturnRequestModel.fromSnapshot).toList());
+          .snapshots()
+          .map(
+            (snapshot) =>
+                snapshot.docs.map(ReturnRequestModel.fromSnapshot).toList(),
+          );
     }
   }
 
@@ -896,72 +922,78 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
 
     await showShopBottomSheet<void>(
       context: context,
-
       showDragHandle: true,
-      builder: (sheetCtx) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-          children: [
-            const Text(
-              'Chọn sản phẩm từ đơn đã nhận',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF111827),
+      builder: (sheetCtx) {
+        final isDark = Theme.of(sheetCtx).brightness == Brightness.dark;
+        final ink = isDark ? const Color(0xFFF2F6F3) : const Color(0xFF15201B);
+        final muted =
+            isDark ? const Color(0xFF9EB0A6) : const Color(0xFF5A6B62);
+        return SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            children: [
+              Text(
+                'Chọn sản phẩm từ đơn đã nhận',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: ink,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            for (final ord in delivered)
-              for (final item in ord.items)
-                Builder(builder: (_) {
-                  final daysLeft = returnWindowDaysLeft(ord);
-                  final eligible = daysLeft >= 0;
-                  return Opacity(
-                    opacity: eligible ? 1.0 : 0.5,
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(vertical: 4),
-                      leading: TRoundedImage(
-                        imageUrl: item.image ?? '',
-                        width: 52,
-                        height: 52,
-                        isNetworkImage: true,
-                      ),
-                      title: Text(
-                        item.title,
-                        softWrap: true,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+              const SizedBox(height: 12),
+              for (final ord in delivered)
+                for (final item in ord.items)
+                  Builder(builder: (_) {
+                    final daysLeft = returnWindowDaysLeft(ord);
+                    final eligible = daysLeft >= 0;
+                    return Opacity(
+                      opacity: eligible ? 1.0 : 0.5,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        leading: TRoundedImage(
+                          imageUrl: item.image ?? '',
+                          width: 52,
+                          height: 52,
+                          borderRadius: 8,
+                          isNetworkImage: true,
                         ),
-                      ),
-                      subtitle: Text(
-                        eligible
-                            ? '${DateFormat('dd/MM/yyyy').format(ord.orderDate)} · Còn $daysLeft ngày đổi trả'
-                            : '${DateFormat('dd/MM/yyyy').format(ord.orderDate)} · Đã quá hạn 7 ngày',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF64748B),
+                        title: Text(
+                          item.title,
+                          softWrap: true,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: ink,
+                          ),
                         ),
+                        subtitle: Text(
+                          eligible
+                              ? '${DateFormat('dd/MM/yyyy').format(ord.orderDate)} · Còn $daysLeft ngày đổi trả'
+                              : '${DateFormat('dd/MM/yyyy').format(ord.orderDate)} · Đã quá hạn 7 ngày',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: muted,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: muted,
+                        ),
+                        onTap: () async {
+                          Navigator.of(sheetCtx).pop();
+                          await openReturnRequestComposer(
+                            context,
+                            order: ord,
+                            item: item,
+                          );
+                        },
                       ),
-                      trailing: const Icon(
-                        Icons.chevron_right_rounded,
-                        color: Color(0xFF64748B),
-                      ),
-                      onTap: () async {
-                        Navigator.of(sheetCtx).pop();
-                        await openReturnRequestComposer(
-                          context,
-                          order: ord,
-                          item: item,
-                        );
-                      },
-                    ),
-                  );
-                }),
-          ],
-        ),
-      ),
+                    );
+                  }),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -969,6 +1001,13 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final isEn = locale == 'en';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF14201B) : Colors.white;
+    final cardBorder =
+        isDark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6);
+    final ink = isDark ? const Color(0xFFF2F6F3) : const Color(0xFF15201B);
+    final muted = isDark ? const Color(0xFF9EB0A6) : const Color(0xFF5A6B62);
+    final wellBg = isDark ? const Color(0xFF1C2C25) : const Color(0xFFF3F6F4);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -993,7 +1032,12 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
         ],
       ),
       body: _returnsStream == null
-          ? const Center(child: Text('Vui lòng đăng nhập để xem đổi trả.'))
+          ? Center(
+              child: Text(
+                'Vui lòng đăng nhập để xem đổi trả.',
+                style: TextStyle(color: muted),
+              ),
+            )
           : StreamBuilder<List<ReturnRequestModel>>(
               stream: _returnsStream,
               builder: (context, snapshot) {
@@ -1007,14 +1051,26 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
                   );
                 }
                 if (snapshot.hasError) {
-                  return Center(child: Padding(padding: const EdgeInsets.all(24),
-                    child: Text(isEn ? 'Couldn’t load return requests. Please try again.'
-                      : 'Chưa tải được yêu cầu đổi trả. Vui lòng thử lại.',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF52635C)))));
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(
+                        isEn
+                            ? 'Couldn’t load return requests. Please try again.'
+                            : 'Chưa tải được yêu cầu đổi trả. Vui lòng thử lại.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: muted,
+                        ),
+                      ),
+                    ),
+                  );
                 }
-                final all = List<ReturnRequestModel>.of(snapshot.data ?? const [])
-                  ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                final all =
+                    List<ReturnRequestModel>.of(snapshot.data ?? const [])
+                      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
                 final pendingCount = all
                     .where((e) => e.status == ReturnRequestStatus.pending)
@@ -1053,143 +1109,188 @@ class _MyReturnRequestsScreenState extends State<MyReturnRequestsScreen> {
                 ];
 
                 return ShopScrollUnderHeader(
-            header: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: ShopFilterTabs(tabs: tabs.map((tab) {
-                          final (key, label, count) = tab;
-                          return ShopFilterTab(label: label, count: count,
-                            selected: _filter == key,
-                            onTap: () => setState(() => _filter = key));
-                      }).toList()),
-                    )]),
-            body: ShopTabBody(index: tabs.indexWhere((tab) => tab.$1 == _filter),
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        children: [
-                          // Return policy and the action to create a request.
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: ShopGlassDecoration(
-                              color: const Color(0xFFF6F8F6),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFFE5E7EB),
-                              ),
+                  header: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: ShopFilterTabs(
+                          tabs: tabs.map((tab) {
+                            final (key, label, count) = tab;
+                            return ShopFilterTab(
+                              label: label,
+                              count: count,
+                              selected: _filter == key,
+                              onTap: () => setState(() => _filter = key),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  body: ShopTabBody(
+                    index: tabs.indexWhere((tab) => tab.$1 == _filter),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
+                      children: [
+                        // VELORA Deep Forest 7-day Return & Exchange Guarantee Banner
+                        Container(
+                          padding: const EdgeInsets.all(15),
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Color(0xFF0E2A21),
+                                Color(0xFF173E32),
+                                Color(0xFF1F5041),
+                              ],
                             ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        isEn
-                                            ? '7-day Size Exchange & Return'
-                                            : 'Đổi size & Trả hàng trong 7 ngày',
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
-                                          color: TColors.textPrimary,
-                                        ),
+                            borderRadius: BorderRadius.all(Radius.circular(16)),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x180B221A),
+                                blurRadius: 12,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      isEn
+                                          ? '7-day Size Exchange & Return'
+                                          : 'Đổi size & Trả hàng trong 7 ngày',
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
                                       ),
-                                      const SizedBox(height: 3),
-                                      Text(
-                                        isEn
-                                            ? 'Free size exchange or 100% refund for delivered orders.'
-                                            : 'Đổi size EU 38–44, đổi mới 1-1 hoặc hoàn tiền từ đơn đã nhận.',
-                                        style: const TextStyle(
-                                          fontSize: 13, height: 1.45,
-                                          color: Color(0xFF3E4943),
-                                        ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      isEn
+                                          ? 'Free size exchange or 100% refund for delivered orders.'
+                                          : 'Đổi size EU 38–44, đổi mới 1-1 hoặc hoàn tiền từ đơn đã nhận.',
+                                      style: TextStyle(
+                                        fontSize: 12.5,
+                                        height: 1.4,
+                                        color:
+                                            Colors.white.withValues(alpha: 0.82),
                                       ),
-                                    ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              OutlinedButton(
+                                onPressed: _openCreateFromOrderPicker,
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF102B23),
+                                  backgroundColor: const Color(0xFFDDEABB),
+                                  side: BorderSide.none,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(9),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
-                                OutlinedButton(
-                                  onPressed: _openCreateFromOrderPicker,
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF173E32),
-                                    side: const BorderSide(
-                                      color: Color(0xFF4D6A5C),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
+                                child: Text(
+                                  isEn ? 'New request' : 'Tạo yêu cầu',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  child: Text(
-                                    isEn ? 'New request' : 'Tạo yêu cầu',
-                                    style: const TextStyle(
-                                      fontSize: 13, height: 1.45,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+
+                        if (filtered.isEmpty)
+                          Container(
+                            margin: const EdgeInsets.only(top: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 38,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cardBg,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: cardBorder),
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 46,
+                                  height: 46,
+                                  decoration: BoxDecoration(
+                                    color: wellBg,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Iconsax.refresh_circle,
+                                    size: 22,
+                                    color: ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  isEn
+                                      ? 'No return requests'
+                                      : 'Chưa có yêu cầu đổi trả nào',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  isEn
+                                      ? 'Requests from your delivered orders will appear here.'
+                                      : 'Bạn có thể tạo yêu cầu đổi size hoặc trả hàng từ đơn đã nhận.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    height: 1.5,
+                                    color: muted,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 12),
-
-                          if (filtered.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 64),
-                              child: Column(
-                                children: [
-                                  Icon(
-                                    Iconsax.refresh_circle,
-                                    size: 46,
-                                    color: Colors.grey.shade400,
-                                  ),
-                                  const SizedBox(height: 14),
-                                  Text(
-                                    isEn
-                                        ? 'No return requests'
-                                        : 'Chưa có yêu cầu đổi trả nào',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: TColors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    isEn
-                                        ? 'Requests from your delivered orders will appear here.'
-                                        : 'Bạn có thể tạo yêu cầu đổi size hoặc trả hàng từ đơn đã nhận.',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      color: Color(0xFF46524B),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          else
-                            for (final req in filtered)
-                              ReturnRequestTrackingCard(
-                                request: req,
-                                highlighted:
-                                    widget.highlightRequestId == req.id,
-                              ),
-                        ],
-                      )),
-          );
+                          )
+                        else
+                          for (final req in filtered)
+                            ReturnRequestTrackingCard(
+                              request: req,
+                              highlighted: widget.highlightRequestId == req.id,
+                            ),
+                      ],
+                    ),
+                  ),
+                );
               },
             ),
     );
   }
 }
 
-/// A return request with its current status and four-step tracking history.
+/// A return request card with connected 4-step tracking timeline.
 class ReturnRequestTrackingCard extends StatelessWidget {
   const ReturnRequestTrackingCard({
     super.key,
@@ -1201,27 +1302,47 @@ class ReturnRequestTrackingCard extends StatelessWidget {
   final bool highlighted;
 
   Widget _singleStatusBadge(bool isEn) => ShopStatusBadge(
-    label: switch (request.status) {
-      ReturnRequestStatus.pending => isEn ? 'Awaiting review' : 'Chờ duyệt',
-      ReturnRequestStatus.approvedPickup => isEn ? 'Awaiting pickup' : 'Chờ lấy hàng',
-      ReturnRequestStatus.inspecting => isEn ? 'Inspecting' : 'Đang kiểm tra',
-      ReturnRequestStatus.completed => isEn ? 'Completed' : 'Hoàn tất',
-      ReturnRequestStatus.rejected => isEn ? 'Declined' : 'Từ chối',
-    },
-    tone: switch (request.status) {
-      ReturnRequestStatus.pending => ShopStatusTone.pending,
-      ReturnRequestStatus.completed => ShopStatusTone.success,
-      ReturnRequestStatus.rejected => ShopStatusTone.error,
-      _ => ShopStatusTone.progress,
-    },
-  );
+        label: switch (request.status) {
+          ReturnRequestStatus.pending => isEn ? 'Awaiting review' : 'Chờ duyệt',
+          ReturnRequestStatus.approvedPickup =>
+            isEn ? 'Awaiting pickup' : 'Chờ lấy hàng',
+          ReturnRequestStatus.inspecting =>
+            isEn ? 'Inspecting' : 'Đang kiểm tra',
+          ReturnRequestStatus.completed => isEn ? 'Completed' : 'Hoàn tất',
+          ReturnRequestStatus.rejected => isEn ? 'Declined' : 'Từ chối',
+        },
+        tone: switch (request.status) {
+          ReturnRequestStatus.pending => ShopStatusTone.pending,
+          ReturnRequestStatus.completed => ShopStatusTone.success,
+          ReturnRequestStatus.rejected => ShopStatusTone.error,
+          _ => ShopStatusTone.progress,
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final isEn = locale == 'en';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rejected = request.status == ReturnRequestStatus.rejected;
     final step = request.stepIndex;
+
+    final cardBg = isDark ? const Color(0xFF14201B) : Colors.white;
+    final cardBorder =
+        isDark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6);
+    final dividerColor =
+        isDark ? const Color(0xFF1F3028) : const Color(0xFFEDF1EE);
+    final ink = isDark ? const Color(0xFFF2F6F3) : const Color(0xFF15201B);
+    final muted = isDark ? const Color(0xFF9EB0A6) : const Color(0xFF5A6B62);
+    final subtleFill =
+        isDark ? const Color(0xFF192922) : const Color(0xFFF5F8F6);
+    final accent = isDark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32);
+    final checkColor = isDark ? const Color(0xFF10251D) : Colors.white;
+    final inactiveTrack =
+        isDark ? const Color(0xFF283C33) : const Color(0xFFDDE5DF);
+    final inactiveBorder =
+        isDark ? const Color(0xFF365044) : const Color(0xFFC8D5CC);
+    final replyBg = isDark ? const Color(0xFF182C23) : const Color(0xFFF1F7F3);
 
     final stepLabels = isEn
         ? ['Submitted', 'Pickup', 'Inspecting', 'Completed']
@@ -1235,55 +1356,89 @@ class ReturnRequestTrackingCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: ShopGlassDecoration(
-        color: Colors.white,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: highlighted
-              ? TColors.primaryColor
-              : const Color(0xFFE5E7EB),
+          color: highlighted ? accent : cardBorder,
           width: highlighted ? 1.5 : 1.0,
         ),
+        boxShadow: isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x060F172A),
+                  blurRadius: 10,
+                  offset: Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: double.infinity, child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12, runSpacing: 10,
-            children: [
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(request.id, style: const TextStyle(fontSize: 13,
-                  fontWeight: FontWeight.w700, color: TColors.textPrimary)),
-                const SizedBox(height: 4),
-                Text(DateFormat('dd/MM/yyyy · HH:mm').format(request.createdAt),
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: Color(0xFF46524B))),
-              ]),
-              _singleStatusBadge(isEn),
-            ],
-          )),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      request.id,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
+                        color: ink,
+                        fontFeatures: const [
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      DateFormat('dd/MM/yyyy · HH:mm')
+                          .format(request.createdAt),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: muted,
+                        fontFeatures: const [
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                _singleStatusBadge(isEn),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            child: Divider(height: 1, color: dividerColor),
           ),
 
-          // Product and requested exchange details.
+          // Product and requested exchange details
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                decoration: ShopGlassDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFF1F5F9)),
+                decoration: BoxDecoration(
+                  color: subtleFill,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: dividerColor),
                 ),
                 child: TRoundedImage(
                   imageUrl: request.productThumbnail,
-                  width: 72,
-                  height: 72,
-                  borderRadius: 8,
+                  width: 68,
+                  height: 68,
+                  borderRadius: 10,
                   isNetworkImage: true,
                 ),
               ),
@@ -1295,20 +1450,21 @@ class ReturnRequestTrackingCard extends StatelessWidget {
                     Text(
                       request.productTitle,
                       softWrap: true,
-                      style: const TextStyle(
-                        fontSize: 15, height: 1.5,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        height: 1.4,
                         fontWeight: FontWeight.w700,
-                        color: TColors.textPrimary,
+                        color: ink,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       typeAndDetail,
                       softWrap: true,
-                      style: const TextStyle(
-                        fontSize: 13.5,
+                      style: TextStyle(
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF34413A),
+                        color: accent,
                       ),
                     ),
                   ],
@@ -1317,58 +1473,125 @@ class ReturnRequestTrackingCard extends StatelessWidget {
             ],
           ),
 
+          // Connected 4-step tracking progress timeline
           if (!rejected) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-              decoration: ShopGlassDecoration(color: const Color(0xFFF3F7F4),
-                borderRadius: BorderRadius.circular(12)),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+              decoration: BoxDecoration(
+                color: subtleFill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: dividerColor),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: List.generate(4, (i) {
                   final active = (i + 1) <= step;
                   final current = (i + 1) == step;
-                  final done = active && (!current || request.status == ReturnRequestStatus.completed);
-                  return Expanded(child: Column(children: [
-                    Container(width: 26, height: 26,
-                      decoration: ShopGlassDecoration(shape: BoxShape.circle,
-                        color: active ? const Color(0xFF173E32) : Colors.white,
-                        border: Border.all(color: active ? TColors.primaryColor : const Color(0xFFD4DFD7))),
-                      alignment: Alignment.center,
-                      child: done ? const Icon(Icons.check_rounded, color: Colors.white, size: 16)
-                        : Text('${i + 1}', style: TextStyle(fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: active ? Colors.white : const Color(0xFF46524B)))),
-                    const SizedBox(height: 7),
-                    Text(stepLabels[i], textAlign: TextAlign.center, softWrap: true,
-                      style: TextStyle(fontSize: 11.5, height: 1.4,
-                        fontWeight: current ? FontWeight.w700 : FontWeight.w600,
-                        color: current ? const Color(0xFF173E32) : active ? TColors.textPrimary : const Color(0xFF64736B))),
-                  ]));
+                  final done = active &&
+                      (!current ||
+                          request.status == ReturnRequestStatus.completed);
+                  return Expanded(
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 2,
+                                color: i == 0
+                                    ? Colors.transparent
+                                    : (active ? accent : inactiveTrack),
+                              ),
+                            ),
+                            Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: active ? accent : cardBg,
+                                border: Border.all(
+                                  color: active ? accent : inactiveBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: done
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      color: checkColor,
+                                      size: 14,
+                                    )
+                                  : Text(
+                                      '${i + 1}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: active ? checkColor : muted,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+                            Expanded(
+                              child: Container(
+                                height: 2,
+                                color: i == 3
+                                    ? Colors.transparent
+                                    : ((i + 2) <= step
+                                        ? accent
+                                        : inactiveTrack),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          stepLabels[i],
+                          textAlign: TextAlign.center,
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.35,
+                            fontWeight:
+                                current ? FontWeight.w700 : FontWeight.w500,
+                            color: current
+                                ? accent
+                                : active
+                                    ? ink
+                                    : muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
                 }),
               ),
             ),
           ],
 
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 11),
+            child: Divider(height: 1, color: dividerColor),
           ),
           Text(
             '${isEn ? 'Reason' : 'Lý do'}: ${request.reasonCategory}'
             '${request.description.isNotEmpty && request.description != request.reasonCategory ? ' — ${request.description}' : ''}',
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: Color(0xFF333333),
-              height: 1.5,
+            style: TextStyle(
+              fontSize: 13,
+              color: ink,
+              height: 1.45,
             ),
           ),
           if (request.pickupAddress.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               '${isEn ? 'Pickup address' : 'Địa chỉ nhận đổi'}: ${request.pickupAddress}',
-              style: const TextStyle(
-                fontSize: 13, height: 1.5,
-                color: Color(0xFF46524B),
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.45,
+                color: muted,
               ),
             ),
           ],
@@ -1399,7 +1622,7 @@ class ReturnRequestTrackingCard extends StatelessWidget {
                       height: 60,
                       margin: const EdgeInsets.only(right: 8),
                       decoration: BoxDecoration(
-                        color: TColors.textPrimary,
+                        color: const Color(0xFF173E32),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Center(
@@ -1415,38 +1638,43 @@ class ReturnRequestTrackingCard extends StatelessWidget {
             ),
           ],
 
-          // Latest response from customer support.
+          // Latest response from customer support
           if (request.hasAdminResponse) ...[
             const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: ShopGlassDecoration(
-                color: const Color(0xFFEAF2ED),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isEn ? 'Reply from VELORA' : 'Phản hồi từ VELORA',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: TColors.textPrimary,
-                    ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(13, 11, 12, 11),
+                decoration: BoxDecoration(
+                  color: replyBg,
+                  border: Border(
+                    left: BorderSide(color: accent, width: 3),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    request.adminResponse,
-                    style: const TextStyle(
-                      fontSize: 13.5, fontWeight: FontWeight.w500,
-                      color: TColors.textPrimary,
-                      height: 1.5,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isEn ? 'Reply from VELORA' : 'Phản hồi từ VELORA',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: accent,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      request.adminResponse,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: ink,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -1458,21 +1686,23 @@ class ReturnRequestTrackingCard extends StatelessWidget {
                 () => VeloraSupportChatScreen(initialReturnRequest: request),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF173E32),
-                minimumSize: const Size(0, 44),
-                side: const BorderSide(color: Color(0xFF4D6A5C)),
+                foregroundColor: accent,
+                minimumSize: const Size(0, 42),
+                side: BorderSide(
+                  color: isDark
+                      ? const Color(0xFF395448)
+                      : const Color(0xFFBAC8BF),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               icon: const Icon(Iconsax.message_text_1, size: 15),
               label: Text(
-                isEn
-                    ? 'Contact VELORA Support'
-                    : 'Liên hệ CSKH về yêu cầu này',
+                isEn ? 'Contact VELORA Support' : 'Liên hệ CSKH về yêu cầu này',
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
               ),

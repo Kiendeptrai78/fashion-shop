@@ -1,15 +1,14 @@
-import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
-import 'package:fashion_business_app/common/widgets/appbar/appbar.dart';
-import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
-import 'package:fashion_business_app/common/widgets/list_tiles/loyalty_coins_tile.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fashion_business_app/common/widgets/dialogs/velora_confirm_dialog.dart';
-import 'package:fashion_business_app/common/widgets/images/circular_image.dart';
+import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
+import 'package:fashion_business_app/common/widgets/list_tiles/loyalty_coins_tile.dart';
 import 'package:fashion_business_app/common/widgets/product/badges/shop_count_badge.dart';
 import 'package:fashion_business_app/common/widgets/shimmer/shimmer.dart';
 import 'package:fashion_business_app/data/repositories/authentication/authentication_repository.dart';
 import 'package:fashion_business_app/features/personalization/controllers/address_controller.dart';
 import 'package:fashion_business_app/features/personalization/controllers/user_controller.dart';
 import 'package:fashion_business_app/features/personalization/screens/account/coupons_screen.dart';
+import 'package:fashion_business_app/features/personalization/screens/account/demo_bank_screen.dart';
 import 'package:fashion_business_app/features/personalization/screens/account/notifications_screen.dart';
 import 'package:fashion_business_app/features/personalization/screens/account/privacy_screen.dart';
 import 'package:fashion_business_app/features/personalization/screens/address/address_screen.dart';
@@ -25,12 +24,52 @@ import 'package:fashion_business_app/features/shop/screens/order/return_request_
 import 'package:fashion_business_app/features/shop/screens/support_chat/velora_support_chat_screen.dart';
 import 'package:fashion_business_app/features/shop/screens/wishlist/wishlish_screen.dart';
 import 'package:fashion_business_app/navigation_menu.dart';
-import 'package:fashion_business_app/utils/constants/image_strings.dart';
 import 'package:fashion_business_app/utils/localization/shop_locale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+
+Color _accountAccent(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFDDEABB)
+        : const Color(0xFF173E32);
+
+Color _accountSurface(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF14211B)
+        : Colors.white;
+
+Color _accountSurfaceSubtle(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF1C2F27)
+        : const Color(0xFFEAF2ED);
+
+Color _accountHeaderStrip(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF182922)
+        : const Color(0xFFF4F8F5);
+
+Color _accountBorder(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF253A30)
+        : const Color(0xFFE1E9E3);
+
+Color _accountDivider(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF20332A)
+        : const Color(0xFFECF1ED);
+
+List<BoxShadow>? _accountCardShadow(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? null
+        : const [
+            BoxShadow(
+              color: Color(0x080D241C),
+              blurRadius: 14,
+              offset: Offset(0, 4),
+            ),
+          ];
 
 class SettingScreen extends StatelessWidget {
   const SettingScreen({super.key});
@@ -48,490 +87,325 @@ class SettingScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final isEn = Localizations.localeOf(context).languageCode == 'en';
-    final cardColor = dark ? const Color(0xFF19251F) : Colors.white;
-    final borderColor =
-        dark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE4EAE4);
-
+    final localeCode = isEn ? 'en' : 'vi';
     final activity = AccountActivity.current;
     final benefits =
         Get.isRegistered<CustomerBenefits>() ? CustomerBenefits.instance : null;
-    final favController = Get.isRegistered<FavouritesController>()
+    final favourites = Get.isRegistered<FavouritesController>()
         ? FavouritesController.instance
         : null;
-    final userController =
+    final user =
         Get.isRegistered<UserController>() ? UserController.instance : null;
-    final addressController = Get.isRegistered<AddressController>()
+    final addresses = Get.isRegistered<AddressController>()
         ? AddressController.instance
         : null;
-    final cartController =
+    final cart =
         Get.isRegistered<CartController>() ? CartController.instance : null;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.light,
       child: Scaffold(
-      extendBodyBehindAppBar: true,
-        backgroundColor: Colors.transparent,
-        appBar: TAppbar(
-          title: const ShopText('Profile', style: shopAppbarTitleStyle),
-          actions: [
-            if (activity != null)
-              Obx(() => ShopGlassIconButton.widget(
-                tooltip: 'Notifications'.tr,
-                onPressed: () => Get.to(() => const NotificationsScreen()),
-                iconWidget: ShopCountBadge(count: activity.unread,
-                  child: const Icon(Iconsax.notification)),
-              ))
-            else
-              ShopGlassIconButton(
-                tooltip: 'Notifications'.tr,
-                onPressed: () => Get.to(() => const NotificationsScreen()),
-                icon: Iconsax.notification,
-              ),
-            ShopGlassIconButton(
-              tooltip: isEn ? 'Edit profile' : 'Chỉnh sửa hồ sơ',
-              onPressed: () => Get.to(() => const ProfileScreen()),
-              icon: Iconsax.setting_2,
-            ),
-          ],
-        ),
+        backgroundColor:
+            dark ? const Color(0xFF0C1612) : const Color(0xFFF2F5F3),
         body: SingleChildScrollView(
-        padding: shopAppbarContentPadding(context),
           physics: const BouncingScrollPhysics(),
           child: Column(
             children: [
-              // 1. Flagship Member Hero Card (3-metric live bar: Đơn hàng · Yêu thích · Voucher)
-              _MemberHeroHeader(
+              // 1. VELORA Signature Deep Forest Green Hero Header
+              _VeloraMemberHeroHeader(
                 isEn: isEn,
-                userController: userController,
+                user: user,
                 activity: activity,
                 benefits: benefits,
-                favController: favController,
+                favourites: favourites,
               ),
 
-              Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16,
-                  36 + MediaQuery.paddingOf(context).bottom),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 2. Order Pipeline Card (Đơn hàng của tôi)
-                    _OrderPipelineCard(
-                      isEn: isEn,
-                      dark: dark,
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      activity: activity,
+              // 2. Structured Account Content Cards
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 540),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      12,
+                      16,
+                      36 + MediaQuery.paddingOf(context).bottom,
                     ),
-                    const SizedBox(height: 14),
-
-                    if (activity != null) ...[
-                      const CoinWalletCard(),
-                      const SizedBox(height: 14),
-                    ],
-                    // 3. 2-Column Bento Highlights: Yêu thích & Ví Voucher
-                    Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: _BentoFeatureCard(
-                            dark: dark,
-                            cardColor: cardColor,
-                            borderColor: borderColor,
-                            icon: Iconsax.heart5,
-                            iconColor: const Color(0xFFE11D48),
-                            iconBg: dark
-                                ? const Color(0xFF3A1B24)
-                                : const Color(0xFFFFF1F2),
-                            title: isEn ? 'Saved Pairs' : 'Yêu thích',
-                            subtitleBuilder: () {
-                              if (favController == null) {
-                                return Text(
-                                  isEn ? 'Your wishlist' : 'Giày đã lưu',
-                                  softWrap: true,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: theme.hintColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                );
-                              }
-                              return Obx(() {
-                                final count = favController.favourites.values
-                                    .where((saved) => saved)
-                                    .length;
-                                return Text(
-                                  count == 0
-                                      ? (isEn
-                                          ? 'Save your picks'
-                                          : 'Chưa lưu đôi nào')
-                                      : (isEn
-                                          ? '$count saved pairs'
-                                          : '$count đôi đã lưu'),
-                                  softWrap: true,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: count > 0
-                                        ? const Color(0xFFE11D48)
-                                        : theme.hintColor,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                );
-                              });
-                            },
-                            onTap: () => Get.to(() => const WishList()),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _BentoFeatureCard(
-                            dark: dark,
-                            cardColor: cardColor,
-                            borderColor: borderColor,
-                            icon: Iconsax.discount_shape,
-                            iconColor: const Color(0xFFD97706),
-                            iconBg: dark
-                                ? const Color(0xFF332613)
-                                : const Color(0xFFFEF3C7),
-                            title: isEn ? 'Vouchers' : 'Ví Voucher',
-                            subtitleBuilder: () {
-                              if (benefits == null) {
-                                return Text(
-                                  isEn ? 'Member offers' : 'Ưu đãi thành viên',
-                                  softWrap: true,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: theme.hintColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                );
-                              }
-                              return Obx(() {
-                                final avail = benefits.coupons
-                                    .where((c) =>
-                                        !benefits.used.contains(c.id) &&
-                                        benefits.now().isBefore(c.expires))
-                                    .length;
-                                return Text(
-                                  avail == 0
-                                      ? (isEn
-                                          ? 'No active codes'
-                                          : 'Chưa có mã mới')
-                                      : (isEn
-                                          ? '$avail available codes'
-                                          : '$avail mã khả dụng'),
-                                  softWrap: true,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: avail > 0
-                                        ? const Color(0xFFD97706)
-                                        : theme.hintColor,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                );
-                              });
-                            },
-                            onTap: () => Get.to(() => const CouponsScreen()),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
+                        _AccountOrdersCard(isEn: isEn, activity: activity),
+                        const SizedBox(height: 16),
 
-                    // 4. Section: Tiện ích mua sắm & Hỗ trợ
-                    _SectionLabel(
-                      text: isEn
-                          ? 'Shopping & Support'
-                          : 'Tiện ích mua sắm & Hỗ trợ',
-                    ),
-                    const SizedBox(height: 8),
-                    _MenuGroupCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      children: [
-                        // Địa chỉ nhận hàng
-                        _AccountMenuRow(
-                          icon: Iconsax.location,
-                          iconColor: const Color(0xFF0284C7),
-                          iconBg: dark
-                              ? const Color(0xFF122C38)
-                              : const Color(0xFFE0F2FE),
-                          title: isEn ? 'Delivery Addresses' : 'Địa chỉ nhận hàng',
-                          subtitleWidget: addressController != null
-                              ? Obx(() {
-                                  final selected =
-                                      addressController.selectedAddress.value;
-                                  final label = selected.id.isNotEmpty
-                                      ? [
-                                          selected.state,
-                                          selected.city,
-                                        ]
-                                          .where((s) => s.trim().isNotEmpty)
-                                          .join(', ')
-                                      : (isEn
-                                          ? 'Manage & edit saved addresses'
-                                          : 'Thêm, sửa địa chỉ và xem khoảng cách giao');
-                                  return Text(
-                                    label,
-                                    softWrap: true,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: theme.hintColor,
+                        // Privileges & Wallet section
+                        _AccountSection(
+                          title: isEn
+                              ? 'Privileges & wallet'
+                              : 'Đặc quyền & Ví thành viên',
+                          rows: [
+                            if (activity != null) const CoinWalletCard(),
+                            _AccountRow(
+                              icon: Iconsax.wallet_3,
+                              title: isEn ? 'VELORA Wallet' : 'Ví thanh toán Demo',
+                              subtitle: isEn
+                                  ? 'Instant checkout & automatic order refunds'
+                                  : 'Thanh toán nhanh & hoàn tiền tự động khi hủy đơn',
+                              value: benefits == null
+                                  ? null
+                                  : Obx(
+                                      () => _AccountValue(
+                                        formatShopMoney(
+                                          benefits.balanceVnd / usdToVnd,
+                                          language: localeCode,
+                                        ),
+                                      ),
                                     ),
-                                  );
-                                })
-                              : null,
-                          subtitle: isEn
-                              ? 'Manage & edit saved addresses'
-                              : 'Thêm, sửa địa chỉ và xem khoảng cách giao',
-                          trailing: activity != null
-                              ? Obx(() => _TrailingBadgeChevron(
-                                    count: activity.addressCount.value,
-                                    isNeutral: true,
-                                  ))
-                              : const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Get.to(() => const AddressScreen()),
+                              onTap: () => Get.to(() => const DemoBankScreen()),
+                            ),
+                            _AccountRow(
+                              icon: Iconsax.ticket_discount,
+                              title: isEn ? 'Member coupons' : 'Kho mã ưu đãi',
+                              subtitle: isEn
+                                  ? 'Free shipping & sneaker discount tickets'
+                                  : 'Vé miễn phí vận chuyển & giảm giá dòng giày mới',
+                              value: benefits == null
+                                  ? null
+                                  : Obx(() {
+                                      final available = benefits.coupons.where(
+                                        (coupon) =>
+                                            !benefits.used.contains(coupon.id) &&
+                                            benefits
+                                                .now()
+                                                .isBefore(coupon.expires),
+                                      );
+                                      return _AccountPillBadge(
+                                        '${available.length}',
+                                      );
+                                    }),
+                              onTap: () => Get.to(() => const CouponsScreen()),
+                            ),
+                          ],
                         ),
-                        _rowDivider(borderColor),
+                        const SizedBox(height: 16),
 
-                        // Đổi trả & Bảo hành 7 ngày
-                        _AccountMenuRow(
-                          icon: Iconsax.refresh_circle,
-                          iconColor: const Color(0xFF7C3AED),
-                          iconBg: dark
-                              ? const Color(0xFF281C3E)
-                              : const Color(0xFFF3E8FF),
+                        // Shopping & Concierge section
+                        _AccountSection(
                           title: isEn
-                              ? 'Returns & Exchanges'
-                              : 'Đổi trả & Bảo hành',
-                          subtitle: isEn
-                              ? 'Free 7-day size exchange, 1-to-1 replacement or refund'
-                              : 'Miễn phí đổi size EU trong 7 ngày, đổi mới 1-1 hoặc hoàn tiền',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () =>
-                              Get.to(() => const MyReturnRequestsScreen()),
+                              ? 'Shopping & concierge'
+                              : 'Mua sắm & Hỗ trợ',
+                          rows: [
+                            _AccountRow(
+                              icon: Iconsax.shopping_bag,
+                              title: isEn ? 'My cart' : 'Giỏ hàng của tôi',
+                              subtitle: isEn
+                                  ? 'Review selected pairs & apply vouchers'
+                                  : 'Kiểm tra đôi giày đã chọn & áp mã giảm giá',
+                              value: cart == null
+                                  ? null
+                                  : Obx(
+                                      () => _AccountValue(
+                                        '${cart.noOfCartItem.value}',
+                                      ),
+                                    ),
+                              onTap: () => Get.to(() => const CartScreen()),
+                            ),
+                            _AccountRow(
+                              icon: Iconsax.location,
+                              title: isEn
+                                  ? 'Delivery addresses'
+                                  : 'Địa chỉ nhận hàng',
+                              detail: addresses == null
+                                  ? Text(
+                                      isEn
+                                          ? 'Manage saved shipping destinations'
+                                          : 'Quản lý sổ địa chỉ giao nhanh từ Kho Hà Nội',
+                                    )
+                                  : Obx(() {
+                                      final selected =
+                                          addresses.selectedAddress.value;
+                                      final location = [
+                                        selected.state,
+                                        selected.city,
+                                      ]
+                                          .where(
+                                            (part) => part.trim().isNotEmpty,
+                                          )
+                                          .join(', ');
+                                      if (selected.id.isEmpty ||
+                                          location.isEmpty) {
+                                        return Text(
+                                          isEn
+                                              ? 'Manage saved shipping destinations'
+                                              : 'Quản lý sổ địa chỉ giao nhanh từ Kho Hà Nội',
+                                        );
+                                      }
+                                      return Text(
+                                        location,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      );
+                                    }),
+                              value: activity == null
+                                  ? null
+                                  : Obx(
+                                      () => _AccountValue(
+                                        '${activity.addressCount.value}',
+                                      ),
+                                    ),
+                              onTap: () => Get.to(() => const AddressScreen()),
+                            ),
+                            _AccountRow(
+                              icon: Iconsax.message_text_1,
+                              title: isEn
+                                  ? 'Chat with VELORA'
+                                  : 'Chat trực tiếp VELORA',
+                              subtitle: isEn
+                                  ? '1-on-1 EU sizing advice & return support'
+                                  : 'Tư vấn chọn size EU 1-1 & hỗ trợ đổi trả nhanh',
+                              value: activity == null
+                                  ? null
+                                  : Obx(
+                                      () => _UnreadBadge(
+                                        count: activity.chatUnread.value,
+                                      ),
+                                    ),
+                              onTap: _openSupportChat,
+                            ),
+                          ],
                         ),
-                        _rowDivider(borderColor),
+                        const SizedBox(height: 16),
 
-                        // Chat trực tiếp với VELORA
-                        _AccountMenuRow(
-                          icon: Iconsax.message_text_1,
-                          iconColor: const Color(0xFF173E32),
-                          iconBg: dark
-                              ? const Color(0xFF1D352B)
-                              : const Color(0xFFE7F2EC),
-                          title: isEn
-                              ? 'Chat with VELORA'
-                              : 'Chat trực tiếp với VELORA',
-                          subtitle: isEn
-                              ? '1-to-1 support for orders, exchanges & sizing'
-                              : 'Nhắn tin 1-1 với CSKH về đơn hàng, đổi trả & chọn size',
-                          trailing: activity != null
-                              ? Obx(() => _TrailingBadgeChevron(
-                                    count: activity.chatUnread.value,
-                                  ))
-                              : const Icon(Icons.chevron_right_rounded),
-                          onTap: _openSupportChat,
+                        // Settings section
+                        _AccountSection(
+                          title: isEn ? 'Settings' : 'Thiết lập tài khoản',
+                          rows: [
+                            _AccountRow(
+                              icon: Iconsax.language_square,
+                              title: isEn
+                                  ? 'Language & Currency'
+                                  : 'Ngôn ngữ & Tiền tệ',
+                              subtitle: isEn
+                                  ? 'Switch between Vietnamese (₫) & English (\$)'
+                                  : 'Chuyển đổi hiển thị Tiếng Việt (₫) và English (\$)',
+                              value: _AccountPillBadge(
+                                isEn ? 'EN · USD' : 'VI · VND',
+                              ),
+                              onTap: () => _showLanguageSheet(context),
+                            ),
+                            _AccountRow(
+                              icon: Iconsax.setting_4,
+                              title: isEn
+                                  ? 'Shopping preferences'
+                                  : 'Sở thích mua sắm',
+                              subtitle: isEn
+                                  ? 'Preferred sneaker lines & fit profile'
+                                  : 'Cá nhân hóa dòng giày yêu thích & form chân',
+                              onTap: () => Get.to(
+                                () => const ShopperOnboarding(editing: true),
+                              ),
+                            ),
+                            _AccountRow(
+                              icon: Iconsax.security_card,
+                              title: isEn
+                                  ? 'Privacy & security'
+                                  : 'Quyền riêng tư & Bảo mật',
+                              subtitle: isEn
+                                  ? 'Push notifications & account data protection'
+                                  : 'Cài đặt thông báo đẩy & bảo vệ dữ liệu tài khoản',
+                              onTap: () => Get.to(() => const PrivacyScreen()),
+                            ),
+                          ],
                         ),
-                        _rowDivider(borderColor),
+                        const SizedBox(height: 18),
 
-                        // Giỏ hàng của tôi
-                        _AccountMenuRow(
-                          icon: Iconsax.shopping_bag,
-                          iconColor: const Color(0xFF0F766E),
-                          iconBg: dark
-                              ? const Color(0xFF132F2D)
-                              : const Color(0xFFCCFBF1),
-                          title: isEn ? 'My Cart' : 'Giỏ hàng của tôi',
-                          subtitle: isEn
-                              ? 'Review items and proceed to checkout'
-                              : 'Xem nhanh sản phẩm đã chọn và thanh toán',
-                          trailing: cartController != null
-                              ? Obx(() => _TrailingBadgeChevron(
-                                    count: cartController.noOfCartItem.value,
-                                  ))
-                              : const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Get.to(() => const CartScreen()),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-
-                    // 5. Section: Cài đặt & Cá nhân hóa
-                    _SectionLabel(
-                      text: isEn
-                          ? 'Preferences & Security'
-                          : 'Cài đặt & Cá nhân hóa',
-                    ),
-                    const SizedBox(height: 8),
-                    _MenuGroupCard(
-                      cardColor: cardColor,
-                      borderColor: borderColor,
-                      children: [
-                        // Thông báo
-                        _AccountMenuRow(
-                          icon: Iconsax.notification,
-                          iconColor: const Color(0xFFDC2626),
-                          iconBg: dark
-                              ? const Color(0xFF351919)
-                              : const Color(0xFFFEE2E2),
-                          title: isEn ? 'Notifications' : 'Thông báo đơn hàng',
-                          subtitle: isEn
-                              ? 'Order tracking, promotions & VELORA news'
-                              : 'Cập nhật trạng thái đơn hàng & ưu đãi mới nhất',
-                          trailing: activity != null
-                              ? Obx(() => _TrailingBadgeChevron(
-                                    count: activity.unread,
-                                  ))
-                              : const Icon(Icons.chevron_right_rounded),
-                          onTap: () =>
-                              Get.to(() => const NotificationsScreen()),
-                        ),
-                        _rowDivider(borderColor),
-
-                        // Ngôn ngữ & Tiền tệ
-                        _AccountMenuRow(
-                          icon: Iconsax.language_square,
-                          iconColor: const Color(0xFF2563EB),
-                          iconBg: dark
-                              ? const Color(0xFF162540)
-                              : const Color(0xFFDBEAFE),
-                          title:
-                              isEn ? 'Language & Currency' : 'Ngôn ngữ & Tiền tệ',
-                          subtitle: isEn
-                              ? 'Switch app language and display currency'
-                              : 'Chuyển đổi giữa Tiếng Việt (VND) và English (USD)',
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
+                        // Logout Card
+                        Container(
+                          decoration: BoxDecoration(
+                            color: _accountSurface(context),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: _accountBorder(context)),
+                            boxShadow: _accountCardShadow(context),
+                          ),
+                          child: Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(18),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () async {
+                                final confirmed = await showVeloraConfirmDialog(
+                                  context,
+                                  title: 'Confirm Logout',
+                                  message: 'Are you sure you want to log out?',
+                                  confirmLabel: 'Logout',
+                                  cancelLabel: 'Cancel',
+                                  destructive: true,
+                                );
+                                if (confirmed == true) {
+                                  AuthenticationRepository.instance.logout();
+                                }
+                              },
+                              child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 4,
+                                  horizontal: 15,
+                                  vertical: 12,
                                 ),
-                                decoration: ShopGlassDecoration(
-                                  color: dark
-                                      ? const Color(0xFF22362D)
-                                      : const Color(0xFFEEF3EE),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  Get.locale?.languageCode == 'en'
-                                      ? 'EN · USD'
-                                      : 'VI · VND',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: dark
-                                        ? const Color(0xFFDDEABB)
-                                        : const Color(0xFF173E32),
-                                  ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.error
+                                            .withValues(alpha: 0.10),
+                                        borderRadius: BorderRadius.circular(11),
+                                      ),
+                                      child: Icon(
+                                        Iconsax.logout,
+                                        size: 18,
+                                        color: theme.colorScheme.error,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 13),
+                                    Expanded(
+                                      child: ShopText(
+                                        'Logout',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: theme.colorScheme.error,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 20,
+                                      color: theme.colorScheme.error
+                                          .withValues(alpha: 0.7),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(width: 4),
-                              const Icon(Icons.chevron_right_rounded),
-                            ],
-                          ),
-                          onTap: () => _showLanguageSheet(context),
-                        ),
-                        _rowDivider(borderColor),
-
-                        // Sở thích mua sắm
-                        _AccountMenuRow(
-                          icon: Iconsax.setting_4,
-                          iconColor: const Color(0xFF4F46E5),
-                          iconBg: dark
-                              ? const Color(0xFF1E1D3B)
-                              : const Color(0xFFE0E7FF),
-                          title: isEn
-                              ? 'Shopping Preferences'
-                              : 'Sở thích mua sắm',
-                          subtitle: isEn
-                              ? 'Age group & favorite sneaker collections'
-                              : 'Nhóm tuổi và dòng giày VELORA bạn yêu thích',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Get.to(
-                            () => const ShopperOnboarding(editing: true),
+                            ),
                           ),
                         ),
-                        _rowDivider(borderColor),
-
-                        // Quyền riêng tư
-                        _AccountMenuRow(
-                          icon: Iconsax.security_card,
-                          iconColor: const Color(0xFF059669),
-                          iconBg: dark
-                              ? const Color(0xFF132E24)
-                              : const Color(0xFFD1FAE5),
-                          title: isEn
-                              ? 'Privacy & Security'
-                              : 'Quyền riêng tư & Bảo mật',
-                          subtitle: isEn
-                              ? 'Manage data usage and linked accounts'
-                              : 'Quản lý dữ liệu thiết bị và bảo mật tài khoản',
-                          trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => Get.to(() => const PrivacyScreen()),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            isEn
+                                ? 'VELORA · Authentic Footwear Experience'
+                                : 'VELORA · Cửa hàng Giày thể thao Chính hãng',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: 0.2,
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.75),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 22),
-
-                    // 6. Logout button
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        icon: const Icon(
-                          Iconsax.logout,
-                          size: 19,
-                          color: Color(0xFFC62828),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFC62828),
-                          backgroundColor: dark
-                              ? const Color(0xFF281717)
-                              : const Color(0xFFFFF5F5),
-                          side: BorderSide(
-                            color:
-                                const Color(0xFFC62828).withValues(alpha: 0.25),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        onPressed: () async {
-                          final confirmed = await showVeloraConfirmDialog(
-                            context,
-                            title: 'Confirm Logout',
-                            message: 'Are you sure you want to log out?',
-                            confirmLabel: 'Logout',
-                            cancelLabel: 'Cancel',
-                            destructive: true,
-                          );
-                          if (confirmed == true) {
-                            AuthenticationRepository.instance.logout();
-                          }
-                        },
-                        label: const ShopText(
-                          'Logout',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: Text(
-                        isEn
-                            ? 'VELORA Studio • Official Hanoi Warehouse'
-                            : 'VELORA Studio • Tổng Kho Chính Hãng Hà Nội',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: theme.hintColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -585,309 +459,468 @@ class SettingScreen extends StatelessWidget {
       ),
     );
   }
-
-  Widget _rowDivider(Color color) =>
-      Divider(height: 1, indent: 66, endIndent: 16, color: color);
 }
 
-class _MemberHeroHeader extends StatelessWidget {
-  const _MemberHeroHeader({
+/// Signature VELORA Deep Forest Green Architectural Header with Live Metrics Bar.
+class _VeloraMemberHeroHeader extends StatelessWidget {
+  const _VeloraMemberHeroHeader({
     required this.isEn,
-    required this.userController,
+    required this.user,
     required this.activity,
     required this.benefits,
-    required this.favController,
+    required this.favourites,
   });
 
   final bool isEn;
-  final UserController? userController;
+  final UserController? user;
   final AccountActivity? activity;
   final CustomerBenefits? benefits;
-  final FavouritesController? favController;
+  final FavouritesController? favourites;
 
   @override
   Widget build(BuildContext context) {
+    Widget buildAvatar() {
+      final customer = user?.user.value;
+      final name = customer?.fullName.trim() ?? '';
+      final photo = customer?.profilePicture ?? '';
+      final uploading = user?.imageUploading.value ?? false;
+
+      final fallback = Container(
+        color: const Color(0xFF1F4F3F),
+        alignment: Alignment.center,
+        child: name.isEmpty
+            ? const Icon(Iconsax.user, color: Color(0xFFDDEABB), size: 26)
+            : Text(
+                name.characters.first.toUpperCase(),
+                style: const TextStyle(
+                  color: Color(0xFFDDEABB),
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+      );
+
+      return Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: const Color(0xFFDDEABB),
+            width: 1.8,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 10,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipOval(
+          child: SizedBox(
+            width: 60,
+            height: 60,
+            child: uploading
+                ? const TShimmerEffect(width: 60, height: 60, radius: 30)
+                : photo.isEmpty
+                    ? fallback
+                    : CachedNetworkImage(
+                        imageUrl: photo,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => fallback,
+                        errorWidget: (_, __, ___) => fallback,
+                      ),
+          ),
+        ),
+      );
+    }
+
+    Widget buildIdentityText() {
+      final customer = user?.user.value;
+      final name = customer?.fullName.trim() ?? '';
+      final email = customer?.email.trim() ?? '';
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name.isEmpty
+                ? (isEn ? 'VELORA Member' : 'Khách hàng VELORA')
+                : name,
+            softWrap: true,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 19.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+              height: 1.2,
+            ),
+          ),
+          if (email.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              email,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.78),
+                fontSize: 12.5,
+              ),
+            ),
+          ],
+          const SizedBox(height: 9),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: const Color(0xFFDDEABB).withValues(alpha: 0.34),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Iconsax.edit_2,
+                  size: 12.5,
+                  color: Color(0xFFDDEABB),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    isEn ? 'Edit profile' : 'Chỉnh sửa hồ sơ',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFFDDEABB),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+      clipBehavior: Clip.antiAlias,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF0C231C),
-            Color(0xFF163D31),
-            Color(0xFF1F5041),
+            Color(0xFF0A1F18),
+            Color(0xFF143A2E),
+            Color(0xFF1E4F3F),
           ],
+          stops: [0.0, 0.55, 1.0],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x1F091D16),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
-      child: SafeArea(
-        top: false,
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
-          child: Column(
-            children: [
-              // Membership content below the shared toolbar.
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFDDEABB).withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: const Color(0xFFDDEABB).withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.verified_rounded,
-                          size: 13,
-                          color: Color(0xFFDDEABB),
-                        ),
-                        SizedBox(width: 5),
-                        Text(
-                          'VELORA MEMBER',
-                          style: TextStyle(
-                            color: Color(0xFFDDEABB),
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                      ],
-                    ),
+      child: Stack(
+        children: [
+          // Subtle architectural radial highlight in top-right corner
+          Positioned(
+            top: -60,
+            right: -45,
+            child: IgnorePointer(
+              child: Container(
+                width: 190,
+                height: 190,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFDDEABB).withValues(alpha: 0.14),
+                      const Color(0xFFDDEABB).withValues(alpha: 0.0),
+                    ],
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
-
-              // Profile Identity Card
-              InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () => Get.to(() => const ProfileScreen()),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (userController != null)
-                        Obx(() {
-                          final pic =
-                              userController!.user.value.profilePicture;
-                          return Container(
-                            padding: const EdgeInsets.all(2.5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFDDEABB),
-                                width: 1.8,
-                              ),
-                            ),
-                            child: userController!.imageUploading.value
-                                ? const TShimmerEffect(
-                                    width: 58,
-                                    height: 58,
-                                    radius: 58,
-                                  )
-                                : TCircularImage(
-                                    image: pic.isNotEmpty ? pic : TImages.user,
-                                    width: 58,
-                                    height: 58,
-                                    padding: 0,
-                                    fit: BoxFit.cover,
-                                    isNetworkImage: pic.isNotEmpty,
-                                  ),
-                          );
-                        })
-                      else
-                        Container(
-                          width: 62,
-                          height: 62,
-                          decoration: ShopGlassDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.14),
+                      // Top Bar: Brand Member Pill + Notification & Profile Settings
+                      Row(
+                        children: [
+                          Expanded(
+                            child: activity != null
+                                ? Obx(() {
+                                    final isVip = activity!.orderCount >= 3;
+                                    return _HeroMemberBadge(isVip: isVip);
+                                  })
+                                : const _HeroMemberBadge(isVip: false),
                           ),
-                          child: const Icon(
-                            Iconsax.user,
-                            color: Colors.white,
-                            size: 28,
-                          ),
-                        ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (userController != null)
-                              Obx(() {
-                                final fullName =
-                                    userController!.user.value.fullName.trim();
-                                return Text(
-                                  fullName.isEmpty
-                                      ? (isEn
-                                          ? 'VELORA Customer'
-                                          : 'Khách hàng VELORA')
-                                      : fullName,
-                                  softWrap: true,
-                                  style: const TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
+                          const SizedBox(width: 8),
+                          if (activity != null)
+                            Obx(
+                              () => _HeroCircleAction(
+                                tooltip: 'Notifications'.tr,
+                                onTap: () =>
+                                    Get.to(() => const NotificationsScreen()),
+                                child: ShopCountBadge(
+                                  count: activity!.unread,
+                                  child: const Icon(
+                                    Iconsax.notification,
                                     color: Colors.white,
-                                    height: 1.2,
+                                    size: 19,
                                   ),
-                                );
-                              })
-                            else
-                              Text(
-                                isEn ? 'Your account' : 'Tài khoản của bạn',
-                                style: const TextStyle(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
                                 ),
                               ),
-                            const SizedBox(height: 4),
-                            if (userController != null)
-                              Obx(() => Text(
-                                    userController!.user.value.email,
-                                    softWrap: true,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.78),
-                                    ),
-                                  )),
-                            const SizedBox(height: 8),
-                            if (activity != null)
-                              Obx(() {
-                                final orders = activity!.orderCount;
-                                final isVip = orders >= 3;
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 9,
-                                    vertical: 3.5,
+                            )
+                          else
+                            _HeroCircleAction(
+                              tooltip: 'Notifications'.tr,
+                              onTap: () =>
+                                  Get.to(() => const NotificationsScreen()),
+                              child: const Icon(
+                                Iconsax.notification,
+                                color: Colors.white,
+                                size: 19,
+                              ),
+                            ),
+                          const SizedBox(width: 8),
+                          _HeroCircleAction(
+                            tooltip: 'Profile',
+                            onTap: () => Get.to(() => const ProfileScreen()),
+                            child: const Icon(
+                              Iconsax.setting_2,
+                              color: Colors.white,
+                              size: 19,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Member Identity Row
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => Get.to(() => const ProfileScreen()),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              children: [
+                                ExcludeSemantics(
+                                  child: user == null
+                                      ? buildAvatar()
+                                      : Obx(buildAvatar),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: user == null
+                                      ? buildIdentityText()
+                                      : Obx(buildIdentityText),
+                                ),
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.10),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  decoration: ShopGlassDecoration(
-                                    color: isVip
-                                        ? const Color(0xFFF59E0B)
-                                            .withValues(alpha: 0.22)
-                                        : Colors.white.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(999),
+                                  child: const Icon(
+                                    Icons.chevron_right_rounded,
+                                    color: Colors.white,
+                                    size: 19,
                                   ),
-                                  child: Text(
-                                    isVip
-                                        ? (isEn
-                                            ? '★ VELORA VIP Member'
-                                            : '★ Thành viên VIP VELORA')
-                                        : (isEn
-                                            ? 'Verified Member • Edit Profile'
-                                            : 'Thành viên chính thức • Xem hồ sơ'),
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: isVip
-                                          ? const Color(0xFFFDE68A)
-                                          : const Color(0xFFDDEABB),
-                                    ),
-                                  ),
-                                );
-                              }),
-                          ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
+                      const SizedBox(height: 12),
+
+                      // Embedded 3-Column Live Metrics Bar (Đơn hàng · Yêu thích · Voucher)
                       Container(
-                        width: 34,
-                        height: 34,
-                        decoration: ShopGlassDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(11),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 9,
                         ),
-                        child: const Icon(
-                          Icons.chevron_right_rounded,
-                          color: Colors.white,
-                          size: 20,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.09),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.16),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _HeroStatCell(
+                                label: isEn ? 'Orders' : 'Đơn hàng',
+                                valueWidget: activity != null
+                                    ? Obx(
+                                        () => _HeroStatNumber(
+                                          '${activity!.orderCount}',
+                                        ),
+                                      )
+                                    : const _HeroStatNumber('0'),
+                                onTap: () => Get.to(() => const OrderScreen()),
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 28,
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                            Expanded(
+                              child: _HeroStatCell(
+                                label: isEn ? 'Wishlist' : 'Yêu thích',
+                                valueWidget: favourites != null
+                                    ? Obx(
+                                        () => _HeroStatNumber(
+                                          '${favourites!.favourites.values.where((v) => v).length}',
+                                        ),
+                                      )
+                                    : const _HeroStatNumber('0'),
+                                onTap: () => Get.to(() => const WishList()),
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 28,
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                            Expanded(
+                              child: _HeroStatCell(
+                                label: 'Voucher',
+                                valueWidget: benefits != null
+                                    ? Obx(() {
+                                        final avail = benefits!.coupons
+                                            .where(
+                                              (c) =>
+                                                  !benefits!.used
+                                                      .contains(c.id) &&
+                                                  benefits!
+                                                      .now()
+                                                      .isBefore(c.expires),
+                                            )
+                                            .length;
+                                        return _HeroStatNumber('$avail');
+                                      })
+                                    : const _HeroStatNumber('0'),
+                                onTap: () =>
+                                    Get.to(() => const CouponsScreen()),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-              // Frosted Glass 3-Stat Live Metrics Bar (Đơn hàng · Yêu thích · Voucher)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                decoration: ShopGlassDecoration(
-                  color: Colors.white.withValues(alpha: 0.09),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.14),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _HeroStatCell(
-                        label: isEn ? 'Orders' : 'Đơn hàng',
-                        valueWidget: activity != null
-                            ? Obx(() =>
-                                _HeroStatNumber('${activity!.orderCount}'))
-                            : const _HeroStatNumber('0'),
-                        onTap: () => Get.to(() => const OrderScreen()),
-                      ),
-                    ),
-                    _statVerticalDivider(),
-                    Expanded(
-                      child: _HeroStatCell(
-                        label: isEn ? 'Saved' : 'Yêu thích',
-                        valueWidget: favController != null
-                            ? Obx(() => _HeroStatNumber(
-                                  '${favController!.favourites.values.where((v) => v).length}',
-                                ))
-                            : const _HeroStatNumber('0'),
-                        onTap: () => Get.to(() => const WishList()),
-                      ),
-                    ),
-                    _statVerticalDivider(),
-                    Expanded(
-                      child: _HeroStatCell(
-                        label: isEn ? 'Vouchers' : 'Voucher',
-                        valueWidget: benefits != null
-                            ? Obx(() {
-                                final avail = benefits!.coupons
-                                    .where((c) =>
-                                        !benefits!.used.contains(c.id) &&
-                                        benefits!.now().isBefore(c.expires))
-                                    .length;
-                                return _HeroStatNumber('$avail');
-                              })
-                            : const _HeroStatNumber('0'),
-                        onTap: () => Get.to(() => const CouponsScreen()),
-                      ),
-                    ),
-                  ],
+class _HeroMemberBadge extends StatelessWidget {
+  const _HeroMemberBadge({required this.isVip});
+
+  final bool isVip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDDEABB).withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: const Color(0xFFDDEABB).withValues(alpha: 0.35),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isVip ? Iconsax.verify5 : Icons.verified_rounded,
+              size: 13,
+              color: const Color(0xFFDDEABB),
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                isVip ? 'VELORA VIP' : 'VELORA MEMBER',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFDDEABB),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.0,
                 ),
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCircleAction extends StatelessWidget {
+  const _HeroCircleAction({
+    required this.tooltip,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String tooltip;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.white.withValues(alpha: 0.10),
+        shape: CircleBorder(
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+        ),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Center(child: child),
           ),
         ),
       ),
     );
   }
-
-  Widget _statVerticalDivider() => Container(
-        width: 1,
-        height: 28,
-        color: Colors.white.withValues(alpha: 0.16),
-      );
 }
 
 class _HeroStatNumber extends StatelessWidget {
@@ -896,14 +929,20 @@ class _HeroStatNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFFDDEABB),
+    return SizedBox(
+      height: 22,
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 16.5,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFFDDEABB),
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
         ),
       ),
     );
@@ -923,206 +962,248 @@ class _HeroStatCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            valueWidget,
-            const SizedBox(height: 3),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              softWrap: true,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.85),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              valueWidget,
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.90),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _OrderPipelineCard extends StatelessWidget {
-  const _OrderPipelineCard({
-    required this.isEn,
-    required this.dark,
-    required this.cardColor,
-    required this.borderColor,
-    required this.activity,
-  });
+class _AccountOrdersCard extends StatelessWidget {
+  const _AccountOrdersCard({required this.isEn, required this.activity});
 
   final bool isEn;
-  final bool dark;
-  final Color cardColor;
-  final Color borderColor;
   final AccountActivity? activity;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: ShopGlassDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.16 : 0.03),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+    final accent = _accountAccent(context);
+    final steps = [
+      (Iconsax.clock, isEn ? 'Pending' : 'Chờ xác nhận', 'pending'),
+      (Iconsax.box_tick, isEn ? 'Packing' : 'Đang chuẩn bị', 'processing'),
+      (Iconsax.truck_fast, isEn ? 'Shipping' : 'Đang giao', 'shipped'),
+      (
+        Iconsax.refresh_circle,
+        isEn ? '7-day returns' : 'Đổi trả 7 ngày',
+        null,
       ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _accountSurface(context),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _accountBorder(context)),
+        boxShadow: _accountCardShadow(context),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isEn ? 'My Orders' : 'Đơn hàng của tôi',
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+          // Tinted Card Header Strip
+          Container(
+            padding: const EdgeInsets.fromLTRB(15, 10, 10, 10),
+            color: _accountHeaderStrip(context),
+            child: Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF173E32),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Iconsax.bag_tick_2,
+                    size: 15,
+                    color: Color(0xFFDDEABB),
                   ),
                 ),
-              ),
-              InkWell(
-                borderRadius: BorderRadius.circular(8),
-                onTap: () => Get.to(() => const OrderScreen()),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isEn ? 'View history' : 'Xem lịch sử',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: dark
-                              ? const Color(0xFFDDEABB)
-                              : const Color(0xFF173E32),
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 17,
-                        color: dark
-                            ? const Color(0xFFDDEABB)
-                            : const Color(0xFF173E32),
-                      ),
-                    ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    isEn ? 'Order tracking' : 'Theo dõi đơn mua',
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _PipelineStepTile(
-                  icon: Iconsax.clock,
-                  label: isEn ? 'Pending' : 'Chờ xác nhận',
-                  badgeWidget: activity != null
-                      ? Obx(() =>
-                          _SmallBadge(count: activity!.counts['pending'] ?? 0))
-                      : null,
-                  onTap: () => Get.to(() => const OrderScreen()),
-                ),
-              ),
-              Expanded(
-                child: _PipelineStepTile(
-                  icon: Iconsax.box_tick,
-                  label: isEn ? 'Packing' : 'Đang chuẩn bị',
-                  badgeWidget: activity != null
-                      ? Obx(() => _SmallBadge(
-                          count: activity!.counts['processing'] ?? 0))
-                      : null,
-                  onTap: () => Get.to(() => const OrderScreen()),
-                ),
-              ),
-              Expanded(
-                child: _PipelineStepTile(
-                  icon: Iconsax.truck_fast,
-                  label: isEn ? 'Shipping' : 'Đang giao',
-                  badgeWidget: activity != null
-                      ? Obx(() =>
-                          _SmallBadge(count: activity!.counts['shipped'] ?? 0))
-                      : null,
-                  onTap: () => Get.to(() => const OrderScreen()),
-                ),
-              ),
-              Expanded(
-                child: _PipelineStepTile(
-                  icon: Iconsax.refresh_circle,
-                  label: isEn ? '7-Day Return' : 'Đổi trả 7 ngày',
-                  accentColor: const Color(0xFF7C3AED),
-                  onTap: () => Get.to(() => const MyReturnRequestsScreen()),
-                ),
-              ),
-            ],
-          ),
-          if (activity != null)
-            Obx(() {
-              final received = activity!.counts['received'] ?? 0;
-              if (received <= 0) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => Get.to(() => const OrderScreen()),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                Flexible(
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: accent,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 4,
+                      ),
                     ),
-                    decoration: ShopGlassDecoration(
-                      color: dark
-                          ? const Color(0xFF1F332A)
-                          : const Color(0xFFF1F7F4),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    onPressed: () => Get.to(() => const OrderScreen()),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Iconsax.star1,
-                          size: 15,
-                          color: dark
-                              ? const Color(0xFFDDEABB)
-                              : const Color(0xFF173E32),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
+                        Flexible(
                           child: Text(
-                            isEn
-                                ? '$received completed orders • Tap to review or request exchange'
-                                : '$received đơn đã giao thành công • Chạm để đánh giá hoặc đổi size',
-                            softWrap: true,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: theme.textTheme.bodyMedium?.color,
+                            isEn ? 'View history' : 'Xem lịch sử',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 17,
+                          color: accent,
                         ),
                       ],
                     ),
                   ),
                 ),
+              ],
+            ),
+          ),
+          Divider(height: 1, color: _accountDivider(context)),
+
+          // 4 Pipeline Tiles
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final largeText =
+                  MediaQuery.textScalerOf(context).scale(12) >= 18;
+              final columns = largeText ? 2 : 4;
+              const horizontalPadding = 8.0;
+              final tileWidth =
+                  (constraints.maxWidth - 2 * horizontalPadding) / columns;
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: horizontalPadding,
+                  vertical: 8,
+                ),
+                child: Wrap(
+                  runSpacing: 4,
+                  children: [
+                    for (var i = 0; i < steps.length; i++)
+                      SizedBox(
+                        width: tileWidth,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: steps[i].$3 == null
+                                ? () => Get.to(
+                                      () => const MyReturnRequestsScreen(),
+                                    )
+                                : () => Get.to(
+                                      () => OrderScreen(initialFilter: i + 1),
+                                    ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 6,
+                              ),
+                              child: Column(
+                                children: [
+                                  Stack(
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      Container(
+                                        width: 44,
+                                        height: 44,
+                                        decoration: BoxDecoration(
+                                          color: _accountSurfaceSubtle(context),
+                                          borderRadius:
+                                              BorderRadius.circular(13),
+                                        ),
+                                        child: Icon(
+                                          steps[i].$1,
+                                          color: accent,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      if (activity != null &&
+                                          steps[i].$3 != null)
+                                        Positioned(
+                                          top: -4,
+                                          right: -6,
+                                          child: Obx(
+                                            () => _UnreadBadge(
+                                              count: activity!
+                                                      .counts[steps[i].$3] ??
+                                                  0,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    steps[i].$2,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.25,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (activity != null)
+            Obx(() {
+              final received = activity!.counts['received'] ?? 0;
+              if (received == 0) return const SizedBox.shrink();
+              return Column(
+                children: [
+                  Divider(height: 1, color: _accountDivider(context)),
+                  _AccountRow(
+                    icon: Iconsax.star1,
+                    title: isEn
+                        ? 'Review delivered orders'
+                        : 'Đánh giá đơn đã giao',
+                    subtitle: isEn
+                        ? 'Earn +1,000 VELORA Coins per pair reviewed'
+                        : 'Nhận ngay +1.000 Xu VELORA cho mỗi đôi đánh giá',
+                    value: _AccountPillBadge('$received'),
+                    onTap: () =>
+                        Get.to(() => const OrderScreen(initialFilter: 4)),
+                  ),
+                ],
               );
             }),
         ],
@@ -1131,141 +1212,153 @@ class _OrderPipelineCard extends StatelessWidget {
   }
 }
 
-class _PipelineStepTile extends StatelessWidget {
-  const _PipelineStepTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.badgeWidget,
-    this.accentColor,
-  });
+class _AccountSection extends StatelessWidget {
+  const _AccountSection({required this.title, required this.rows});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final Widget? badgeWidget;
-  final Color? accentColor;
+  final String title;
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final fg = accentColor ??
-        (dark ? const Color(0xFFDDEABB) : const Color(0xFF173E32));
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: ShopGlassDecoration(
-                    color: accentColor != null
-                        ? accentColor!.withValues(alpha: dark ? 0.2 : 0.1)
-                        : (dark
-                            ? const Color(0xFF22362D)
-                            : const Color(0xFFEBF2EE)),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, size: 21, color: fg),
-                ),
-                if (badgeWidget != null)
-                  Positioned(top: -4, right: -6, child: badgeWidget!),
-              ],
-            ),
-            const SizedBox(height: 7),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              softWrap: true,
-              style: const TextStyle(
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title.toUpperCase(),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.7,
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        Container(
+          decoration: BoxDecoration(
+            color: _accountSurface(context),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _accountBorder(context)),
+            boxShadow: _accountCardShadow(context),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              children: [
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0)
+                    Divider(
+                      height: 1,
+                      indent: 64,
+                      endIndent: 14,
+                      color: _accountDivider(context),
+                    ),
+                  rows[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _BentoFeatureCard extends StatelessWidget {
-  const _BentoFeatureCard({
-    required this.dark,
-    required this.cardColor,
-    required this.borderColor,
+class _AccountRow extends StatelessWidget {
+  const _AccountRow({
     required this.icon,
-    required this.iconColor,
-    required this.iconBg,
     required this.title,
-    required this.subtitleBuilder,
     required this.onTap,
+    this.subtitle,
+    this.detail,
+    this.value,
   });
 
-  final bool dark;
-  final Color cardColor;
-  final Color borderColor;
   final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
   final String title;
-  final Widget Function() subtitleBuilder;
+  final String? subtitle;
   final VoidCallback onTap;
+  final Widget? detail;
+  final Widget? value;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: borderColor),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
+    final scheme = Theme.of(context).colorScheme;
+    final subWidget = detail ??
+        (subtitle != null
+            ? Text(
+                subtitle!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              )
+            : null);
+
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 58),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: iconBg,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, size: 20, color: iconColor),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 13,
-                    color: Theme.of(context).hintColor,
-                  ),
-                ],
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: _accountSurfaceSubtle(context),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 19, color: _accountAccent(context)),
               ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                softWrap: true,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (subWidget != null) ...[
+                      const SizedBox(height: 2.5),
+                      DefaultTextStyle(
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: 12,
+                          height: 1.3,
+                          fontFamily: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.fontFamily,
+                        ),
+                        child: subWidget,
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: 3),
-              subtitleBuilder(),
+              if (value != null) ...[
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 112),
+                  child: value!,
+                ),
+              ],
+              const SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 19,
+                color: scheme.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -1274,193 +1367,76 @@ class _BentoFeatureCard extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text});
+class _AccountValue extends StatelessWidget {
+  const _AccountValue(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        text,
+        textAlign: TextAlign.end,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: _accountAccent(context),
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      );
+}
+
+class _AccountPillBadge extends StatelessWidget {
+  const _AccountPillBadge(this.text);
+
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 6),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF1E342B) : const Color(0xFFEAF2ED),
+        borderRadius: BorderRadius.circular(8),
+      ),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: Theme.of(context).hintColor,
-              letterSpacing: 0.2,
-            ),
-      ),
-    );
-  }
-}
-
-class _MenuGroupCard extends StatelessWidget {
-  const _MenuGroupCard({
-    required this.cardColor,
-    required this.borderColor,
-    required this.children,
-  });
-
-  final Color cardColor;
-  final Color borderColor;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: ShopGlassDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(children: children),
-    );
-  }
-}
-
-class _AccountMenuRow extends StatelessWidget {
-  const _AccountMenuRow({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.subtitleWidget,
-    this.trailing,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String title;
-  final String subtitle;
-  final Widget? subtitleWidget;
-  final Widget? trailing;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: iconBg,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, size: 20, color: iconColor),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    softWrap: true,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  subtitleWidget ??
-                      Text(
-                        subtitle,
-                        softWrap: true,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: theme.hintColor,
-                          height: 1.3,
-                        ),
-                      ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            trailing ?? const Icon(Icons.chevron_right_rounded),
-          ],
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: _accountAccent(context),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );
   }
 }
 
-class _TrailingBadgeChevron extends StatelessWidget {
-  const _TrailingBadgeChevron({
-    required this.count,
-    this.isNeutral = false,
-  });
+class _UnreadBadge extends StatelessWidget {
+  const _UnreadBadge({required this.count});
 
-  final int count;
-  final bool isNeutral;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (count > 0) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-            decoration: ShopGlassDecoration(
-              color: isNeutral
-                  ? (dark ? const Color(0xFF24382F) : const Color(0xFFEAF1EC))
-                  : const Color(0xFFD94A38),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              count > 99 ? '99+' : '$count',
-              style: TextStyle(
-                color: isNeutral
-                    ? (dark ? const Color(0xFFDDEABB) : const Color(0xFF173E32))
-                    : Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
-        const Icon(Icons.chevron_right_rounded),
-      ],
-    );
-  }
-}
-
-class _SmallBadge extends StatelessWidget {
-  const _SmallBadge({required this.count});
   final int count;
 
   @override
   Widget build(BuildContext context) {
-    if (count <= 0) return const SizedBox.shrink();
+    if (count == 0) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFD94A38),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          width: 1.5,
-        ),
+        color: const Color(0xFFD92D3E),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         count > 99 ? '99+' : '$count',
         style: const TextStyle(
           color: Colors.white,
           fontSize: 9.5,
+          height: 1.1,
           fontWeight: FontWeight.w700,
-          height: 1,
         ),
       ),
     );

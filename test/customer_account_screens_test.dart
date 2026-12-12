@@ -11,6 +11,7 @@ import 'package:fashion_business_app/features/personalization/screens/settings/s
 import 'package:fashion_business_app/features/shop/models/shipping_route_helper.dart';
 import 'package:fashion_business_app/features/shop/services/vnpay_sandbox_service.dart';
 import 'package:fashion_business_app/utils/localization/shop_translations.dart';
+import 'package:fashion_business_app/utils/theme/theme.dart';
 
 void main() {
   late CustomerBenefits benefits;
@@ -229,12 +230,52 @@ void main() {
     expect(VnPaySandboxService.describeResponseCode('24'), contains('hủy'));
   });
 
-  testWidgets('SettingScreen renders without GetX Obx errors', (tester) async {
+  testWidgets('account shows a single entry for orders, wishlist and vouchers', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(app(const SettingScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('Đơn hàng'), findsOneWidget);
-    expect(find.text('Yêu thích'), findsWidgets);
-    expect(find.text('Voucher'), findsOneWidget);
+    expect(find.text('Chỉnh sửa hồ sơ').hitTestable(), findsOneWidget);
+    expect(find.text('Đơn hàng').hitTestable(), findsOneWidget);
+    expect(find.text('Yêu thích').hitTestable(), findsOneWidget);
+
+    final voucher = find.text('Voucher');
+    expect(voucher.hitTestable(), findsOneWidget);
+    expect(tester.getTopLeft(voucher).dy, tester.getTopLeft(find.text('Yêu thích')).dy);
+    await tester.tap(voucher);
+    await tester.pumpAndSettle();
+    expect(find.byType(CouponsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('account fits a narrow phone in English with large text and dark mode', (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(GetMaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: TAppTheme.darkTheme,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+        child: child!,
+      ),
+      home: const SettingScreen(),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit profile').hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('7-day returns'));
+    await tester.pumpAndSettle();
+    expect(find.text('7-day returns').hitTestable(), findsOneWidget);
+    await tester.ensureVisible(find.text('Privacy & security'));
+    await tester.pumpAndSettle();
+    expect(find.text('Privacy & security').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

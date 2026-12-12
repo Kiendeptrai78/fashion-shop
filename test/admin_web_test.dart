@@ -6,6 +6,7 @@ import 'package:fashion_business_app/admin/web/controllers/admin_web_controller.
 import 'package:fashion_business_app/admin/web/data/admin_web_models.dart';
 import 'package:fashion_business_app/admin/web/data/admin_web_repository.dart';
 import 'package:fashion_business_app/admin/web/screens/admin_login_web_screen.dart';
+import 'package:fashion_business_app/admin/web/screens/admin_web_shell.dart';
 import 'package:fashion_business_app/admin/web/views/banners_view.dart';
 import 'package:fashion_business_app/admin/web/views/brands_view.dart';
 import 'package:fashion_business_app/admin/web/views/categories_view.dart';
@@ -97,10 +98,10 @@ class _FakeAdminWebRepository implements AdminWebRepository {
         UserModel(
           id: 'admin-1',
           email: AdminConfig.adminEmail,
-          firstName: 'Tinh',
-          lastName: 'Phan',
+          firstName: 'Gia Kien',
+          lastName: 'Nguyen',
           username: 'ADMIN',
-          phoneNumber: '0901234567',
+          phoneNumber: '0328262456',
           profilePicture: '',
           role: 'Admin',
         ),
@@ -299,9 +300,9 @@ void main() {
   tearDown(() => Get.reset());
 
   test('AdminConfig strictly distinguishes admin email vs regular customer emails', () {
-    expect(AdminConfig.isAdminEmail('phanviettinh150402@gmail.com'), isTrue);
-    expect(AdminConfig.isAdminEmail('  PHANVIETTINH150402@GMAIL.COM  '), isTrue);
-    expect(AdminConfig.roleForEmail('phanviettinh150402@gmail.com'), 'Admin');
+    expect(AdminConfig.isAdminEmail('kien087549226@gmail.com'), isTrue);
+    expect(AdminConfig.isAdminEmail('  KIEN087549226@GMAIL.COM  '), isTrue);
+    expect(AdminConfig.roleForEmail('kien087549226@gmail.com'), 'Admin');
 
     expect(AdminConfig.isAdminEmail('someoneelse@gmail.com'), isFalse);
     expect(AdminConfig.isAdminEmail('admin@gmail.com'), isFalse);
@@ -329,6 +330,40 @@ void main() {
 
     expect(find.textContaining('Email này là tài khoản khách hàng'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('admin password reset dialog fits desktop and narrow viewports', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    tester.view.physicalSize = const Size(1920, 900);
+    await tester.pumpWidget(const GetMaterialApp(
+      locale: Locale('vi'),
+      supportedLocales: [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: AdminLoginWebScreen(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quên mật khẩu?'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog);
+    // Measure the surface inside Dialog, which includes the viewport-wide alignment box.
+    final surface = find.descendant(of: dialog, matching: find.byType(Material)).first;
+    expect(tester.getSize(surface).width, 420);
+
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pumpAndSettle();
+    final bounds = tester.getRect(surface);
+    expect(bounds.left, greaterThan(0));
+    expect(bounds.right, lessThan(320));
+    expect(find.text('Gửi email khôi phục').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
   });
 
   testWidgets('All 14 portal views render with the shared mobile theme',
@@ -510,6 +545,36 @@ void main() {
     for (final toggle in tester.widgetList<Switch>(find.byType(Switch))) {
       expect(toggle.activeColor, isNull);
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AdminWebShell sidebar navigates to Brands and Banners sections', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+
+    await tester.pumpWidget(const GetMaterialApp(
+      locale: Locale('vi'),
+      supportedLocales: [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: AdminWebShell(),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thương hiệu'), findsOneWidget);
+    expect(find.text('Banner'), findsOneWidget);
+
+    await tester.tap(find.text('Thương hiệu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminBrandsView), findsOneWidget);
+
+    await tester.tap(find.text('Banner').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminBannersView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

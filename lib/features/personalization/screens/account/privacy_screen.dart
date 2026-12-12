@@ -36,36 +36,242 @@ class PrivacyScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final cardColor = dark ? const Color(0xFF14201B) : Colors.white;
+    final subtleBg = dark ? const Color(0xFF1B2B24) : const Color(0xFFF3F6F4);
+    final borderColor = dark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6);
+    final accent = dark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32);
+
+    Widget sectionCard({
+      required String heading,
+      required String description,
+      required List<Widget> rows,
+    }) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 6),
+            child: ShopText(
+              heading,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 12),
+            child: ShopText(
+              description,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.55,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Material(
+            color: cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: borderColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0)
+                    Divider(height: 1, indent: 58, endIndent: 14, color: borderColor),
+                  rows[i],
+                ],
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    Widget actionRow({
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      bool destructive = false,
+    }) {
+      final fg = destructive ? theme.colorScheme.error : theme.colorScheme.onSurface;
+      final iconFg = destructive ? theme.colorScheme.error : accent;
+      final wellBg = destructive
+          ? theme.colorScheme.error.withValues(alpha: 0.09)
+          : subtleBg;
+      return InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: wellBg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 18, color: iconFg),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ShopText(
+                    label,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
       extendBodyBehindAppBar: true,
-    appBar: const TAppbar(showBackArrow: true, title: ShopText('Account Privacy',
-        style: shopAppbarTitleStyle)),
-    body: ListView(padding: shopAppbarContentPadding(context, EdgeInsets.all(24)), children: [
-      Icon(Iconsax.shield_tick, size: 56, color: Theme.of(context).colorScheme.primary),
-      const SizedBox(height: 24),
-      const ShopText('Your choices. Your control.', style: TextStyle(fontSize: 28,
-          height: 1.2, fontWeight: FontWeight.w600, letterSpacing: -0.8)),
-      const SizedBox(height: 14),
-      const ShopText('Manage the information you share and the preferences saved on this device.', style: TextStyle(height: 1.7)),
-      const SizedBox(height: 28),
-      const ShopText('On this device', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 12),
-      const ShopText('Age stays on this device. Followed collections are synced only when you enable push notifications.', style: TextStyle(height: 1.7)),
-      const SizedBox(height: 16),
-      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Iconsax.setting_4),
-        title: const ShopText('Your preferences'), trailing: const Icon(Icons.chevron_right),
-        onTap: () => Get.to(() => const ShopperOnboarding(editing: true))),
-      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Iconsax.eraser_1),
-        title: const ShopText('Clear preferences'), trailing: const Icon(Icons.chevron_right), onTap: () => _clear(context)),
-      const Divider(height: 36),
-      const ShopText('Account and purchases', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 12),
-      const ShopText('Your profile, delivery addresses and orders are saved to your account so you can use them when shopping.',
-          style: TextStyle(height: 1.7)),
-      const SizedBox(height: 16),
-      ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Iconsax.user_edit),
-        title: const ShopText('Manage account'), trailing: const Icon(Icons.chevron_right),
-        onTap: () => Get.to(() => const ProfileScreen())),
-    ]),
-  );
+      appBar: const TAppbar(
+        showBackArrow: true,
+        title: ShopText('Account Privacy', style: shopAppbarTitleStyle),
+      ),
+      body: ListView(
+        padding: shopAppbarContentPadding(
+          context,
+          const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF0E2A21),
+                          Color(0xFF173E32),
+                          Color(0xFF1F5041),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x180B221A),
+                          blurRadius: 14,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: const Color(0xFFDDEABB)
+                                  .withValues(alpha: 0.32),
+                            ),
+                          ),
+                          child: const Icon(
+                            Iconsax.shield_tick,
+                            size: 21,
+                            color: Color(0xFFDDEABB),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const ShopText(
+                                'Account Privacy',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              ShopText(
+                                'Manage the information you share and the preferences saved on this device.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  height: 1.5,
+                                  color: Colors.white.withValues(alpha: 0.82),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  sectionCard(
+                    heading: 'On this device',
+                    description:
+                        'Age stays on this device. Followed collections are synced only when you enable push notifications.',
+                    rows: [
+                      actionRow(
+                        icon: Iconsax.setting_4,
+                        label: 'Your preferences',
+                        onTap: () => Get.to(() => const ShopperOnboarding(editing: true)),
+                      ),
+                      actionRow(
+                        icon: Iconsax.eraser_1,
+                        label: 'Clear preferences',
+                        destructive: true,
+                        onTap: () => _clear(context),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  sectionCard(
+                    heading: 'Account and purchases',
+                    description:
+                        'Your profile, delivery addresses and orders are saved to your account so you can use them when shopping.',
+                    rows: [
+                      actionRow(
+                        icon: Iconsax.user_edit,
+                        label: 'Manage account',
+                        onTap: () => Get.to(() => const ProfileScreen()),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

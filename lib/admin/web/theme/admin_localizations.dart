@@ -882,6 +882,34 @@ const adminEnglish = <String, String>{
   "Đang giao": "In transit",
   "Chờ tiếp nhận": "Awaiting acceptance",
   "Đã giao": "Delivered",
+  "Đã ngừng bán": "Discontinued",
+  "Đang mở bán": "Active",
+  "Xem": "View",
+  "Xem Video & Đôi giày": "View video & product",
+  "Phát Video": "Play video",
+  "Tự động trả lời tất cả bình luận chờ": "Reply to all unanswered comments",
+  "Tung giày tương tự": "Recommend similar shoes",
+  "Tung sản phẩm tương tự cho khách này": "Recommend similar products",
+  "Chọn & Tung sản phẩm tương tự cho khách này":
+      "Select recommendations for this customer",
+  "Tự chọn sản phẩm tương tự": "Choose similar products",
+  "Đẩy nhanh 3 giày tương tự": "Recommend 3 similar shoes",
+  "Đẩy giày tương tự cho tất cả": "Recommend similar shoes to all",
+  "Danh sách Khách tương tác trên tab Nổi bật":
+      "Customer engagement on Featured tab",
+  "Chọn đẩy nhanh 3 mẫu tương tự hoặc tự chọn danh sách sản phẩm gợi ý riêng cho từng khách hàng.":
+      "Quickly push 3 similar models or curate recommendations for each customer.",
+  "Thả tim & xem video": "Liked & watched video",
+  "Xác nhận địa chỉ đổi trả": "Confirm return address",
+  "Duyệt đổi mới về địa chỉ mới": "Approve exchange to new address",
+  "Đôi mới đã xuất Kho Hà Nội": "Replacement dispatched from Hanoi",
+  "Hoàn tất đổi trả / hoàn tiền": "Complete return / refund",
+  "Hỏi xác nhận lại Size EU": "Confirm EU size",
+  "Video khách quay": "Customer video",
+  "Ảnh khách chụp": "Customer photo",
+  "Ảnh chính đôi giày": "Product cover image",
+  "Ảnh góc": "Angle photo",
+  "Đã trả lời": "Answered",
 };
 
 final _adminWord = RegExp(r'[A-Za-zÀ-ỹĐđ0-9_]');

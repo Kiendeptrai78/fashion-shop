@@ -21,18 +21,18 @@ class AdminColors {
   static const Color sage = Color(0xFFDDEABB);
   static const Color sageSoft = Color(0xFFEAF2EE);
 
-  static const Color canvas = ShopGlass.pageBackground;
-  static const Color sidebar = Color(0xFF182B28);
-  static const Color sidebarSelected = Color(0xFF304C44);
-  static const Color action = Color(0xFF245577);
+  static const Color canvas = Color(0xFFF4F6F5);
+  static const Color sidebar = Color(0xFF111E1A);
+  static const Color sidebarSelected = Color(0xFF1E352D);
+  static const Color action = Color(0xFF173E32);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFF1F4F1);
-  static const Color border = Color(0xFFE2EAE6);
-  static const Color borderStrong = Color(0xFFCBD8D2);
+  static const Color surfaceMuted = Color(0xFFF6F8F7);
+  static const Color border = Color(0xFFE2E8E5);
+  static const Color borderStrong = Color(0xFFCBD5D0);
 
   static const Color ink = Color(0xFF111C18);
-  static const Color inkSecondary = Color(0xFF5A6B64);
-  static const Color inkMuted = Color(0xFF66776E);
+  static const Color inkSecondary = Color(0xFF53645C);
+  static const Color inkMuted = Color(0xFF6B7B73);
 
   static const Color emerald = Color(0xFF15803D);
   static const Color emeraldBg = Color(0xFFDCFCE7);
@@ -46,97 +46,235 @@ class AdminColors {
   static const Color violetBg = Color(0xFFEDE9FE);
 }
 
-/// Portal uses the mobile tokens; dense tables keep their own readable spacing.
+/// Crisp B2B operations workspace theme for VELORA Web Admin.
 class AdminTheme {
   AdminTheme._();
 
   static ThemeData get light => TAppTheme.lightTheme.copyWith(
-    scaffoldBackgroundColor: AdminColors.canvas,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: Colors.transparent,
-    hoverColor: const Color(0x08000000),
-    dividerColor: AdminColors.border,
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) return const Color(0xFFF0F3F5);
-        return states.contains(WidgetState.selected) ? Colors.white : const Color(0xFF607582);
-      }),
-      trackColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) return const Color(0xFFC4CFD5);
-        return states.contains(WidgetState.selected) ? AdminColors.action : const Color(0xFFE2E9ED);
-      }),
-      trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
-        states.contains(WidgetState.selected) ? Colors.transparent : const Color(0xFF96A8B3)),
-    ),
-    colorScheme: TAppTheme.lightTheme.colorScheme.copyWith(
-      primary: AdminColors.action, onPrimary: Colors.white,
-      primaryContainer: const Color(0xFFE0EBF2), onPrimaryContainer: AdminColors.action,
-      secondary: AdminColors.forest, onSecondary: Colors.white,
-      secondaryContainer: AdminColors.sageSoft, onSecondaryContainer: AdminColors.forest,
-      surface: AdminColors.surface, onSurface: AdminColors.ink,
-      outline: AdminColors.borderStrong,
-    ),
-    textTheme: TAppTheme.lightTheme.textTheme.apply(
-      bodyColor: AdminColors.ink, displayColor: AdminColors.ink,
-    ),
-    dataTableTheme: DataTableThemeData(
-      headingRowColor: WidgetStateProperty.all(AdminColors.surfaceMuted),
-      headingTextStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontSize: 12,
-        fontWeight: FontWeight.w700, color: AdminColors.inkSecondary),
-      dataTextStyle: const TextStyle(fontFamily: 'BeVietnamPro', fontSize: 13,
-        color: AdminColors.ink, fontFeatures: [FontFeature.tabularFigures()]),
-      dataRowMinHeight: 64, dataRowMaxHeight: 88,
-      dividerThickness: 0.5,
-    ),
-    chipTheme: TAppTheme.lightTheme.chipTheme.copyWith(
-      backgroundColor: AdminColors.surfaceMuted,
-      selectedColor: const Color(0xFFDEE6E0),
-      checkmarkColor: AdminColors.forest,
-      labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600,
-        color: AdminColors.ink),
-      side: const BorderSide(color: AdminColors.border),
-    ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
-      backgroundColor: AdminColors.action, foregroundColor: Colors.white,
-      side: const BorderSide(color: Color(0xFF9CACAA)),
-      minimumSize: const Size(44, 42),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    )),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
-      foregroundColor: AdminColors.ink, backgroundColor: Colors.white,
-      minimumSize: const Size(44, 42), side: const BorderSide(color: Color(0xFF9CACAA), width: 1.1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    )),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(
-      foregroundColor: AdminColors.action,
-      backgroundColor: const Color(0xFFE8EFF5),
-      disabledForegroundColor: const Color(0xFF75858F),
-      disabledBackgroundColor: const Color(0xFFF0F3F5),
-      side: const BorderSide(color: Color(0xFF9CB1C1)),
-      minimumSize: const Size(44, 36),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    )),
-    popupMenuTheme: PopupMenuThemeData(color: const Color(0xF2FAFAFB),
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-  );
+        scaffoldBackgroundColor: AdminColors.canvas,
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
+        hoverColor: const Color(0x08000000),
+        dividerColor: AdminColors.border,
+        switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return const Color(0xFFF0F3F2);
+            }
+            return states.contains(WidgetState.selected)
+                ? Colors.white
+                : const Color(0xFF475950);
+          }),
+          trackColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return const Color(0xFFC8D2CD);
+            }
+            return states.contains(WidgetState.selected)
+                ? AdminColors.forest
+                : const Color(0xFFE4EAE7);
+          }),
+          trackOutlineColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? Colors.transparent
+                : const Color(0xFF9FB0A7),
+          ),
+        ),
+        colorScheme: TAppTheme.lightTheme.colorScheme.copyWith(
+          primary: AdminColors.forest,
+          onPrimary: Colors.white,
+          primaryContainer: AdminColors.sageSoft,
+          onPrimaryContainer: AdminColors.forest,
+          secondary: AdminColors.forest,
+          onSecondary: Colors.white,
+          secondaryContainer: AdminColors.sageSoft,
+          onSecondaryContainer: AdminColors.forest,
+          surface: AdminColors.surface,
+          onSurface: AdminColors.ink,
+          outline: AdminColors.borderStrong,
+        ),
+        textTheme: TAppTheme.lightTheme.textTheme.apply(
+          bodyColor: AdminColors.ink,
+          displayColor: AdminColors.ink,
+        ),
+        dataTableTheme: DataTableThemeData(
+          headingRowColor: WidgetStateProperty.all(const Color(0xFFF7F9F8)),
+          headingTextStyle: const TextStyle(
+            fontFamily: 'BeVietnamPro',
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.1,
+            color: AdminColors.inkSecondary,
+          ),
+          dataTextStyle: const TextStyle(
+            fontFamily: 'BeVietnamPro',
+            fontSize: 13,
+            color: AdminColors.ink,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+          dataRowMinHeight: 62,
+          dataRowMaxHeight: 86,
+          dividerThickness: 1,
+        ),
+        chipTheme: TAppTheme.lightTheme.chipTheme.copyWith(
+          backgroundColor: AdminColors.surfaceMuted,
+          selectedColor: AdminColors.sageSoft,
+          checkmarkColor: AdminColors.forest,
+          labelStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: AdminColors.ink,
+          ),
+          side: const BorderSide(color: AdminColors.border),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AdminColors.forest,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: const Size(40, 42),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          floatingLabelBehavior: FloatingLabelBehavior.auto,
+          labelStyle: const TextStyle(
+            fontSize: 13,
+            color: AdminColors.inkSecondary,
+          ),
+          hintStyle: const TextStyle(
+            fontSize: 13,
+            color: AdminColors.inkMuted,
+          ),
+          floatingLabelStyle: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AdminColors.forest,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 14,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AdminColors.borderStrong),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AdminColors.borderStrong),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AdminColors.forest, width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AdminColors.rose),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(color: AdminColors.rose, width: 1.5),
+          ),
+        ),
+        dialogTheme: DialogThemeData(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AdminColors.border),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: AdminColors.forest,
+            foregroundColor: Colors.white,
+            elevation: 0,
+            minimumSize: const Size(40, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AdminColors.ink,
+            backgroundColor: Colors.white,
+            minimumSize: const Size(40, 40),
+            side: const BorderSide(color: AdminColors.borderStrong, width: 1),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: AdminColors.forest,
+            backgroundColor: const Color(0xFFF1F5F3),
+            disabledForegroundColor: const Color(0xFF83938B),
+            disabledBackgroundColor: const Color(0xFFF4F6F5),
+            side: BorderSide.none,
+            minimumSize: const Size(40, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(9),
+            ),
+          ),
+        ),
+        popupMenuTheme: PopupMenuThemeData(
+          color: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          elevation: 6,
+          shadowColor: const Color(0x1A0F172A),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AdminColors.border),
+          ),
+        ),
+      );
 }
 
-/// Glass form and preview surface with the same neutral optics as mobile sheets.
+/// Crisp solid modal dialog surface for desktop operations.
 class AdminDialog extends StatelessWidget {
-  const AdminDialog({super.key, required this.child,
-    this.insetPadding = const EdgeInsets.symmetric(horizontal: 24, vertical: 24)});
+  const AdminDialog({
+    super.key,
+    required this.child,
+    this.insetPadding = const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+  });
   final Widget child;
   final EdgeInsets insetPadding;
 
   @override
   Widget build(BuildContext context) => Dialog(
-    backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent,
-    elevation: 0, insetPadding: insetPadding,
-    child: ShopGlass(radius: 28, refraction: false,
-      color: const Color(0xE6FAFAFB), child: child),
-  );
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: insetPadding,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AdminColors.border),
+        ),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1F0F172A),
+                blurRadius: 32,
+                offset: Offset(0, 12),
+              ),
+            ],
+          ),
+          child: child,
+        ),
+      );
 }
 
 class AdminOrderStatusMeta {
@@ -199,7 +337,7 @@ class AdminCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(20),
     this.color = AdminColors.surface,
-    this.borderRadius = 22,
+    this.borderRadius = 14,
   });
 
   final Widget child;
@@ -210,11 +348,23 @@ class AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDefaultSurface = color == AdminColors.surface;
-    return ShopGlass(
+    return Container(
       padding: padding,
-      radius: borderRadius,
-      refraction: false,
-      color: isDefaultSurface ? const Color(0xB8FFFFFF) : color,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(color: AdminColors.border),
+        boxShadow: isDefaultSurface
+            ? const [
+                BoxShadow(
+                  color: Color(0x060F172A),
+                  blurRadius: 10,
+                  offset: Offset(0, 2),
+                ),
+              ]
+            : null,
+      ),
       child: child,
     );
   }
@@ -242,65 +392,84 @@ class AdminStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-        decoration: ShopGlassDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: accentColor, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AdminText(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: AdminColors.inkSecondary,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AdminColors.border),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x050F172A),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: accentBg,
+                      borderRadius: BorderRadius.circular(8),
                     ),
+                    child: Icon(icon, color: accentColor, size: 15),
+                  ),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: AdminText(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AdminColors.inkSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: AdminText(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontWeight: FontWeight.w700,
+                    color: AdminColors.ink,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+              ),
+              if (subtitle.trim().isNotEmpty) ...[
+                const SizedBox(height: 3),
+                AdminText(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AdminColors.inkSecondary,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: AdminText(
-                value,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                  fontWeight: FontWeight.w700,
-                  color: AdminColors.ink,
-                  letterSpacing: -0.4,
-                ),
-              ),
-            ),
-            if (subtitle.trim().isNotEmpty) ...[
-              const SizedBox(height: 4),
-              AdminText(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AdminColors.inkSecondary,
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -326,17 +495,17 @@ class AdminBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
+        borderRadius: BorderRadius.circular(7),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 12.5, color: color),
             const SizedBox(width: 5),
           ],
           Flexible(
@@ -345,7 +514,7 @@ class AdminBadge extends StatelessWidget {
               verbatim: verbatim,
               softWrap: true,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 color: color,
               ),
@@ -432,44 +601,44 @@ class AdminPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassButton.custom(
-      useOwnLayer: true,
-      height: 40,
-      stretch: 0.04,
-      enabled: !loading && onPressed != null,
-      shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-      surfaceStyle: GlassSurfaceStyle.solid,
-      color: AdminColors.action,
-      glowColor: Colors.transparent,
-      onTap: () {
-        if (!loading) onPressed?.call();
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (loading)
-              const SizedBox(
-                width: 15,
-                height: 15,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            else if (icon != null) Icon(icon, size: 17, color: Colors.white),
-            if (loading || icon != null) const SizedBox(width: 7),
-            AdminText(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+    return FilledButton(
+      onPressed: loading ? null : onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: AdminColors.forest,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: const Color(0xFFD5DDD8),
+        disabledForegroundColor: const Color(0xFF6B7B73),
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loading)
+            const SizedBox(
+              width: 15,
+              height: 15,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
                 color: Colors.white,
               ),
+            )
+          else if (icon != null)
+            Icon(icon, size: 16, color: Colors.white),
+          if (loading || icon != null) const SizedBox(width: 7),
+          AdminText(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1305,17 +1474,43 @@ InputDecoration adminInputDecoration({
   Widget? suffixIcon,
 }) {
   final shared = TTextFieldTheme.lightInputDecorationTheme;
+  final radius = BorderRadius.circular(10);
   return InputDecoration(
-    labelText: adminTrNullable(label), hintText: adminTrNullable(hint), prefixIcon: prefixIcon, suffixIcon: suffixIcon,
-    filled: shared.filled, fillColor: shared.fillColor,
+    labelText: adminTrNullable(label),
+    hintText: adminTrNullable(hint),
+    prefixIcon: prefixIcon,
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: Colors.white,
     floatingLabelBehavior: shared.floatingLabelBehavior,
     labelStyle: const TextStyle(fontSize: 13, color: AdminColors.inkSecondary),
     hintStyle: const TextStyle(fontSize: 13, color: AdminColors.inkMuted),
-    floatingLabelStyle: shared.floatingLabelStyle,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-    border: shared.border, enabledBorder: shared.enabledBorder,
-    focusedBorder: shared.focusedBorder, errorBorder: shared.errorBorder,
-    focusedErrorBorder: shared.focusedErrorBorder,
+    floatingLabelStyle: const TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: AdminColors.forest,
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: const BorderSide(color: AdminColors.borderStrong),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: const BorderSide(color: AdminColors.borderStrong),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: const BorderSide(color: AdminColors.forest, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: const BorderSide(color: AdminColors.rose),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: const BorderSide(color: AdminColors.rose, width: 1.5),
+    ),
   );
 }
 

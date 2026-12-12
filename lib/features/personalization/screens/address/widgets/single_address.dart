@@ -1,4 +1,3 @@
-import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
 import 'package:fashion_business_app/features/shop/models/shipping_route_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,28 +42,29 @@ class TSingleAddress extends StatelessWidget {
     return Obx(() {
       final selected =
           AddressController.instance.selectedAddress.value.id == address.id;
+      final borderColor = selected
+          ? (dark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32))
+          : (dark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6));
+      final subtleBg = dark ? const Color(0xFF1B2B24) : const Color(0xFFF3F6F4);
+      final accent = dark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32);
+
       return Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 12),
         child: Material(
-          color: selected
-              ? (dark
-                  ? const Color(0xFF1A3329)
-                  : const Color(0xFFF1F7F4))
-              : (dark ? const Color(0xFF18221D) : Colors.white),
+          color: dark ? const Color(0xFF14201B) : Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              width: selected ? 1.6 : 1,
-              color: selected
-                  ? const Color(0xFF173E32)
-                  : theme.dividerColor.withValues(alpha: 0.2),
+              width: selected ? 1.5 : 1,
+              color: borderColor,
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -74,20 +74,16 @@ class TSingleAddress extends StatelessWidget {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: ShopGlassDecoration(
-                          color: selected
-                              ? const Color(0xFF173E32)
-                              : (dark
-                                  ? const Color(0xFF23352D)
-                                  : const Color(0xFFEAF1EC)),
-                          borderRadius: BorderRadius.circular(11),
+                        decoration: BoxDecoration(
+                          color: selected ? const Color(0xFF173E32) : subtleBg,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           Iconsax.location,
                           size: 18,
                           color: selected
                               ? const Color(0xFFDDEABB)
-                              : const Color(0xFF173E32),
+                              : accent,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -104,7 +100,7 @@ class TSingleAddress extends StatelessWidget {
                                   address.name,
                                   softWrap: true,
                                   style: const TextStyle(
-                                    fontSize: 15.5,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -112,11 +108,11 @@ class TSingleAddress extends StatelessWidget {
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 8,
-                                      vertical: 3,
+                                      vertical: 2.5,
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF173E32),
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
                                       isEn ? 'Default' : 'Mặc định',
@@ -129,46 +125,47 @@ class TSingleAddress extends StatelessWidget {
                                   ),
                               ],
                             ),
-                            const SizedBox(height: 3),
+                            const SizedBox(height: 2),
                             Text(
                               address.phoneNumber,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: theme.hintColor,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                                color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
                         ),
                       ),
                       if (selected)
-                        const Icon(
+                        Icon(
                           Icons.check_circle_rounded,
-                          color: Color(0xFF173E32),
-                          size: 22,
+                          color: accent,
+                          size: 20,
                         ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 11),
                   Text(
                     _formattedDisplayAddress(),
                     softWrap: true,
                     style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 13.5,
                       height: 1.45,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // Live Distance & ETA info pill from Tổng Kho Hà Nội
+                  // Unified monochrome/forest ETA strip (no clashing sky-blue)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: dark
-                          ? const Color(0xFF122C38)
-                          : const Color(0xFFE0F2FE),
-                      borderRadius: BorderRadius.circular(10),
+                      color: subtleBg,
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -176,23 +173,20 @@ class TSingleAddress extends StatelessWidget {
                         Icon(
                           Iconsax.truck_fast,
                           size: 14,
-                          color: dark
-                              ? const Color(0xFF7DD3FC)
-                              : const Color(0xFF0284C7),
+                          color: accent,
                         ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
                             isEn
-                                ? 'From Hanoi Hub • ~${eta.distanceKm} km • ${eta.minDays}–${eta.maxDays} days'
-                                : 'Từ Kho Hà Nội • ~${eta.distanceKm} km • Giao ${eta.minDays}–${eta.maxDays} ngày',
+                                ? 'From Hanoi Hub · ~${eta.distanceKm} km · ${eta.minDays}–${eta.maxDays} days'
+                                : 'Từ Kho Hà Nội · ~${eta.distanceKm} km · Giao ${eta.minDays}–${eta.maxDays} ngày',
                             softWrap: true,
                             style: TextStyle(
                               fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              color: dark
-                                  ? const Color(0xFFBAE6FD)
-                                  : const Color(0xFF0369A1),
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -200,7 +194,7 @@ class TSingleAddress extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Divider(height: 1),
+                  Divider(height: 1, color: dark ? const Color(0xFF213129) : const Color(0xFFEEF2EF)),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -212,10 +206,10 @@ class TSingleAddress extends StatelessWidget {
                           softWrap: true,
                           style: TextStyle(
                             color: selected
-                                ? const Color(0xFF173E32)
-                                : theme.hintColor,
+                                ? accent
+                                : theme.colorScheme.onSurfaceVariant,
                             fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -223,7 +217,7 @@ class TSingleAddress extends StatelessWidget {
                         TextButton.icon(
                           onPressed: onEdit,
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF173E32),
+                            foregroundColor: accent,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
                               vertical: 4,
@@ -231,12 +225,12 @@ class TSingleAddress extends StatelessWidget {
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          icon: const Icon(Iconsax.edit_2, size: 15),
+                          icon: const Icon(Iconsax.edit_2, size: 14),
                           label: Text(
                             isEn ? 'Edit' : 'Sửa',
                             style: const TextStyle(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -245,7 +239,7 @@ class TSingleAddress extends StatelessWidget {
                         TextButton.icon(
                           onPressed: onDelete,
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFFC62828),
+                            foregroundColor: const Color(0xFFB91C1C),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 4,
@@ -253,12 +247,12 @@ class TSingleAddress extends StatelessWidget {
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          icon: const Icon(Iconsax.trash, size: 15),
+                          icon: const Icon(Iconsax.trash, size: 14),
                           label: Text(
                             isEn ? 'Delete' : 'Xóa',
                             style: const TextStyle(
                               fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

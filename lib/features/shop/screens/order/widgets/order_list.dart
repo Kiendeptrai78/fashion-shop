@@ -1,5 +1,5 @@
-import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
 import 'package:fashion_business_app/common/widgets/loaders/animation_loader.dart';
+import 'package:fashion_business_app/common/widgets/product/badges/shop_status_badge.dart';
 import 'package:fashion_business_app/features/shop/controllers/product/order_controller.dart';
 import 'package:fashion_business_app/features/shop/models/order_model.dart';
 import 'package:fashion_business_app/features/shop/screens/order/order_detail.dart';
@@ -15,38 +15,27 @@ import 'package:iconsax/iconsax.dart';
 class TOrderListItem extends StatelessWidget {
   const TOrderListItem({super.key});
 
-  Widget _statusBadge(OrderModel order, bool isEn) {
-    final isCancelled = order.status == OrderStatus.cancelled;
-    final isReceived = order.status == OrderStatus.received;
-    final textColor = isCancelled
-        ? const Color(0xFFB91C1C)
-        : (isReceived ? const Color(0xFF15803D) : const Color(0xFF1E293B));
-    final bgColor = isCancelled
-        ? const Color(0xFFFEF2F2)
-        : (isReceived ? const Color(0xFFF0FDF4) : const Color(0xFFF1F5F9));
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        order.orderStatusLabel(english: isEn),
-        style: TextStyle(
-          color: textColor,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
+  Widget _statusBadge(OrderModel order, bool isEn) => ShopStatusBadge(
+        label: order.orderStatusLabel(english: isEn),
+        tone: switch (order.status) {
+          OrderStatus.pending => ShopStatusTone.pending,
+          OrderStatus.received => ShopStatusTone.success,
+          OrderStatus.cancelled => ShopStatusTone.error,
+          _ => ShopStatusTone.progress,
+        },
+      );
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(OrderController());
     final lang = Localizations.localeOf(context).languageCode;
     final isEn = lang == 'en';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF14201B) : Colors.white;
+    final cardBorder =
+        isDark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6);
+    final ink = isDark ? const Color(0xFFF2F6F3) : const Color(0xFF15201B);
+    final muted = isDark ? const Color(0xFF9EB0A6) : const Color(0xFF5A6B62);
 
     return FutureBuilder(
       future: controller.fetUserOrders(),
@@ -73,76 +62,89 @@ class TOrderListItem extends StatelessWidget {
           itemBuilder: (_, index) {
             final order = orders[index];
             return Container(
-              decoration: ShopGlassDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: cardBorder),
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => Get.to(() => OrderDetail(order: order)),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          ShopText(
-                            order.formattedOrderDate,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              color: Color(0xFF64748B),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const Spacer(),
-                          _statusBadge(order, isEn),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        order.itemsSummary(english: isEn),
-                        softWrap: true,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              order.discountAmount > 0 &&
-                                      order.couponCode.trim().isNotEmpty
-                                  ? '${order.formattedDeliveryDate} · Mã ${order.couponCode.trim().toUpperCase()}'
-                                  : order.formattedDeliveryDate,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF64748B),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Get.to(() => OrderDetail(order: order)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            ShopText(
+                              order.formattedOrderDate,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: muted,
+                                fontWeight: FontWeight.w500,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
+                            const Spacer(),
+                            _statusBadge(order, isEn),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          order.itemsSummary(english: isEn),
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w600,
+                            color: ink,
                           ),
-                          Text(
-                            formatShopMoney(order.totalAmount, language: lang),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF111827),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                order.discountAmount > 0 &&
+                                        order.couponCode.trim().isNotEmpty
+                                    ? '${order.formattedDeliveryDate} · Mã ${order.couponCode.trim().toUpperCase()}'
+                                    : order.formattedDeliveryDate,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: muted,
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Iconsax.arrow_right_34,
-                            size: 16,
-                            color: Color(0xFF94A3B8),
-                          ),
-                        ],
-                      ),
-                    ],
+                            Text(
+                              formatShopMoney(
+                                order.totalAmount,
+                                language: lang,
+                              ),
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: ink,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Iconsax.arrow_right_34,
+                              size: 16,
+                              color: muted,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

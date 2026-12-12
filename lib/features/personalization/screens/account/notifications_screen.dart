@@ -1,6 +1,5 @@
 import 'package:fashion_business_app/common/widgets/tabs/shop_filter_tab.dart';
 import 'package:fashion_business_app/common/widgets/tabs/shop_tab_body.dart';
-import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
 import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fashion_business_app/common/widgets/appbar/appbar.dart';
@@ -66,53 +65,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return null;
   }
 
-  ({IconData icon, Color color, Color bg, String label}) _metaForKind(
-    String kind,
-    bool dark,
-  ) {
+  ({IconData icon, String label}) _metaForKind(String kind) {
     switch (kind) {
       case 'order':
-        return (
-          icon: Iconsax.truck_fast,
-          color: dark ? const Color(0xFFDDEABB) : const Color(0xFF173E32),
-          bg: dark ? const Color(0xFF1E372D) : const Color(0xFFEAF2EE),
-          label: 'Orders',
-        );
+        return (icon: Iconsax.truck_fast, label: 'Orders');
       case 'voucher':
-        return (
-          icon: Iconsax.ticket_discount,
-          color: const Color(0xFFD97706),
-          bg: dark ? const Color(0xFF3A2A15) : const Color(0xFFFFF5E5),
-          label: 'Vouchers',
-        );
+        return (icon: Iconsax.ticket_discount, label: 'Vouchers');
       case 'review':
-        return (
-          icon: Icons.star_rounded,
-          color: const Color(0xFFC88A16),
-          bg: dark ? const Color(0xFF342A14) : const Color(0xFFFFF8E1),
-          label: 'Reviews',
-        );
+        return (icon: Iconsax.star_1, label: 'Reviews');
       case 'return':
-        return (
-          icon: Iconsax.refresh_circle,
-          color: const Color(0xFF0284C7),
-          bg: dark ? const Color(0xFF142D3C) : const Color(0xFFE0F2FE),
-          label: 'Đổi trả',
-        );
+        return (icon: Iconsax.refresh_circle, label: 'Đổi trả');
       case 'product':
-        return (
-          icon: Iconsax.magic_star,
-          color: const Color(0xFF0F766E),
-          bg: dark ? const Color(0xFF163532) : const Color(0xFFE6F6F4),
-          label: 'New arrivals',
-        );
+        return (icon: Iconsax.box, label: 'New arrivals');
       default:
-        return (
-          icon: Icons.campaign_rounded,
-          color: dark ? const Color(0xFFDDEABB) : const Color(0xFF173E32),
-          bg: dark ? const Color(0xFF20342B) : const Color(0xFFEDF3EF),
-          label: 'VELORA',
-        );
+        return (icon: Iconsax.notification_bing, label: 'VELORA');
     }
   }
 
@@ -229,114 +195,115 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           }),
         ],
       ),
-      body: FutureBuilder<List<OrderModel>>(
-        future: _orders,
-        builder: (context, snapshot) {
-          final orders = snapshot.data ?? const <OrderModel>[];
-          final orderMap = {for (final o in orders) o.id: o};
-
-          return RefreshIndicator(
-            onRefresh: _reload,
-            color: const Color(0xFF173E32),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: shopAppbarContentPadding(context, const EdgeInsets.fromLTRB(18, 8, 18, 28)),
-              children: [
-                const ShopText(
-                  'Stay in the loop.',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.6,
-                  ),
+      body: ShopScrollUnderHeader(
+        header: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          child: ShopFilterTabs(
+            tabs: [
+              for (final (id, label) in _tabs)
+                ShopFilterTab(
+                  label: label,
+                  count: 0,
+                  selected: _selectedTab == id,
+                  onTap: () => setState(() => _selectedTab = id),
                 ),
-                const SizedBox(height: 4),
-                ShopText(
-                  'Orders, vouchers, reviews & VELORA updates.',
-                  style: theme.textTheme.bodySmall,
-                ),
-                const SizedBox(height: 14),
+            ],
+          ),
+        ),
+        body: FutureBuilder<List<OrderModel>>(
+          future: _orders,
+          builder: (context, snapshot) {
+            final orders = snapshot.data ?? const <OrderModel>[];
+            final orderMap = {for (final o in orders) o.id: o};
 
-                ShopFilterTabs(tabs: [
-                  for (final (id, label) in _tabs) ShopFilterTab(
-                    label: label, count: 0, selected: _selectedTab == id,
-                    onTap: () => setState(() => _selectedTab = id),
-                  ),
-                ]),
-                const SizedBox(height: 16),
+            return Obx(() {
+              final activity = AccountActivity.current;
+              final allNotices = activity?.inbox.toList() ?? [];
+              final filteredNotices = _selectedTab == 'all'
+                  ? allNotices
+                  : allNotices
+                      .where((n) => (n['kind'] ?? 'promo').toString() == _selectedTab)
+                      .toList();
 
-                // Pure Firebase Notifications Stream (ZERO local fallback notifications)
-                Obx(() {
-                  final activity = AccountActivity.current;
-                  final allNotices = activity?.inbox.toList() ?? [];
-                  final filteredNotices = _selectedTab == 'all'
-                      ? allNotices
-                      : allNotices
-                          .where(
-                            (n) =>
-                                (n['kind'] ?? 'promo').toString() ==
-                                _selectedTab,
-                          )
-                          .toList();
-
-                  return ShopTabBody(
-                    index: _tabs.indexWhere((tab) => tab.$1 == _selectedTab),
-                    child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              return ShopTabBody(
+                index: _tabs.indexWhere((tab) => tab.$1 == _selectedTab),
+                child: RefreshIndicator(
+                  onRefresh: _reload,
+                  color: const Color(0xFF173E32),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
                     children: [
                       if (filteredNotices.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 72),
-                          child: Center(
-                            child: Column(
-                              children: [
-                                Icon(Iconsax.notification, size: 50),
-                                SizedBox(height: 18),
-                                ShopText(
-                                  'You’re all caught up.',
-                                  style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                SizedBox(height: 8),
-                                ShopText(
-                                  'Order updates will appear here.',
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
+                        Container(
+                          margin: const EdgeInsets.only(top: 32),
+                          padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
+                          decoration: BoxDecoration(
+                            color: dark ? const Color(0xFF14201B) : Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: dark ? const Color(0xFF24362D) : const Color(0xFFE5EAE6),
                             ),
                           ),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 50,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  color: dark ? const Color(0xFF1B2B24) : const Color(0xFFF3F6F4),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Icon(
+                                  Iconsax.notification,
+                                  size: 23,
+                                  color: dark ? const Color(0xFFD5E5D8) : const Color(0xFF173E32),
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              const ShopText(
+                                'You’re all caught up.',
+                                style: TextStyle(
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              ShopText(
+                                'Order updates will appear here.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      for (final notice in filteredNotices) ...[
+                      for (final notice in filteredNotices)
                         Builder(builder: (context) {
                           final kind = (notice['kind'] ?? 'promo').toString();
-                          final targetId =
-                              (notice['targetId'] ?? '').toString();
+                          final targetId = (notice['targetId'] ?? '').toString();
                           final isRead = notice['read'] == true;
-                          final meta = _metaForKind(kind, dark);
-                          final rawImage =
-                              (notice['imageUrl'] ?? '').toString().trim();
+                          final meta = _metaForKind(kind);
+                          final rawImage = (notice['imageUrl'] ?? '').toString().trim();
                           final matchedOrder =
-                              (kind == 'order' || kind == 'review_reminder') ? orderMap[targetId] : null;
+                              (kind == 'order' || kind == 'review_reminder')
+                                  ? orderMap[targetId]
+                                  : null;
                           final imageUrl = rawImage.isNotEmpty
                               ? rawImage
-                              : (matchedOrder != null &&
-                                      matchedOrder.items.isNotEmpty
+                              : (matchedOrder != null && matchedOrder.items.isNotEmpty
                                   ? (matchedOrder.items.first.image ?? '')
                                   : '');
-                          final title = (lang == 'en'
-                                      ? notice['titleEn']
-                                      : notice['titleVi'])
-                                  ?.toString() ??
-                              '';
-                          final body = (lang == 'en'
-                                      ? notice['bodyEn']
-                                      : notice['bodyVi'])
-                                  ?.toString() ??
-                              '';
-                          final createdAt =
-                              _parseTimestamp(notice['createdAt']);
+                          final title =
+                              (lang == 'en' ? notice['titleEn'] : notice['titleVi'])?.toString() ??
+                                  '';
+                          final body =
+                              (lang == 'en' ? notice['bodyEn'] : notice['bodyVi'])?.toString() ??
+                                  '';
+                          final createdAt = _parseTimestamp(notice['createdAt']);
 
                           return _notificationCard(
                             context: context,
@@ -344,25 +311,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                             isRead: isRead,
                             imageUrl: imageUrl,
                             icon: meta.icon,
-                            iconColor: meta.color,
-                            iconBg: meta.bg,
                             tagLabel: meta.label,
                             title: title,
                             body: body,
                             timestamp: createdAt != null
-                                ? DateFormat('dd/MM HH:mm').format(createdAt)
+                                ? DateFormat('dd/MM · HH:mm').format(createdAt)
                                 : '',
                             onTap: () => _openNotice(notice, orders, activity!),
                           );
                         }),
-                      ],
                     ],
-                  ));
-                }),
-              ],
-            ),
-          );
-        },
+                  ),
+                ),
+              );
+            });
+          },
+        ),
       ),
     );
   }
@@ -373,8 +337,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required bool isRead,
     required String imageUrl,
     required IconData icon,
-    required Color iconColor,
-    required Color iconBg,
     required String tagLabel,
     required String title,
     required String body,
@@ -382,146 +344,175 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
+    final accent = dark ? const Color(0xFFDDEABB) : const Color(0xFF173E32);
     final bgColor = isRead
-        ? (dark ? const Color(0xFF18241E) : Colors.white)
-        : (dark ? const Color(0xFF1F332A) : const Color(0xFFF3F8F5));
+        ? (dark ? const Color(0xFF14201B) : Colors.white)
+        : (dark ? const Color(0xFF182A22) : const Color(0xFFF6FAF7));
     final borderColor = isRead
-        ? (dark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE7EBE5))
+        ? (dark ? const Color(0xFF24362D) : const Color(0xFFE3EAE5))
         : (dark
-            ? const Color(0xFFDDEABB).withValues(alpha: 0.25)
-            : const Color(0xFF173E32).withValues(alpha: 0.2));
+            ? const Color(0xFFDDEABB).withValues(alpha: 0.30)
+            : const Color(0xFF173E32).withValues(alpha: 0.26));
+    final wellBg = isRead
+        ? (dark ? const Color(0xFF1B2B24) : const Color(0xFFF2F6F3))
+        : (dark ? const Color(0xFF1F362C) : const Color(0xFF173E32));
+    final wellIconColor = isRead
+        ? accent
+        : (dark ? const Color(0xFFDDEABB) : const Color(0xFFDDEABB));
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: bgColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: borderColor),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: borderColor),
+          boxShadow: dark
+              ? null
+              : const [
+                  BoxShadow(
+                    color: Color(0x060D241C),
+                    blurRadius: 10,
+                    offset: Offset(0, 3),
+                  ),
+                ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (imageUrl.isNotEmpty)
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        decoration: ShopGlassDecoration(
-                          color: dark
-                              ? const Color(0xFF22342B)
-                              : const Color(0xFFF3F4EF),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: TRoundedImage(
-                          imageUrl: imageUrl,
-                          isNetworkImage: true,
-                          width: 44,
-                          height: 44,
-                          borderRadius: 14,
-                          padding: const EdgeInsets.all(4),
-                        ),
-                      ),
-                      Positioned(
-                        right: -4,
-                        bottom: -4,
-                        child: Container(
-                          width: 22,
-                          height: 22,
-                          decoration: BoxDecoration(
-                            color: iconBg,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: bgColor, width: 1.5),
-                          ),
-                          child: Icon(icon, size: 12, color: iconColor),
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: iconBg,
-                      borderRadius: BorderRadius.circular(14),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!isRead)
+                    Container(
+                      width: 3.5,
+                      color: accent,
                     ),
-                    child: Icon(icon, size: 22, color: iconColor),
-                  ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: iconBg,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: ShopText(
-                              tagLabel,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: iconColor,
+                          if (imageUrl.isNotEmpty)
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: dark
+                                    ? const Color(0xFF1B2B24)
+                                    : const Color(0xFFF2F6F3),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: dark
+                                      ? const Color(0xFF283D33)
+                                      : const Color(0xFFE3EAE5),
+                                ),
                               ),
+                              child: TRoundedImage(
+                                imageUrl: imageUrl,
+                                isNetworkImage: true,
+                                width: 46,
+                                height: 46,
+                                borderRadius: 12,
+                                padding: const EdgeInsets.all(4),
+                              ),
+                            )
+                          else
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: wellBg,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(icon, size: 19, color: wellIconColor),
+                            ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: dark
+                                            ? const Color(0xFF1E3229)
+                                            : const Color(0xFFEAF2ED),
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      child: ShopText(
+                                        tagLabel,
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.2,
+                                          color: accent,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    if (timestamp.isNotEmpty)
+                                      Text(
+                                        timestamp,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                          color:
+                                              theme.colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: isRead
+                                        ? FontWeight.w600
+                                        : FontWeight.w700,
+                                    height: 1.32,
+                                    letterSpacing: -0.15,
+                                  ),
+                                ),
+                                if (body.isNotEmpty) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    body,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      height: 1.38,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          const Spacer(),
-                          if (timestamp.isNotEmpty)
-                            Text(
-                              timestamp,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: theme.hintColor,
-                              ),
-                            ),
-                          if (!isRead) ...[
-                            const SizedBox(width: 6),
-                            const CircleAvatar(
-                              radius: 4,
-                              backgroundColor: Color(0xFFD92D3E),
-                            ),
-                          ],
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight:
-                              isRead ? FontWeight.w600 : FontWeight.w700,
-                          height: 1.3,
-                        ),
-                      ),
-                      if (body.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          body,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

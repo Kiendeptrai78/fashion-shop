@@ -39,7 +39,7 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
   static const List<String> _adminQuickTemplates = [
     'Chào bạn! VELORA đã tiếp nhận thông tin đổi mới của bạn và đang chuẩn bị xuất đôi mới từ Tổng Kho Hà Nội về đúng địa chỉ đổi mới bạn cung cấp nhé!',
     'Đôi giày đổi mới của bạn đã được đóng gói & bàn giao vận chuyển từ Kho Hà Nội. Dự kiến bạn sẽ nhận được trong 1–2 ngày tới!',
-    'VELORA đã hoàn tất xử lý yêu cầu Đổi trả / Hoàn tiền 100% cho bạn. Nếu cần hỗ trợ thêm, bạn cứ nhắn trực tiếp cho VELORA tại đây nhé ❤️',
+    'VELORA đã hoàn tất xử lý yêu cầu Đổi trả / Hoàn tiền 100% cho bạn. Nếu cần hỗ trợ thêm, bạn cứ nhắn trực tiếp cho VELORA tại đây nhé!',
     'Chào bạn, bạn vui lòng xác nhận lại kích cỡ EU và địa chỉ đổi mới giúp VELORA để kho gửi đôi mới đi ngay trong hôm nay nhé!',
   ];
 
@@ -1416,11 +1416,11 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                     color:
                                         AdminColors.sky.withValues(alpha: 0.45),
                                   ),
-                                  label: AdminText(
-                                    '📍 Xác nhận địa chỉ đổi trả',
-                                    style: const TextStyle(
+                                  label: const AdminText(
+                                    'Xác nhận địa chỉ đổi trả',
+                                    style: TextStyle(
                                       fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AdminColors.sky,
                                     ),
                                   ),
@@ -1441,12 +1441,12 @@ class _AdminSupportChatViewState extends State<AdminSupportChatView> {
                                     ),
                                     label: AdminText(
                                       i == 0
-                                          ? '✅ Duyệt đổi mới về địa chỉ mới'
+                                          ? 'Duyệt đổi mới về địa chỉ mới'
                                           : i == 1
-                                              ? '🚚 Đôi mới đã xuất Kho Hà Nội'
+                                              ? 'Đôi mới đã xuất Kho Hà Nội'
                                               : i == 2
-                                                  ? '💰 Hoàn tất đổi trả / hoàn tiền'
-                                                  : '📏 Hỏi xác nhận lại Size EU',
+                                                  ? 'Hoàn tất đổi trả / hoàn tiền'
+                                                  : 'Hỏi xác nhận lại Size EU',
                                       style: const TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,

@@ -412,8 +412,11 @@ class _AdminProductsViewState extends State<AdminProductsView> {
                                     // Trạng thái bán (Đang mở bán vs Đã ngừng bán)
                                     DataCell(AdminBadge(
                                       label: isDisc
-                                          ? (vi ? '🚫 Đã ngừng bán' : '🚫 Discontinued')
-                                          : (vi ? '✅ Đang mở bán' : '✅ Active'),
+                                          ? (vi ? 'Đã ngừng bán' : 'Discontinued')
+                                          : (vi ? 'Đang mở bán' : 'Active'),
+                                      icon: isDisc
+                                          ? Iconsax.close_circle
+                                          : Iconsax.tick_circle,
                                       color: isDisc
                                           ? AdminColors.rose
                                           : AdminColors.emerald,

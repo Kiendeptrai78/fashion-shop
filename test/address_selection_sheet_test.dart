@@ -54,7 +54,7 @@ void main() {
     Get.put<AddressController>(_Addresses());
     await tester.pumpWidget(const GetMaterialApp(home: AddressScreen()));
     await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('A place for every delivery.')).dy,
+    expect(tester.getTopLeft(find.text('Add your first address to make checkout easier.')).dy,
       greaterThan(tester.getBottomLeft(find.byType(TAppbar)).dy));
     expect(tester.takeException(), isNull);
   });

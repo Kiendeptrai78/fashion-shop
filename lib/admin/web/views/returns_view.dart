@@ -70,7 +70,7 @@ class _AdminReturnsViewState extends State<AdminReturnsView> {
       initialImageUrl: req.imageUrls.isNotEmpty ? req.imageUrls.first : null,
       initialVideoUrl: req.videoUrls.isNotEmpty ? req.videoUrls.first : null,
       customerActionSummary:
-          '🔄 Yêu cầu ${req.typeLabel()} (${req.requestedSizeOrColor}) • Lý do: ${req.reasonCategory} — "${req.description}"',
+          'Yêu cầu ${req.typeLabel()} (${req.requestedSizeOrColor}) • Lý do: ${req.reasonCategory} — "${req.description}"',
     );
   }
 

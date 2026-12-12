@@ -65,16 +65,50 @@ class TLoginForm extends StatelessWidget {
                 height: TSizes.spaceBtwInoutFields / 2,
               ),
 
-              Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8, children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Obx(() => Checkbox(value: controller.rememberMe.value,
-                        onChanged: (value) => controller.rememberMe.value = value ?? false)),
-                    const Flexible(child: ShopText(TTexts.rememberMe)),
-                  ]),
-                  TextButton(onPressed: () => Get.to(() => const ForgetPassword()),
-                      child: const ShopText(TTexts.forgetPassword)),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Obx(() => Checkbox(
+                                value: controller.rememberMe.value,
+                                visualDensity: VisualDensity.compact,
+                                onChanged: (value) =>
+                                    controller.rememberMe.value = value ?? false,
+                              )),
+                        ),
+                        const SizedBox(width: 8),
+                        const Flexible(
+                          child: ShopText(
+                            TTexts.rememberMe,
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: () => Get.to(() => const ForgetPassword()),
+                      style: TextButton.styleFrom(
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const ShopText(
+                        TTexts.forgetPassword,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(
                 height: TSizes.spaceBtwSections,

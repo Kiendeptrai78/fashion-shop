@@ -2,7 +2,7 @@ class AdminConfig {
   AdminConfig._();
 
   /// Dedicated administrator email. All other accounts are treated as customers (`Client`).
-  static const String adminEmail = 'phanviettinh150402@gmail.com';
+  static const String adminEmail = 'kien087549226@gmail.com';
 
   /// Default hosted URL for the Flutter Web Admin portal (Firebase Hosting free domain).
   static const String adminWebUrl = String.fromEnvironment(

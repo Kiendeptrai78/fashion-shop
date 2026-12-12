@@ -61,11 +61,13 @@ class AuthenticationRepository extends GetxController {
       final snap = await ref.get();
       if (!snap.exists) {
         await ref.set({
-          'FirstName': 'Quản trị',
-          'LastName': 'Viên',
+          'FirstName': 'Nguyễn Gia',
+          'LastName': 'Kiên',
           'Username': 'ADMIN',
           'Email': user.email ?? AdminConfig.adminEmail,
-          'PhoneNumber': user.phoneNumber ?? '',
+          'PhoneNumber': (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
+              ? user.phoneNumber!
+              : '0328262456',
           'ProfilePicture': user.photoURL ?? '',
           'Role': 'Admin',
         });

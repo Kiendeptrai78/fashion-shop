@@ -5,8 +5,8 @@
   "workers_dev": true,
   "vars": {
     "FIREBASE_PROJECT_ID": "fashion-business-app",
-    "ADMIN_EMAIL": "phanviettinh150402@gmail.com",
-    "ADMIN_UID": "bflwKJfDOxN7pE67YAnFS414uEa2"
+    "ADMIN_EMAIL": "kien087549226@gmail.com",
+    "ADMIN_UID": "iGaaGupW14g7m6VmqZEAVG1dENL2"
   },
   "observability": {"enabled": true}
 }

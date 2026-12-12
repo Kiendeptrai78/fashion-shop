@@ -329,7 +329,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               ),
                               const SizedBox(height: 4),
                               AdminText(
-                                'Giá bán: ${c.formatMoney(p.salePrice > 0 ? p.salePrice : p.price)} • Tồn kho: ${p.stock} đôi • 💬 $commentCount bình luận video',
+                                'Giá bán: ${c.formatMoney(p.salePrice > 0 ? p.salePrice : p.price)} • Tồn kho: ${p.stock} đôi • $commentCount bình luận video',
                                 style: const TextStyle(
                                   fontSize: 12,
                                   color: AdminColors.inkSecondary,
@@ -379,7 +379,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                     ),
                                     const SizedBox(width: 6),
                                     AdminText(
-                                      '▶️ Xem ${videos.length} video & giày',
+                                      'Xem ${videos.length} video & giày',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
@@ -489,7 +489,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       onPressed: () => _openAutomationTemplatesModal(context),
                     ),
                     AdminPrimaryButton(
-                      label: '⚡ Tự động trả lời tất cả bình luận chờ',
+                      label: 'Tự động trả lời tất cả bình luận chờ',
                       icon: Iconsax.flash_1,
                       onPressed: c.autoReplyAllUnrepliedVideoComments,
                     ),
@@ -610,8 +610,11 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                                       const SizedBox(width: 8),
                                       AdminBadge(
                                         label: cm.hasAdminReply
-                                            ? '✓ Đã phản hồi'
-                                            : '⏳ Chờ phản hồi',
+                                            ? 'Đã phản hồi'
+                                            : 'Chờ phản hồi',
+                                        icon: cm.hasAdminReply
+                                            ? Iconsax.tick_circle
+                                            : Iconsax.clock,
                                         color: cm.hasAdminReply
                                             ? AdminColors.emerald
                                             : AdminColors.amber,
@@ -695,12 +698,12 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             children: [
                               if (watchedProduct != null)
                                 _SecondaryBtn(
-                                  label: '▶️ Xem Video & Đôi giày',
+                                  label: 'Xem Video & Đôi giày',
                                   icon: Iconsax.video_play,
                                   onPressed: openPreview,
                                 ),
                               _SecondaryBtn(
-                                label: '⚡ Trả lời tự động',
+                                label: 'Trả lời tự động',
                                 icon: Iconsax.flash_1,
                                 onPressed: () =>
                                     c.autoReplySingleVideoComment(cm),
@@ -708,7 +711,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               _SecondaryBtn(
                                 label: cm.hasAdminReply
                                     ? 'Sửa phản hồi'
-                                    : '✍️ Nhập tay',
+                                    : 'Nhập tay',
                                 icon: Iconsax.edit,
                                 onPressed: () =>
                                     _openManualCommentReplyModal(context, cm),
@@ -716,7 +719,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                               if (watchedProduct != null &&
                                   cm.userId.isNotEmpty)
                                 AdminPrimaryButton(
-                                  label: '🎯 Tung giày tương tự',
+                                  label: 'Tung giày tương tự',
                                   icon: Iconsax.send_2,
                                   onPressed: () =>
                                       _openPushSimilarProductsModal(
@@ -828,7 +831,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
         userEmail: it.userEmail,
         actionSummary: it.lastQuery.isNotEmpty
             ? it.lastQuery
-            : '❤️ Thả tim & xem video ${watched.title}',
+            : 'Thả tim & xem video ${watched.title}',
         watchedProduct: watched,
         updatedAt: it.updatedAt,
       ));
@@ -845,7 +848,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
         userId: cm.userId,
         userName: cm.authorName,
         userEmail: '',
-        actionSummary: '💬 Bình luận video ${watched.title}: "${cm.text}"',
+        actionSummary: 'Bình luận video ${watched.title}: "${cm.text}"',
         watchedProduct: watched,
         updatedAt: cm.createdAt,
       ));
@@ -868,7 +871,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AdminText(
-                      'Danh sách Khách Thả tim (❤️) & Bình luận (💬) trên tab Nổi bật',
+                      'Danh sách Khách tương tác trên tab Nổi bật',
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
@@ -877,7 +880,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                     ),
                     SizedBox(height: 2),
                     AdminText(
-                      'Bấm "⚡ Auto đẩy 3 giày tương tự" hoặc "🎯 Tự chọn nhiều sản phẩm tương tự" để mở khóa riêng trên tab Nổi bật của khách đó.',
+                      'Chọn đẩy nhanh 3 mẫu tương tự hoặc tự chọn danh sách sản phẩm gợi ý riêng cho từng khách hàng.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AdminColors.inkSecondary,
@@ -894,8 +897,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                       onPressed: () => _openAutomationTemplatesModal(context),
                     ),
                     AdminPrimaryButton(
-                      label:
-                          '⚡ Auto đẩy giày tương tự cho tất cả (${rows.length})',
+                      label: 'Đẩy giày tương tự cho tất cả (${rows.length})',
                       icon: Iconsax.flash_1,
                       onPressed:
                           c.autoPushSimilarProductsForAllVideoInteractions,
@@ -1025,7 +1027,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                         runSpacing: 8,
                         children: [
                           _SecondaryBtn(
-                            label: '▶️ Xem Video & Đôi giày',
+                            label: 'Xem Video & Đôi giày',
                             icon: Iconsax.video_play,
                             onPressed: () =>
                                 showAdminProductAndVideoPreviewDialog(
@@ -1043,7 +1045,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             ),
                           ),
                           _SecondaryBtn(
-                            label: '⚡ Auto đẩy 3 giày tương tự',
+                            label: 'Đẩy nhanh 3 giày tương tự',
                             icon: Iconsax.flash_1,
                             onPressed: () => c.pushSimilarProductsToUser(
                               userId: row.userId,
@@ -1053,7 +1055,7 @@ class _AdminFeaturedReelsViewState extends State<AdminFeaturedReelsView> {
                             ),
                           ),
                           AdminPrimaryButton(
-                            label: '🎯 Tự chọn nhiều sản phẩm tương tự',
+                            label: 'Tự chọn sản phẩm tương tự',
                             icon: Iconsax.send_2,
                             onPressed: () => _openPushSimilarProductsModal(
                               context,

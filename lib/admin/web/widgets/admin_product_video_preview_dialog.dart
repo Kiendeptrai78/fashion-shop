@@ -134,7 +134,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(initVid);
       _mediaSlots.add(
         _MediaSlot(
-          label: '🎬 Video khách đang xem',
+          label: 'Video khách đang xem',
           url: initVid,
           isVideo: true,
         ),
@@ -150,7 +150,7 @@ class _AdminProductVideoPreviewDialogState
         seenUrls.add(u);
         _mediaSlots.add(
           _MediaSlot(
-            label: '📹 Video khách quay #${i + 1}',
+            label: 'Video khách quay #${i + 1}',
             url: u,
             isVideo: true,
             isCustomerMedia: true,
@@ -163,7 +163,7 @@ class _AdminProductVideoPreviewDialogState
         seenUrls.add(u);
         _mediaSlots.add(
           _MediaSlot(
-            label: '📸 Ảnh khách chụp #${i + 1}',
+            label: 'Ảnh khách chụp #${i + 1}',
             url: u,
             isVideo: false,
             isCustomerMedia: true,
@@ -181,7 +181,7 @@ class _AdminProductVideoPreviewDialogState
       final meta = VeloraReviewVideoCatalog.metadataForUrl(u, p);
       _mediaSlots.add(
         _MediaSlot(
-          label: '🎬 Video #${i + 1} · ${meta.creatorHandle}',
+          label: 'Video #${i + 1} · ${meta.creatorHandle}',
           url: u,
           isVideo: true,
         ),
@@ -193,7 +193,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(p.thumbnail.trim());
       _mediaSlots.add(
         _MediaSlot(
-          label: '👟 Ảnh chính đôi giày',
+          label: 'Ảnh chính đôi giày',
           url: p.thumbnail.trim(),
           isVideo: false,
         ),
@@ -206,7 +206,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(u);
       _mediaSlots.add(
         _MediaSlot(
-          label: '👟 Ảnh góc #${i + 1}',
+          label: 'Ảnh góc #${i + 1}',
           url: u,
           isVideo: false,
         ),
@@ -336,8 +336,11 @@ class _AdminProductVideoPreviewDialogState
                             ),
                             AdminBadge(
                               label: p.isFeatured == true
-                                  ? '★ Đang ghim trên Nổi bật'
+                                  ? 'Đang ghim trên Nổi bật'
                                   : 'Kho sản phẩm',
+                              icon: p.isFeatured == true
+                                  ? Iconsax.star_1
+                                  : Iconsax.box,
                               color: p.isFeatured == true
                                   ? AdminColors.amber
                                   : AdminColors.inkSecondary,
@@ -926,7 +929,7 @@ class _AdminProductVideoPreviewDialogState
                     widget.onOpenPushSimilar!();
                   },
                   icon: const Icon(Iconsax.send_2, size: 15),
-                  label: const AdminText('🎯 Tung sản phẩm tương tự cho khách này'),
+                  label: const AdminText('Tung sản phẩm tương tự cho khách này'),
                 ),
             ],
           ),
@@ -1087,7 +1090,7 @@ class _AdminProductVideoPreviewDialogState
           if (widget.onOpenPushSimilar != null) ...[
             const SizedBox(height: 12),
             AdminPrimaryButton(
-              label: '🎯 Chọn & Tung sản phẩm tương tự cho khách này',
+              label: 'Chọn & Tung sản phẩm tương tự cho khách này',
               icon: Iconsax.send_2,
               onPressed: () {
                 Navigator.of(context).pop();
@@ -1156,7 +1159,8 @@ class _AdminProductVideoPreviewDialogState
                     Row(
                       children: [
                         AdminText(
-                          '💬 ${cm.authorName}',
+                          cm.authorName,
+                          verbatim: true,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -1165,7 +1169,7 @@ class _AdminProductVideoPreviewDialogState
                         const Spacer(),
                         AdminBadge(
                           label:
-                              cm.hasAdminReply ? '✓ Đã trả lời' : 'Chờ trả lời',
+                              cm.hasAdminReply ? 'Đã trả lời' : 'Chờ trả lời',
                           color: cm.hasAdminReply
                               ? AdminColors.emerald
                               : AdminColors.amber,
@@ -1197,7 +1201,8 @@ class _AdminProductVideoPreviewDialogState
                     Row(
                       children: [
                         AdminText(
-                          '⭐ ${rv.review.authorName} (${rv.review.rating}★)',
+                          '${rv.review.authorName} (${rv.review.rating}★)',
+                          verbatim: true,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -1206,7 +1211,7 @@ class _AdminProductVideoPreviewDialogState
                         const Spacer(),
                         AdminBadge(
                           label: rv.review.hasAdminReply
-                              ? '✓ Đã phản hồi'
+                              ? 'Đã phản hồi'
                               : 'Chờ phản hồi',
                           color: rv.review.hasAdminReply
                               ? AdminColors.emerald
