@@ -70,9 +70,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
 
     await showDialog<void>(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: AdminColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      builder: (context) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 740, maxHeight: 760),
           child: Column(
@@ -101,7 +99,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(
+                              AdminText(
                                 user.fullName.trim().isNotEmpty ? user.fullName : user.username,
                                 style: const TextStyle(
                                   fontSize: 17,
@@ -118,7 +116,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          AdminText(
                             '${user.email}${user.phoneNumber.isNotEmpty ? ' • ${user.phoneNumber}' : ''}',
                             style: const TextStyle(
                               fontSize: 12.5,
@@ -156,7 +154,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                               const Icon(Iconsax.warning_2, color: AdminColors.rose, size: 19),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text(
+                                child: AdminText(
                                   'Tài khoản có ${stats.cancelledOrders}/${stats.totalOrders} đơn bị hủy (${(stats.cancelRate * 100).round()}%). Hệ thống tự động loại trừ khi phát Voucher khuyến mãi chung.',
                                   style: const TextStyle(
                                     fontSize: 12.5,
@@ -198,7 +196,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                       const SizedBox(height: 18),
 
                       // Saved Addresses
-                      const Text(
+                      const AdminText(
                         'Sổ địa chỉ đã lưu',
                         style: TextStyle(
                           fontSize: 14,
@@ -222,7 +220,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                           }
                           final addresses = snapshot.data ?? [];
                           if (addresses.isEmpty) {
-                            return const Text(
+                            return const AdminText(
                               'Chưa lưu địa chỉ giao hàng nào.',
                               style: TextStyle(fontSize: 12.5, color: AdminColors.inkMuted),
                             );
@@ -241,12 +239,12 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
+                                    AdminText(
                                       '${addr.name} • ${addr.phoneNumber}',
                                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
+                                    AdminText(
                                       addr.toString(),
                                       style: const TextStyle(
                                         fontSize: 12.5,
@@ -263,7 +261,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                       const SizedBox(height: 18),
 
                       // Recent Orders
-                      const Text(
+                      const AdminText(
                         'Lịch sử đơn hàng',
                         style: TextStyle(
                           fontSize: 14,
@@ -273,7 +271,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                       ),
                       const SizedBox(height: 8),
                       if (userOrders.isEmpty)
-                        const Text(
+                        const AdminText(
                           'Khách hàng chưa có đơn hàng nào.',
                           style: TextStyle(fontSize: 12.5, color: AdminColors.inkMuted),
                         )
@@ -288,20 +286,20 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                               final meta = AdminOrderStatusMeta.of(rec.order.status);
                               return ListTile(
                                 dense: true,
-                                title: Text(
+                                title: AdminText(
                                   rec.order.itemsSummary(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                                 ),
-                                subtitle: Text(
+                                subtitle: AdminText(
                                   '${DateFormat('dd/MM/yyyy').format(rec.order.orderDate)} • #${rec.order.id}',
                                   style: const TextStyle(fontSize: 11.5),
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
+                                    AdminText(
                                       widget.controller.formatMoney(rec.order.totalAmount),
                                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
                                     ),
@@ -336,7 +334,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                           widget.controller.openVoucherComposerForUser(user.id);
                         },
                         icon: const Icon(Iconsax.ticket_discount, size: 17),
-                        label: const Text('Tặng Voucher riêng'),
+                        label: const AdminText('Tặng Voucher riêng'),
                       ),
                       const SizedBox(width: 10),
                       AdminPrimaryButton(
@@ -400,49 +398,43 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                 ),
                 const SizedBox(height: 16),
 
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    ChoiceChip(
-                      label: Text('Tất cả (${allStats.length})'),
+                ShopFilterTabs(
+                  tabs: [
+                    ShopFilterTab(
+                      label: adminTr('Tất cả'),
                       selected: _segmentFilter == 'all',
-                      onSelected: (_) => setState(() => _segmentFilter = 'all'),
+                      onTap: () => setState(() => _segmentFilter = 'all'),
+                      count: allStats.length,
                     ),
-                    ChoiceChip(
-                      label: Text('Khách VIP (${countOf(CustomerSegment.vip)})'),
+                    ShopFilterTab(
+                      label: adminTr('Khách VIP'),
                       selected: _segmentFilter == 'vip',
-                      onSelected: (_) => setState(() => _segmentFilter = 'vip'),
+                      onTap: () => setState(() => _segmentFilter = 'vip'),
+                      count: countOf(CustomerSegment.vip),
                     ),
-                    ChoiceChip(
-                      label: Text('Khách lâu năm (${countOf(CustomerSegment.loyal)})'),
+                    ShopFilterTab(
+                      label: adminTr('Khách lâu năm'),
                       selected: _segmentFilter == 'loyal',
-                      onSelected: (_) => setState(() => _segmentFilter = 'loyal'),
+                      onTap: () => setState(() => _segmentFilter = 'loyal'),
+                      count: countOf(CustomerSegment.loyal),
                     ),
-                    ChoiceChip(
-                      label: Text('Thành viên mới (${countOf(CustomerSegment.newMember)})'),
+                    ShopFilterTab(
+                      label: adminTr('Thành viên mới'),
                       selected: _segmentFilter == 'newMember',
-                      onSelected: (_) => setState(() => _segmentFilter = 'newMember'),
+                      onTap: () => setState(() => _segmentFilter = 'newMember'),
+                      count: countOf(CustomerSegment.newMember),
                     ),
-                    ChoiceChip(
-                      selectedColor: AdminColors.rose,
-                      checkmarkColor: Colors.white,
-                      label: Text(
-                        'Cảnh báo bom hàng (${countOf(CustomerSegment.bomHang)})',
-                        style: TextStyle(
-                          color: _segmentFilter == 'bomHang'
-                              ? Colors.white
-                              : AdminColors.rose,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                    ShopFilterTab(
+                      label: adminTr('Cảnh báo bom hàng'),
                       selected: _segmentFilter == 'bomHang',
-                      onSelected: (_) => setState(() => _segmentFilter = 'bomHang'),
+                      onTap: () => setState(() => _segmentFilter = 'bomHang'),
+                      count: countOf(CustomerSegment.bomHang),
                     ),
-                    ChoiceChip(
-                      label: Text('Quản trị viên (${countOf(CustomerSegment.admin)})'),
+                    ShopFilterTab(
+                      label: adminTr('Quản trị viên'),
                       selected: _segmentFilter == 'admin',
-                      onSelected: (_) => setState(() => _segmentFilter = 'admin'),
+                      onTap: () => setState(() => _segmentFilter = 'admin'),
+                      count: countOf(CustomerSegment.admin),
                     ),
                   ],
                 ),
@@ -465,12 +457,12 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                               dataRowMinHeight: 64,
                               dataRowMaxHeight: 72,
                               columns: const [
-                                DataColumn(label: Text('Khách hàng', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text('Email & SĐT', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text('Phân loại', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text('Thành công / Hủy', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text('Tổng chi tiêu', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
-                                DataColumn(label: Text('Thao tác', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Khách hàng', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Email & SĐT', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Phân loại', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Thành công / Hủy', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Tổng chi tiêu', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
+                                DataColumn(label: AdminText('Thao tác', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5))),
                               ],
                               rows: filtered.map((stats) {
                                 final user = stats.user;
@@ -492,7 +484,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text(
+                                            AdminText(
                                               user.fullName.trim().isNotEmpty
                                                   ? user.fullName
                                                   : 'Chưa đặt tên',
@@ -502,7 +494,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                               ),
                                             ),
                                             if (user.username.isNotEmpty)
-                                              Text(
+                                              AdminText(
                                                 '@${user.username}',
                                                 style: const TextStyle(
                                                   fontSize: 11,
@@ -517,9 +509,9 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(user.email, style: const TextStyle(fontSize: 12.5)),
+                                        AdminText(user.email, style: const TextStyle(fontSize: 12.5)),
                                         if (user.phoneNumber.isNotEmpty)
-                                          Text(
+                                          AdminText(
                                             user.phoneNumber,
                                             style: const TextStyle(
                                               fontSize: 11.5,
@@ -537,7 +529,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                     DataCell(Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(
+                                        AdminText(
                                           '${stats.receivedOrders} nhận',
                                           style: const TextStyle(
                                             fontSize: 12.5,
@@ -545,8 +537,8 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                             color: AdminColors.emerald,
                                           ),
                                         ),
-                                        const Text(' · ', style: TextStyle(color: AdminColors.inkMuted)),
-                                        Text(
+                                        const AdminText(' · ', style: TextStyle(color: AdminColors.inkMuted)),
+                                        AdminText(
                                           '${stats.cancelledOrders} hủy',
                                           style: TextStyle(
                                             fontSize: 12.5,
@@ -558,7 +550,7 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                         ),
                                       ],
                                     )),
-                                    DataCell(Text(
+                                    DataCell(AdminText(
                                       widget.controller.formatMoney(stats.totalSpent),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
@@ -570,27 +562,27 @@ class _AdminUsersViewState extends State<AdminUsersView> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
-                                          tooltip: 'Xem chi tiết khách hàng',
+                                          tooltip: adminTrNullable('Xem chi tiết khách hàng'),
                                           onPressed: () => _openUserDetail(stats),
                                           icon: const Icon(Iconsax.eye, size: 18, color: AdminColors.forest),
                                         ),
                                         if (!isAdmin) ...[
                                           IconButton(
-                                            tooltip: 'Tặng Voucher riêng',
+                                            tooltip: adminTrNullable('Tặng Voucher riêng'),
                                             onPressed: () => widget.controller
                                                 .openVoucherComposerForUser(user.id),
                                             icon: const Icon(Iconsax.ticket_discount,
                                                 size: 18, color: Color(0xFFB45309)),
                                           ),
                                           IconButton(
-                                            tooltip: 'Gửi thông báo riêng',
+                                            tooltip: adminTrNullable('Gửi thông báo riêng'),
                                             onPressed: () => widget.controller
                                                 .openNotificationComposerForUser(user.id),
                                             icon: const Icon(Iconsax.notification,
                                                 size: 18, color: AdminColors.sky),
                                           ),
                                           IconButton(
-                                            tooltip: 'Xóa hồ sơ người dùng',
+                                            tooltip: adminTrNullable('Xóa hồ sơ người dùng'),
                                             onPressed: () async {
                                               final ok = await showAdminConfirmDialog(
                                                 context,
@@ -645,9 +637,9 @@ class _MiniMetric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11.5, color: AdminColors.inkMuted)),
+          AdminText(label, style: const TextStyle(fontSize: 11.5, color: AdminColors.inkMuted)),
           const SizedBox(height: 4),
-          Text(
+          AdminText(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

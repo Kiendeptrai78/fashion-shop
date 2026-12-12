@@ -1,3 +1,4 @@
+import 'package:fashion_business_app/common/widgets/videos/video_seek_bar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fashion_business_app/admin/web/controllers/admin_web_controller.dart';
 import 'package:fashion_business_app/admin/web/data/admin_web_models.dart';
@@ -133,7 +134,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(initVid);
       _mediaSlots.add(
         _MediaSlot(
-          label: '🎬 Video khách đang xem',
+          label: 'Video khách đang xem',
           url: initVid,
           isVideo: true,
         ),
@@ -149,7 +150,7 @@ class _AdminProductVideoPreviewDialogState
         seenUrls.add(u);
         _mediaSlots.add(
           _MediaSlot(
-            label: '📹 Video khách quay #${i + 1}',
+            label: 'Video khách quay #${i + 1}',
             url: u,
             isVideo: true,
             isCustomerMedia: true,
@@ -162,7 +163,7 @@ class _AdminProductVideoPreviewDialogState
         seenUrls.add(u);
         _mediaSlots.add(
           _MediaSlot(
-            label: '📸 Ảnh khách chụp #${i + 1}',
+            label: 'Ảnh khách chụp #${i + 1}',
             url: u,
             isVideo: false,
             isCustomerMedia: true,
@@ -171,7 +172,7 @@ class _AdminProductVideoPreviewDialogState
       }
     }
 
-    // 3. Real-human product review videos
+    // 3. Explicitly assigned product videos and source metadata
     final prodVideos = VeloraReviewVideoCatalog.videosForProduct(p, fallbackCount: 2);
     for (var i = 0; i < prodVideos.length; i++) {
       final u = prodVideos[i].trim();
@@ -180,7 +181,7 @@ class _AdminProductVideoPreviewDialogState
       final meta = VeloraReviewVideoCatalog.metadataForUrl(u, p);
       _mediaSlots.add(
         _MediaSlot(
-          label: '🎬 Review #${i + 1} · ${meta.creatorHandle}',
+          label: 'Video #${i + 1} · ${meta.creatorHandle}',
           url: u,
           isVideo: true,
         ),
@@ -192,7 +193,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(p.thumbnail.trim());
       _mediaSlots.add(
         _MediaSlot(
-          label: '👟 Ảnh chính đôi giày',
+          label: 'Ảnh chính đôi giày',
           url: p.thumbnail.trim(),
           isVideo: false,
         ),
@@ -205,7 +206,7 @@ class _AdminProductVideoPreviewDialogState
       seenUrls.add(u);
       _mediaSlots.add(
         _MediaSlot(
-          label: '👟 Ảnh góc #${i + 1}',
+          label: 'Ảnh góc #${i + 1}',
           url: u,
           isVideo: false,
         ),
@@ -241,7 +242,8 @@ class _AdminProductVideoPreviewDialogState
     if (!slot.isVideo) return;
 
     try {
-      final ctrl = VideoPlayerController.networkUrl(Uri.parse(slot.url));
+      final ctrl = VideoPlayerController.networkUrl(Uri.parse(slot.url),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false));
       _videoCtrl = ctrl;
       await ctrl.initialize();
       await ctrl.setLooping(true);
@@ -284,9 +286,7 @@ class _AdminProductVideoPreviewDialogState
       }
     }
 
-    return Dialog(
-      backgroundColor: AdminColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return AdminDialog(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 980, maxHeight: 780),
         child: Column(
@@ -321,8 +321,7 @@ class _AdminProductVideoPreviewDialogState
                           runSpacing: 6,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
-                              p.title,
+                            AdminText(p.title, verbatim: true,
                               softWrap: true,
                               style: const TextStyle(
                                 fontSize: 17,
@@ -337,8 +336,11 @@ class _AdminProductVideoPreviewDialogState
                             ),
                             AdminBadge(
                               label: p.isFeatured == true
-                                  ? '★ Đang ghim trên Nổi bật'
+                                  ? 'Đang ghim trên Nổi bật'
                                   : 'Kho sản phẩm',
+                              icon: p.isFeatured == true
+                                  ? Iconsax.star_1
+                                  : Iconsax.box,
                               color: p.isFeatured == true
                                   ? AdminColors.amber
                                   : AdminColors.inkSecondary,
@@ -349,7 +351,7 @@ class _AdminProductVideoPreviewDialogState
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        AdminText(
                           widget.videoComment != null
                               ? 'Đang xem Video & Đôi giày từ bình luận của khách hàng ${widget.videoComment!.authorName}'
                               : widget.reviewRecord != null
@@ -395,7 +397,7 @@ class _AdminProductVideoPreviewDialogState
                               ),
                               child: activeSlot == null
                                   ? const Center(
-                                      child: Text(
+                                      child: AdminText(
                                         'Không có media',
                                         style: TextStyle(color: Colors.white70),
                                       ),
@@ -452,7 +454,7 @@ class _AdminProductVideoPreviewDialogState
                                           ),
                                           const SizedBox(width: 4),
                                         ],
-                                        Text(
+                                        AdminText(
                                           slot.label,
                                           style: TextStyle(
                                             fontSize: 12,
@@ -512,8 +514,7 @@ class _AdminProductVideoPreviewDialogState
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              p.title,
+                                            AdminText(p.title, verbatim: true,
                                               style: const TextStyle(
                                                 fontSize: 15.5,
                                                 fontWeight: FontWeight.w800,
@@ -523,7 +524,7 @@ class _AdminProductVideoPreviewDialogState
                                             const SizedBox(height: 4),
                                             Row(
                                               children: [
-                                                Text(
+                                                AdminText(
                                                   c.formatMoney(effectivePrice),
                                                   style: const TextStyle(
                                                     fontSize: 16,
@@ -534,7 +535,7 @@ class _AdminProductVideoPreviewDialogState
                                                 if (p.salePrice > 0 &&
                                                     p.salePrice < p.price) ...[
                                                   const SizedBox(width: 8),
-                                                  Text(
+                                                  AdminText(
                                                     c.formatMoney(p.price),
                                                     style: const TextStyle(
                                                       fontSize: 12.5,
@@ -567,7 +568,7 @@ class _AdminProductVideoPreviewDialogState
                                       .trim()
                                       .isNotEmpty) ...[
                                     const SizedBox(height: 10),
-                                    Text(
+                                    AdminText(
                                       p.description!.trim(),
                                       style: const TextStyle(
                                         fontSize: 12.5,
@@ -651,7 +652,7 @@ class _AdminProductVideoPreviewDialogState
             children: [
               const Icon(Iconsax.video_slash, color: Colors.white54, size: 38),
               const SizedBox(height: 10),
-              Text(
+              AdminText(
                 'Đang hiển thị ảnh sản phẩm (Video: ${slot.url})',
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
@@ -691,7 +692,7 @@ class _AdminProductVideoPreviewDialogState
               children: [
                 CircularProgressIndicator(color: AdminColors.sage),
                 SizedBox(height: 12),
-                Text(
+                AdminText(
                   'Đang tải video...',
                   style: TextStyle(color: Colors.white, fontSize: 12.5),
                 ),
@@ -723,7 +724,7 @@ class _AdminProductVideoPreviewDialogState
               color: Colors.black.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text(
+            child: AdminText(
               slot.label,
               style: const TextStyle(
                 color: AdminColors.sage,
@@ -766,15 +767,7 @@ class _AdminProductVideoPreviewDialogState
                   ),
                 ),
                 Expanded(
-                  child: VideoProgressIndicator(
-                    ctrl,
-                    allowScrubbing: true,
-                    colors: const VideoProgressColors(
-                      playedColor: AdminColors.sage,
-                      bufferedColor: Colors.white38,
-                      backgroundColor: Colors.white12,
-                    ),
-                  ),
+                  child: VideoSeekBar(controller: ctrl),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
@@ -840,7 +833,7 @@ class _AdminProductVideoPreviewDialogState
                   size: 18, color: AdminColors.forest),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: AdminText(
                   'Bình luận của ${cm.authorName} trên video này',
                   style: const TextStyle(
                     fontSize: 14,
@@ -850,7 +843,7 @@ class _AdminProductVideoPreviewDialogState
                 ),
               ),
               if (cm.createdAt != null)
-                Text(
+                AdminText(
                   DateFormat('dd/MM/yyyy HH:mm').format(cm.createdAt!),
                   style: const TextStyle(
                     fontSize: 11.5,
@@ -867,7 +860,7 @@ class _AdminProductVideoPreviewDialogState
               color: AdminColors.surfaceMuted,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text(
+            child: AdminText(
               '"${cm.text}"',
               style: const TextStyle(
                 fontSize: 13.5,
@@ -880,7 +873,7 @@ class _AdminProductVideoPreviewDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              const AdminText(
                 'Phản hồi của Admin VELORA:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
               ),
@@ -894,7 +887,7 @@ class _AdminProductVideoPreviewDialogState
                   );
                 },
                 icon: const Icon(Iconsax.magicpen, size: 14),
-                label: const Text(
+                label: const AdminText(
                   'Điền mẫu tự động',
                   style: TextStyle(fontSize: 12),
                 ),
@@ -936,7 +929,7 @@ class _AdminProductVideoPreviewDialogState
                     widget.onOpenPushSimilar!();
                   },
                   icon: const Icon(Iconsax.send_2, size: 15),
-                  label: const Text('🎯 Tung sản phẩm tương tự cho khách này'),
+                  label: const AdminText('Tung sản phẩm tương tự cho khách này'),
                 ),
             ],
           ),
@@ -960,7 +953,7 @@ class _AdminProductVideoPreviewDialogState
         children: [
           Row(
             children: [
-              Text(
+              AdminText(
                 'Đánh giá của ${r.authorName}',
                 style: const TextStyle(
                   fontSize: 14,
@@ -992,7 +985,7 @@ class _AdminProductVideoPreviewDialogState
               color: AdminColors.surfaceMuted,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text(
+            child: AdminText(
               '"${r.text}"',
               style: const TextStyle(
                 fontSize: 13.5,
@@ -1002,7 +995,7 @@ class _AdminProductVideoPreviewDialogState
           ),
           if (r.hasMedia) ...[
             const SizedBox(height: 10),
-            const Text(
+            const AdminText(
               'Bấm vào ảnh / video khách đính kèm ở thanh bên trái để phóng to hoặc phát trực tiếp.',
               style: TextStyle(
                 fontSize: 11.5,
@@ -1015,7 +1008,7 @@ class _AdminProductVideoPreviewDialogState
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              const AdminText(
                 'Phản hồi đánh giá từ VELORA:',
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
               ),
@@ -1028,7 +1021,7 @@ class _AdminProductVideoPreviewDialogState
                   );
                 },
                 icon: const Icon(Iconsax.magicpen, size: 14),
-                label: Text(
+                label: AdminText(
                   'Điền mẫu tự động (${r.rating}★)',
                   style: const TextStyle(fontSize: 12),
                 ),
@@ -1076,7 +1069,7 @@ class _AdminProductVideoPreviewDialogState
             children: [
               Icon(Icons.favorite_rounded, color: AdminColors.rose, size: 18),
               SizedBox(width: 8),
-              Text(
+              AdminText(
                 'Hoạt động tương tác của khách hàng',
                 style: TextStyle(
                   fontSize: 13.5,
@@ -1087,7 +1080,7 @@ class _AdminProductVideoPreviewDialogState
             ],
           ),
           const SizedBox(height: 6),
-          Text(
+          AdminText(
             summary,
             style: const TextStyle(
               fontSize: 13,
@@ -1097,7 +1090,7 @@ class _AdminProductVideoPreviewDialogState
           if (widget.onOpenPushSimilar != null) ...[
             const SizedBox(height: 12),
             AdminPrimaryButton(
-              label: '🎯 Chọn & Tung sản phẩm tương tự cho khách này',
+              label: 'Chọn & Tung sản phẩm tương tự cho khách này',
               icon: Iconsax.send_2,
               onPressed: () {
                 Navigator.of(context).pop();
@@ -1131,7 +1124,7 @@ class _AdminProductVideoPreviewDialogState
               const Icon(Iconsax.video_play,
                   size: 17, color: AdminColors.forest),
               const SizedBox(width: 8),
-              Text(
+              AdminText(
                 'Tương tác trên Video & Đánh giá (${pComments.length} bình luận • ${pReviews.length} đánh giá)',
                 style: const TextStyle(
                   fontSize: 13.5,
@@ -1143,7 +1136,7 @@ class _AdminProductVideoPreviewDialogState
           ),
           const SizedBox(height: 10),
           if (pComments.isEmpty && pReviews.isEmpty)
-            const Text(
+            const AdminText(
               'Sản phẩm này hiện có video quảng cáo sẵn sàng trên tab Nổi bật. Khi khách thả tim, bình luận hoặc đánh giá, nội dung sẽ hiển thị tại đây.',
               style: TextStyle(
                 fontSize: 12.5,
@@ -1165,8 +1158,9 @@ class _AdminProductVideoPreviewDialogState
                   children: [
                     Row(
                       children: [
-                        Text(
-                          '💬 ${cm.authorName}',
+                        AdminText(
+                          cm.authorName,
+                          verbatim: true,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -1175,7 +1169,7 @@ class _AdminProductVideoPreviewDialogState
                         const Spacer(),
                         AdminBadge(
                           label:
-                              cm.hasAdminReply ? '✓ Đã trả lời' : 'Chờ trả lời',
+                              cm.hasAdminReply ? 'Đã trả lời' : 'Chờ trả lời',
                           color: cm.hasAdminReply
                               ? AdminColors.emerald
                               : AdminColors.amber,
@@ -1186,7 +1180,7 @@ class _AdminProductVideoPreviewDialogState
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AdminText(
                       '"${cm.text}"',
                       style: const TextStyle(fontSize: 12.5),
                     ),
@@ -1206,8 +1200,9 @@ class _AdminProductVideoPreviewDialogState
                   children: [
                     Row(
                       children: [
-                        Text(
-                          '⭐ ${rv.review.authorName} (${rv.review.rating}★)',
+                        AdminText(
+                          '${rv.review.authorName} (${rv.review.rating}★)',
+                          verbatim: true,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
@@ -1216,7 +1211,7 @@ class _AdminProductVideoPreviewDialogState
                         const Spacer(),
                         AdminBadge(
                           label: rv.review.hasAdminReply
-                              ? '✓ Đã phản hồi'
+                              ? 'Đã phản hồi'
                               : 'Chờ phản hồi',
                           color: rv.review.hasAdminReply
                               ? AdminColors.emerald
@@ -1228,7 +1223,7 @@ class _AdminProductVideoPreviewDialogState
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AdminText(
                       '"${rv.review.text}"',
                       style: const TextStyle(fontSize: 12.5),
                     ),

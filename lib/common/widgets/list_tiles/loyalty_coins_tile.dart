@@ -1,5 +1,9 @@
+import 'package:fashion_business_app/common/widgets/appbar/appbar.dart';
+import 'package:fashion_business_app/common/widgets/glass/shop_overlays.dart';
+import 'package:fashion_business_app/common/widgets/glass/shop_glass.dart';
 import 'package:fashion_business_app/features/personalization/services/loyalty_coins.dart';
 import 'package:fashion_business_app/features/shop/screens/order/order.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -14,28 +18,21 @@ class GoldCoinIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFBBF24), Color(0xFFD97706)],
+          colors: [Color(0xFFD8AB4E), Color(0xFFA6791E)],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFD97706).withValues(alpha: 0.16),
-            blurRadius: 4,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
       ),
-      padding: EdgeInsets.all(size * 0.1),
+      padding: EdgeInsets.all(size * 0.11),
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: const Color(0xFFFEF3C7).withValues(alpha: 0.72),
-            width: 1.1,
+            color: const Color(0xFFFEF3C7).withValues(alpha: 0.65),
+            width: 1,
           ),
         ),
         alignment: Alignment.center,
@@ -43,7 +40,7 @@ class GoldCoinIcon extends StatelessWidget {
           child: Text(
             'V',
             style: TextStyle(
-              fontSize: size * 0.44,
+              fontSize: size * 0.43,
               fontWeight: FontWeight.w800,
               color: Colors.white,
               height: 1,
@@ -83,6 +80,7 @@ class LoyaltyCoinsTile extends StatelessWidget {
         NumberFormat.decimalPattern(isEn ? 'en_US' : 'vi_VN').format(balance);
 
     final isCheckoutMode = useCoins != null;
+    final isAccountRow = !isCheckoutMode && onTap != null;
     final cardBg = dark ? const Color(0xFF19251F) : Colors.white;
     final borderColor =
         dark ? Colors.white.withValues(alpha: 0.08) : const Color(0xFFE5E7EB);
@@ -115,6 +113,8 @@ class LoyaltyCoinsTile extends StatelessWidget {
             ? 'Available: $amount coins (= $amount ₫)'
             : 'Khả dụng: $amount xu (= $amount ₫)';
       }
+    } else if (isAccountRow) {
+      subtitleText = isEn ? '$amount coins' : '$amount xu';
     } else {
       subtitleText = balance > 0
           ? (isEn
@@ -128,6 +128,56 @@ class LoyaltyCoinsTile extends StatelessWidget {
             dark ? const Color(0xFFFCD34D) : const Color(0xFF92400E);
         subtitleWeight = FontWeight.w600;
       }
+    }
+
+    if (isAccountRow) {
+      final iconWell = dark ? const Color(0xFF1B2B24) : const Color(0xFFF3F6F4);
+      return InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 54),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: iconWell,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const GoldCoinIcon(size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    isEn ? 'VELORA Coins' : 'Xu tích lũy',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: Text(
+                    subtitleText,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: error == null ? theme.colorScheme.onSurfaceVariant : subtitleColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(Icons.chevron_right_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     final child = Padding(
@@ -177,13 +227,6 @@ class LoyaltyCoinsTile extends StatelessWidget {
               onChanged:
                   loading || error != null || balance <= 0 ? null : onChanged,
             ),
-          ] else if (onTap != null) ...[
-            const SizedBox(width: 4),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 19,
-              color: dark ? Colors.white54 : const Color(0xFF94A3B8),
-            ),
           ],
         ],
       ),
@@ -209,37 +252,24 @@ class CoinWalletCard extends StatefulWidget {
 }
 
 class _CoinWalletCardState extends State<CoinWalletCard> {
-  late final Stream<int> _balance = LoyaltyCoins().watchBalance();
+  late final Stream<int> _balance =
+      Firebase.apps.isNotEmpty ? LoyaltyCoins().watchBalance() : Stream.value(0);
 
   void _openWalletSheet(BuildContext context, int balance) {
     final isEn = Localizations.localeOf(context).languageCode == 'en';
     final amount =
         NumberFormat.decimalPattern(isEn ? 'en_US' : 'vi_VN').format(balance);
 
-    showModalBottomSheet<void>(
+    showShopBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+
       useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheetCtx) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             Row(
               children: [
                 const GoldCoinIcon(size: 36),
@@ -268,9 +298,10 @@ class _CoinWalletCardState extends State<CoinWalletCard> {
                     ],
                   ),
                 ),
-                IconButton(
+                ShopGlassIconButton(
                   onPressed: () => Navigator.of(sheetCtx).pop(),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: Icons.close_rounded,
+                  iconSize: 20,
                 ),
               ],
             ),
@@ -373,7 +404,7 @@ class _CoinRuleItem extends StatelessWidget {
           width: 22,
           height: 22,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShopGlassDecoration(
             color: const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(999),
           ),

@@ -23,16 +23,20 @@ class TLoginForm extends StatelessWidget {
         key: controller.loginFormKey,
         child: Padding(
           padding:
-              const EdgeInsets.symmetric(vertical: TSizes.spaceBtwSections),
+              EdgeInsets.zero,
           child: Column(
             children: [
               ///email
               TextFormField(
                 controller: controller.email,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.username, AutofillHints.email],
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
                 validator: (value) => TValidator.validateEmail(value) ,
                 decoration: InputDecoration(
-                    prefixIcon: Icon(Iconsax.direct_right),
-                    labelText: TTexts.email.tr),
+                    prefixIcon: const Icon(Iconsax.direct_right),
+                    labelText: TTexts.email.tr, hintText: 'you@example.com'),
               ),
               const SizedBox(
                 height: TSizes.spaceBtwInoutFields,
@@ -41,6 +45,10 @@ class TLoginForm extends StatelessWidget {
               ///password
               Obx(() => TextFormField(
                 controller: controller.password,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
                 validator: (value) => TValidator.validatePassword(value),
                 obscureText: controller.hidePassword.value,
                 expands: false,
@@ -57,16 +65,50 @@ class TLoginForm extends StatelessWidget {
                 height: TSizes.spaceBtwInoutFields / 2,
               ),
 
-              Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8, children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    Obx(() => Checkbox(value: controller.rememberMe.value,
-                        onChanged: (value) => controller.rememberMe.value = value ?? false)),
-                    const Flexible(child: ShopText(TTexts.rememberMe)),
-                  ]),
-                  TextButton(onPressed: () => Get.to(() => const ForgetPassword()),
-                      child: const ShopText(TTexts.forgetPassword)),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Obx(() => Checkbox(
+                                value: controller.rememberMe.value,
+                                visualDensity: VisualDensity.compact,
+                                onChanged: (value) =>
+                                    controller.rememberMe.value = value ?? false,
+                              )),
+                        ),
+                        const SizedBox(width: 8),
+                        const Flexible(
+                          child: ShopText(
+                            TTexts.rememberMe,
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: () => Get.to(() => const ForgetPassword()),
+                      style: TextButton.styleFrom(
+                        minimumSize: Size.zero,
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const ShopText(
+                        TTexts.forgetPassword,
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(
                 height: TSizes.spaceBtwSections,
@@ -83,14 +125,6 @@ class TLoginForm extends StatelessWidget {
                 height: TSizes.spaceBtwItems,
               ),
 
-              ///create account
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                    onPressed: () => Get.to(() => const SignupScreen()),
-                    child: const ShopText(TTexts.createAccount)),
-              ),
-              const SizedBox(height: TSizes.spaceBtwSections),
               const TFormDivider(dividerText: TTexts.orSignInWith),
               const SizedBox(height: TSizes.spaceBtwItems),
               SizedBox(
@@ -122,6 +156,13 @@ class TLoginForm extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              Wrap(alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  const ShopText('New to VELORA?'),
+                  TextButton(onPressed: () => Get.to(() => const SignupScreen()),
+                    child: const ShopText(TTexts.createAccount)),
+                ]),
             ],
           ),
         ));

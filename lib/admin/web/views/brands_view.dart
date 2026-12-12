@@ -78,9 +78,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
       context: context,
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        builder: (context, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Padding(
@@ -94,7 +92,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             existing == null
                                 ? 'Thêm thương hiệu mới'
                                 : 'Chỉnh sửa thương hiệu',
@@ -135,13 +133,13 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                     const SizedBox(height: 14),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      activeTrackColor: AdminColors.forest,
-                      title: const Text(
+
+                      title: const AdminText(
                         'Hiển thị thương hiệu nổi bật',
                         style: TextStyle(
                             fontSize: 13.5, fontWeight: FontWeight.w500),
                       ),
-                      subtitle: const Text(
+                      subtitle: const AdminText(
                         'Xuất hiện ưu tiên trong bộ lọc và trang Cửa hàng trên app.',
                         style:
                             TextStyle(fontSize: 12, color: AdminColors.inkMuted),
@@ -156,7 +154,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                         OutlinedButton(
                           onPressed:
                               saving ? null : () => Navigator.of(context).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 10),
                         AdminPrimaryButton(
@@ -342,7 +340,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isSelected ? AdminColors.forest : const Color(0xFFE5E7EB),
+          color: isSelected ? AdminColors.forest : AdminColors.border,
           width: isSelected ? 1.5 : 1,
         ),
       ),
@@ -367,14 +365,14 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             brand.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111827),
+                              color: AdminColors.ink,
                             ),
                           ),
                         ),
@@ -385,10 +383,10 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: AdminColors.surfaceMuted,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
+                            child: const AdminText(
                               'Nổi bật',
                               style: TextStyle(
                                 fontSize: 11,
@@ -400,11 +398,11 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AdminText(
                       '${brandProducts.length} mẫu giày · Tồn kho $stockSum đôi',
                       style: const TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF64748B),
+                        color: AdminColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -413,7 +411,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
             ],
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: AdminColors.surfaceMuted),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -423,7 +421,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                   backgroundColor:
                       isSelected ? AdminColors.forest : Colors.white,
                   foregroundColor:
-                      isSelected ? Colors.white : const Color(0xFF111827),
+                      isSelected ? Colors.white : AdminColors.ink,
                   side: BorderSide(
                     color: isSelected
                         ? AdminColors.forest
@@ -443,7 +441,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                       : Icons.keyboard_arrow_down_rounded,
                   size: 16,
                 ),
-                label: Text(
+                label: AdminText(
                   isSelected
                       ? 'Thu gọn'
                       : 'Xem ${brandProducts.length} mẫu giày',
@@ -455,16 +453,16 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: 'Chỉnh sửa thương hiệu',
+                tooltip: adminTrNullable('Chỉnh sửa thương hiệu'),
                 onPressed: () => _openEditor(existing: brand),
                 icon: const Icon(
                   Iconsax.edit_2,
                   size: 16,
-                  color: Color(0xFF475569),
+                  color: AdminColors.inkSecondary,
                 ),
               ),
               IconButton(
-                tooltip: 'Xóa thương hiệu',
+                tooltip: adminTrNullable('Xóa thương hiệu'),
                 onPressed: () async {
                   final ok = await showAdminConfirmDialog(
                     context,
@@ -479,7 +477,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                 icon: const Icon(
                   Iconsax.trash,
                   size: 16,
-                  color: Color(0xFF94A3B8),
+                  color: AdminColors.inkMuted,
                 ),
               ),
             ],
@@ -495,7 +493,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: AdminColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFCBD5E1)),
       ),
@@ -505,21 +503,21 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AdminText(
                   'Danh sách ${products.length} mẫu giày thuộc hãng ${brand.name}',
                   style: const TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
               ),
               TextButton(
                 onPressed: () => c.selectSection(AdminSection.products),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF111827),
+                  foregroundColor: AdminColors.ink,
                 ),
-                child: const Text(
+                child: const AdminText(
                   'Mở Kho hàng →',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
@@ -529,7 +527,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                 onPressed: () => _toggleBrandDrawer(brand.id),
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF111827),
+                  foregroundColor: AdminColors.ink,
                   side: const BorderSide(color: Color(0xFFCBD5E1)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -540,7 +538,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                   ),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 17),
-                label: const Text(
+                label: const AdminText(
                   'Thu gọn',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
@@ -554,9 +552,9 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
           if (products.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
+              child: AdminText(
                 'Chưa có mẫu giày nào thuộc thương hiệu này.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 13, color: AdminColors.inkSecondary),
               ),
             )
           else
@@ -589,7 +587,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            border: Border.all(color: AdminColors.border),
                           ),
                           child: Row(
                             children: [
@@ -598,7 +596,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                                 height: 48,
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF8FAFC),
+                                  color: AdminColors.surfaceMuted,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: CachedNetworkImage(
@@ -611,22 +609,21 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      p.title,
+                                    AdminText(p.title, verbatim: true,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF111827),
+                                        color: AdminColors.ink,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
-                                    Text(
+                                    AdminText(
                                       '${c.formatMoney(price)} · ${p.stock} đôi',
                                       style: const TextStyle(
                                         fontSize: 11.5,
-                                        color: Color(0xFF64748B),
+                                        color: AdminColors.inkSecondary,
                                       ),
                                     ),
                                   ],
@@ -643,7 +640,7 @@ class _AdminBrandsViewState extends State<AdminBrandsView> {
                                       : const Color(0xFFF0FDF4),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: Text(
+                                child: AdminText(
                                   isDisc ? 'Ngừng bán' : 'Đang bán',
                                   style: TextStyle(
                                     fontSize: 10.5,

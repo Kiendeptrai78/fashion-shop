@@ -39,9 +39,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
       context: context,
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        builder: (context, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640, maxHeight: 780),
             child: Column(
@@ -54,7 +52,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AdminText(
                           existing == null
                               ? 'Tạo Banner / Chiến dịch mới'
                               : 'Chỉnh sửa Banner',
@@ -139,10 +137,10 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                               label: 'Liên kết Danh mục thể thao (tùy chọn)',
                             ),
                             items: [
-                              const DropdownMenuItem(value: '', child: Text('Không lọc danh mục')),
+                              const DropdownMenuItem(value: '', child: AdminText('Không lọc danh mục')),
                               ...categories.map((c) => DropdownMenuItem(
                                     value: c.id,
-                                    child: Text(c.name),
+                                    child: AdminText(c.name),
                                   )),
                             ],
                             onChanged: (v) => setModalState(() => categoryId = v ?? ''),
@@ -160,9 +158,9 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                             items: const [
                               DropdownMenuItem(
                                   value: '/all-products',
-                                  child: Text('Danh sách sản phẩm (/all-products)')),
-                              DropdownMenuItem(value: '/store', child: Text('Cửa hàng (/store)')),
-                              DropdownMenuItem(value: '/order', child: Text('Đơn hàng (/order)')),
+                                  child: AdminText('Danh sách sản phẩm (/all-products)')),
+                              DropdownMenuItem(value: '/store', child: AdminText('Cửa hàng (/store)')),
+                              DropdownMenuItem(value: '/order', child: AdminText('Đơn hàng (/order)')),
                             ],
                             onChanged: (v) =>
                                 setModalState(() => targetScreen = v ?? '/all-products'),
@@ -170,8 +168,8 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                           const SizedBox(height: 12),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            activeColor: AdminColors.forest,
-                            title: const Text('Đang kích hoạt (hiển thị trên Trang chủ)',
+
+                            title: const AdminText('Đang kích hoạt (hiển thị trên Trang chủ)',
                                 style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500)),
                             value: active,
                             onChanged: (v) => setModalState(() => active = v),
@@ -191,7 +189,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                     children: [
                       OutlinedButton(
                         onPressed: saving ? null : () => Navigator.of(context).pop(),
-                        child: const Text('Hủy'),
+                        child: const AdminText('Hủy'),
                       ),
                       const SizedBox(width: 10),
                       AdminPrimaryButton(
@@ -201,7 +199,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                         onPressed: () async {
                           if (imageCtrl.text.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Vui lòng nhập hoặc tải lên ảnh banner.')),
+                              const SnackBar(content: AdminText('Vui lòng nhập hoặc tải lên ảnh banner.')),
                             );
                             return;
                           }
@@ -378,7 +376,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                                               child: Column(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
-                                                  Text(
+                                                  AdminText(
                                                     b.title.isNotEmpty
                                                         ? b.title
                                                         : 'Banner không tiêu đề',
@@ -390,7 +388,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                                                   ),
                                                   if (b.subtitle.isNotEmpty) ...[
                                                     const SizedBox(height: 3),
-                                                    Text(
+                                                    AdminText(
                                                       b.subtitle,
                                                       style: const TextStyle(
                                                         fontSize: 12.5,
@@ -403,7 +401,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                                             ),
                                             Switch(
                                               value: b.active,
-                                              activeColor: AdminColors.forest,
+
                                               onChanged: (v) => widget.controller
                                                   .toggleBannerActive(record, v),
                                             ),
@@ -444,7 +442,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                                             TextButton.icon(
                                               onPressed: () => _openEditor(existing: record),
                                               icon: const Icon(Iconsax.edit_2, size: 16),
-                                              label: const Text('Chỉnh sửa'),
+                                              label: const AdminText('Chỉnh sửa'),
                                             ),
                                             const SizedBox(width: 6),
                                             TextButton.icon(
@@ -463,7 +461,7 @@ class _AdminBannersViewState extends State<AdminBannersView> {
                                                 foregroundColor: AdminColors.rose,
                                               ),
                                               icon: const Icon(Iconsax.trash, size: 16),
-                                              label: const Text('Xóa'),
+                                              label: const AdminText('Xóa'),
                                             ),
                                           ],
                                         ),

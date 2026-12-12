@@ -1,9 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:fashion_business_app/admin/web/theme/admin_theme.dart';
+
 import 'package:fashion_business_app/admin/web/controllers/admin_web_controller.dart';
 import 'package:fashion_business_app/admin/web/data/admin_web_models.dart';
 import 'package:fashion_business_app/admin/web/data/admin_web_repository.dart';
 import 'package:fashion_business_app/admin/web/screens/admin_login_web_screen.dart';
+import 'package:fashion_business_app/admin/web/screens/admin_web_shell.dart';
 import 'package:fashion_business_app/admin/web/views/banners_view.dart';
 import 'package:fashion_business_app/admin/web/views/brands_view.dart';
 import 'package:fashion_business_app/admin/web/views/categories_view.dart';
@@ -32,6 +35,7 @@ import 'package:fashion_business_app/features/shop/models/product_review_model.d
 import 'package:fashion_business_app/utils/constants/admin_config.dart';
 import 'package:fashion_business_app/utils/constants/enums.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
@@ -94,10 +98,10 @@ class _FakeAdminWebRepository implements AdminWebRepository {
         UserModel(
           id: 'admin-1',
           email: AdminConfig.adminEmail,
-          firstName: 'Tinh',
-          lastName: 'Phan',
+          firstName: 'Gia Kien',
+          lastName: 'Nguyen',
           username: 'ADMIN',
-          phoneNumber: '0901234567',
+          phoneNumber: '0328262456',
           profilePicture: '',
           role: 'Admin',
         ),
@@ -296,9 +300,9 @@ void main() {
   tearDown(() => Get.reset());
 
   test('AdminConfig strictly distinguishes admin email vs regular customer emails', () {
-    expect(AdminConfig.isAdminEmail('phanviettinh150402@gmail.com'), isTrue);
-    expect(AdminConfig.isAdminEmail('  PHANVIETTINH150402@GMAIL.COM  '), isTrue);
-    expect(AdminConfig.roleForEmail('phanviettinh150402@gmail.com'), 'Admin');
+    expect(AdminConfig.isAdminEmail('kien087549226@gmail.com'), isTrue);
+    expect(AdminConfig.isAdminEmail('  KIEN087549226@GMAIL.COM  '), isTrue);
+    expect(AdminConfig.roleForEmail('kien087549226@gmail.com'), 'Admin');
 
     expect(AdminConfig.isAdminEmail('someoneelse@gmail.com'), isFalse);
     expect(AdminConfig.isAdminEmail('admin@gmail.com'), isFalse);
@@ -313,7 +317,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const GetMaterialApp(home: AdminLoginWebScreen()));
+    await tester.pumpWidget(const GetMaterialApp(locale: const Locale('vi'), supportedLocales: const [Locale('vi'), Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: AdminLoginWebScreen()));
     await tester.pumpAndSettle();
 
     expect(find.text('Đăng nhập quản trị'), findsOneWidget);
@@ -328,7 +332,41 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('All 9 Admin Web views render cleanly without layout exceptions',
+  testWidgets('admin password reset dialog fits desktop and narrow viewports', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    tester.view.physicalSize = const Size(1920, 900);
+    await tester.pumpWidget(const GetMaterialApp(
+      locale: Locale('vi'),
+      supportedLocales: [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: AdminLoginWebScreen(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quên mật khẩu?'));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(Dialog);
+    // Measure the surface inside Dialog, which includes the viewport-wide alignment box.
+    final surface = find.descendant(of: dialog, matching: find.byType(Material)).first;
+    expect(tester.getSize(surface).width, 420);
+
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pumpAndSettle();
+    final bounds = tester.getRect(surface);
+    expect(bounds.left, greaterThan(0));
+    expect(bounds.right, lessThan(320));
+    expect(find.text('Gửi email khôi phục').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+  });
+
+  testWidgets('All 14 portal views render with the shared mobile theme',
       (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -355,10 +393,189 @@ void main() {
       AdminNotificationsView(controller: controller),
     ];
 
-    for (final view in views) {
-      await tester.pumpWidget(GetMaterialApp(home: Scaffold(body: view)));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+    final untranslatedViews = <String>[];
+    for (final language in ['vi', 'en']) {
+      controller.isVi.value = language == 'vi';
+      for (final view in views) {
+        await tester.pumpWidget(GetMaterialApp(locale: Locale(language),
+          supportedLocales: const [Locale('vi'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AdminTheme.light, home: Scaffold(body: view)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '${view.runtimeType} $language');
+        if (language == 'en') {
+          final untranslated = tester.widgetList<AdminText>(find.byType(AdminText))
+              .where((text) => !text.verbatim)
+              .where((text) => RegExp('[À-ỹĐđ]').hasMatch(adminTranslate(text.data, language: 'en')))
+              .map((text) => text.data).toSet();
+          if (untranslated.isNotEmpty) untranslatedViews.add('${view.runtimeType}: $untranslated');
+        }
+      }
     }
+    expect(untranslatedViews, isEmpty);
   });
+  testWidgets('portal status tabs keep filtering with mobile glass controls', (tester) async {
+    tester.view.physicalSize = const Size(720, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+    await tester.pumpWidget(GetMaterialApp(locale: const Locale('vi'), supportedLocales: const [Locale('vi'), Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, theme: AdminTheme.light,
+      home: Scaffold(body: AdminOrdersView(controller: controller))));
+    await tester.pumpAndSettle();
+    expect(find.byType(ShopFilterTabs), findsOneWidget);
+    final allTab = tester.widget<ShopFilterTabs>(find.byType(ShopFilterTabs));
+    expect(allTab.tabs.first.count, 1);
+    await tester.tap(find.byWidgetPredicate((w) => w is ShopFilterTab && w.label == 'Chờ xác nhận'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ShopFilterTabs>(find.byType(ShopFilterTabs)).tabs[1].selected, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byWidgetPredicate((w) => w is ShopFilterTab && w.label == 'Tất cả'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ShopFilterTabs>(find.byType(ShopFilterTabs)).tabs.first.selected, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('portal login remains readable on a narrow viewport', (tester) async {
+    tester.view.physicalSize = const Size(600, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const GetMaterialApp(locale: const Locale('vi'), supportedLocales: const [Locale('vi'), Locale('en')], localizationsDelegates: GlobalMaterialLocalizations.delegates, home: AdminLoginWebScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Đăng nhập quản trị'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNWidgets(2));
+    final password = tester.widget<InputDecorator>(find.byType(InputDecorator).last);
+    expect(password.decoration.floatingLabelBehavior, FloatingLabelBehavior.auto);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('switching portal language keeps an unfinished notification draft', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+    await tester.pumpWidget(GetMaterialApp(locale: const Locale('vi'),
+      supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: AdminTheme.light, home: Builder(builder: (context) {
+        Localizations.localeOf(context);
+        return Scaffold(body: AdminNotificationsView(controller: controller));
+      })));
+    await tester.pumpAndSettle();
+    final title = find.byWidgetPredicate((w) => w is TextField &&
+        w.decoration?.labelText == 'Tiêu đề (Tiếng Việt) *');
+    await tester.enterText(title, 'Draft stays here');
+    controller.setLanguage(false);
+    await tester.pumpAndSettle();
+    expect(find.text('Compose notification'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is TextField &&
+        w.decoration?.labelText == 'Title (Vietnamese) *'), findsOneWidget);
+    expect(find.text('Draft stays here'), findsWidgets);
+    controller.setLanguage(true);
+    await tester.pumpAndSettle();
+    expect(title, findsOneWidget);
+    expect(find.text('Draft stays here'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('return review dialog localizes actions and preserves customer details', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+    controller.isVi.value = false;
+    await tester.pumpWidget(GetMaterialApp(locale: const Locale('en'),
+      supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: AdminTheme.light, home: Scaffold(body: AdminReturnsView(controller: controller))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approve collection'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminWorkflowSteps), findsOneWidget);
+    expect(find.text('Contact & adjustments'), findsOneWidget);
+    final untranslated = tester.widgetList<AdminText>(find.byType(AdminText))
+      .where((text) => !text.verbatim)
+      .where((text) => RegExp('[À-ỹĐđ]').hasMatch(adminTranslate(text.data, language: 'en')))
+      .map((text) => text.data).toSet();
+    expect(untranslated, isEmpty);
+    expect(find.textContaining('Cầu Giấy, Hà Nội'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('voucher issue buttons and switch thumbs stay visibly separate from their surfaces', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+    final theme = AdminTheme.light;
+    double contrast(Color a, Color b) {
+      final first = a.computeLuminance(), second = b.computeLuminance();
+      return first > second ? (first + 0.05) / (second + 0.05) : (second + 0.05) / (first + 0.05);
+    }
+    for (final states in [<WidgetState>{}, {WidgetState.selected},
+        {WidgetState.selected, WidgetState.hovered}]) {
+      expect(contrast(theme.switchTheme.thumbColor!.resolve(states)!,
+        theme.switchTheme.trackColor!.resolve(states)!), greaterThanOrEqualTo(3));
+    }
+    final secondary = theme.textButtonTheme.style!;
+    expect(secondary.backgroundColor!.resolve({})!.a, 1);
+    expect(contrast(secondary.foregroundColor!.resolve({})!,
+      secondary.backgroundColor!.resolve({})!), greaterThanOrEqualTo(4.5));
+    await tester.pumpWidget(GetMaterialApp(locale: const Locale('vi'),
+      supportedLocales: const [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: theme, home: Scaffold(body: AdminVouchersView(controller: controller))));
+    await tester.pumpAndSettle();
+    final issueButtons = tester.widgetList<FilledButton>(find.byType(FilledButton))
+      .where((button) => button.child is AdminText && (button.child as AdminText).data == 'Phát ngay').toList();
+    expect(issueButtons, hasLength(3));
+    for (final button in issueButtons) {
+      final label = button.child as AdminText;
+      final background = button.style!.backgroundColor!.resolve({})!;
+      expect(contrast(label.style!.color!, background), greaterThanOrEqualTo(4.5));
+    }
+    for (final toggle in tester.widgetList<Switch>(find.byType(Switch))) {
+      expect(toggle.activeColor, isNull);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AdminWebShell sidebar navigates to Brands and Banners sections', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = Get.put(AdminWebController(repository: _FakeAdminWebRepository()));
+    await controller.loadAll();
+
+    await tester.pumpWidget(const GetMaterialApp(
+      locale: Locale('vi'),
+      supportedLocales: [Locale('vi'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: AdminWebShell(),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Thương hiệu'), findsOneWidget);
+    expect(find.text('Banner'), findsOneWidget);
+
+    await tester.tap(find.text('Thương hiệu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminBrandsView), findsOneWidget);
+
+    await tester.tap(find.text('Banner').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(AdminBannersView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

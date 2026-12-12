@@ -32,91 +32,113 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
       context: context,
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => AlertDialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text(
-            record.review.hasAdminReply
-                ? 'Sửa phản hồi đánh giá'
-                : 'Trả lời đánh giá của ${record.review.authorName}',
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-          ),
-          content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AdminColors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AdminColors.border),
-                  ),
-                  child: Text(
-                    '"${record.review.text}"',
+        builder: (context, setModalState) => AdminDialog(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AdminText(
+                    record.review.hasAdminReply
+                        ? 'Sửa phản hồi đánh giá'
+                        : 'Trả lời đánh giá của ${record.review.authorName}',
                     style: const TextStyle(
-                      fontSize: 12.5,
-                      fontStyle: FontStyle.italic,
-                      color: AdminColors.inkSecondary,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: AdminColors.ink,
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () {
-                      final suggested = widget.controller.automation.value.renderAutoReply(
-                        authorName: record.review.authorName,
-                        productTitle: record.productTitle,
-                        rating: record.review.rating,
-                      );
-                      setModalState(() => replyCtrl.text = suggested);
-                    },
-                    icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                    label: const Text('Điền mẫu tự động theo số sao', style: TextStyle(fontSize: 12)),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AdminColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AdminColors.border),
+                    ),
+                    child: AdminText(
+                      '"${record.review.text}"',
+                      verbatim: true,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontStyle: FontStyle.italic,
+                        color: AdminColors.inkSecondary,
+                      ),
+                    ),
                   ),
-                ),
-                TextField(
-                  controller: replyCtrl,
-                  maxLines: 4,
-                  decoration: adminInputDecoration(
-                    label: 'Nội dung phản hồi (Nhập tay hoặc sửa mẫu) *',
-                    hint: 'Cảm ơn bạn đã tin tưởng và ủng hộ VELORA...',
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        final suggested = widget.controller.automation.value
+                            .renderAutoReply(
+                          authorName: record.review.authorName,
+                          productTitle: record.productTitle,
+                          rating: record.review.rating,
+                        );
+                        setModalState(() => replyCtrl.text = suggested);
+                      },
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 15),
+                      label: const AdminText(
+                        'Điền mẫu tự động theo số sao',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Khách hàng sẽ nhận được thông báo ngay khi bạn gửi phản hồi.',
-                  style: TextStyle(fontSize: 11.5, color: AdminColors.forestLight),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: replyCtrl,
+                    maxLines: 4,
+                    decoration: adminInputDecoration(
+                      label: 'Nội dung phản hồi (Nhập tay hoặc sửa mẫu) *',
+                      hint: 'Cảm ơn bạn đã tin tưởng và ủng hộ VELORA...',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const AdminText(
+                    'Khách hàng sẽ nhận được thông báo ngay khi bạn gửi phản hồi.',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: AdminColors.forestLight,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      OutlinedButton(
+                        onPressed:
+                            saving ? null : () => Navigator.of(context).pop(),
+                        child: const AdminText('Hủy'),
+                      ),
+                      const SizedBox(width: 10),
+                      AdminPrimaryButton(
+                        label: 'Gửi phản hồi',
+                        icon: Iconsax.send_2,
+                        loading: saving,
+                        onPressed: () async {
+                          if (replyCtrl.text.trim().isEmpty) return;
+                          setModalState(() => saving = true);
+                          final ok = await widget.controller.replyToReview(
+                            record,
+                            replyCtrl.text.trim(),
+                          );
+                          if (!context.mounted) return;
+                          setModalState(() => saving = false);
+                          if (ok) Navigator.of(context).pop();
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          actions: [
-            OutlinedButton(
-              onPressed: saving ? null : () => Navigator.of(context).pop(),
-              child: const Text('Hủy'),
-            ),
-            AdminPrimaryButton(
-              label: 'Gửi phản hồi',
-              icon: Iconsax.send_2,
-              loading: saving,
-              onPressed: () async {
-                if (replyCtrl.text.trim().isEmpty) return;
-                setModalState(() => saving = true);
-                final ok =
-                    await widget.controller.replyToReview(record, replyCtrl.text.trim());
-                if (!context.mounted) return;
-                setModalState(() => saving = false);
-                if (ok) Navigator.of(context).pop();
-              },
-            ),
-          ],
         ),
       ),
     );
@@ -133,9 +155,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
     await showDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        builder: (context, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Padding(
@@ -144,12 +164,12 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  const AdminText(
                     'Chỉnh mẫu Trả lời Đánh giá Tự động',
                     style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  const AdminText(
                     'Biến tự động thay thế: {name} (tên khách), {product} (tên sản phẩm), {stars} (số sao).',
                     style: TextStyle(fontSize: 12, color: AdminColors.inkSecondary),
                   ),
@@ -177,7 +197,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                     children: [
                       OutlinedButton(
                         onPressed: saving ? null : () => Navigator.of(context).pop(),
-                        child: const Text('Hủy'),
+                        child: const AdminText('Hủy'),
                       ),
                       const SizedBox(width: 10),
                       AdminPrimaryButton(
@@ -247,18 +267,18 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        const AdminText(
                           'Tự động trả lời',
                           style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF475569),
+                            color: AdminColors.inkSecondary,
                           ),
                         ),
                         const SizedBox(width: 6),
                         Switch(
                           value: cfg.autoReviewReply,
-                          activeTrackColor: AdminColors.forest,
+
                           onChanged: (v) => widget.controller
                               .saveAutomationSettings(
                                   cfg.copyWith(autoReviewReply: v)),
@@ -268,10 +288,10 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                     OutlinedButton.icon(
                       onPressed: _openAutoTemplatesDialog,
                       icon: const Icon(Iconsax.setting_2, size: 16),
-                      label: const Text('Mẫu phản hồi'),
+                      label: const AdminText('Mẫu phản hồi'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111827),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        foregroundColor: AdminColors.ink,
+                        side: const BorderSide(color: AdminColors.borderStrong),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -310,7 +330,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                       final summaryLeft = Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          const AdminText(
                             'Điểm đánh giá trung bình',
                             style: TextStyle(
                               fontSize: 13,
@@ -322,7 +342,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text(
+                              AdminText(
                                 total == 0 ? '0.0' : avg.toStringAsFixed(1),
                                 style: const TextStyle(
                                   fontSize: 42,
@@ -334,7 +354,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                               const SizedBox(width: 8),
                               const Padding(
                                 padding: EdgeInsets.only(bottom: 6),
-                                child: Text('/ 5.0',
+                                child: AdminText('/ 5.0',
                                     style: TextStyle(
                                         fontSize: 15, color: AdminColors.inkMuted)),
                               ),
@@ -354,7 +374,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
+                          AdminText(
                             'Tổng cộng $total lượt đánh giá đã xác thực đơn mua',
                             style: const TextStyle(fontSize: 12, color: AdminColors.inkMuted),
                           ),
@@ -373,7 +393,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                   children: [
                                     SizedBox(
                                       width: 40,
-                                      child: Text(
+                                      child: AdminText(
                                         '$star ★',
                                         style: const TextStyle(
                                           fontSize: 12.5,
@@ -396,7 +416,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                     const SizedBox(width: 12),
                                     SizedBox(
                                       width: 36,
-                                      child: Text(
+                                      child: AdminText(
                                         '$count',
                                         textAlign: TextAlign.right,
                                         style: const TextStyle(
@@ -455,11 +475,11 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                           isExpanded: true,
                           decoration: adminInputDecoration(label: 'Lọc theo sản phẩm'),
                           items: [
-                            const DropdownMenuItem(value: '', child: Text('Tất cả sản phẩm')),
+                            const DropdownMenuItem(value: '', child: AdminText('Tất cả sản phẩm')),
                             ...widget.controller.products.map(
                               (p) => DropdownMenuItem(
                                 value: p.id,
-                                child: Text(p.title, overflow: TextOverflow.ellipsis),
+                                child: AdminText(p.title, verbatim: true, overflow: TextOverflow.ellipsis),
                               ),
                             ),
                           ],
@@ -470,7 +490,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                         selected: _onlyUnreplied,
                         selectedColor: AdminColors.amber,
                         checkmarkColor: Colors.white,
-                        label: Text(
+                        label: AdminText(
                           'Chưa trả lời ($unrepliedCount)',
                           style: TextStyle(
                             color: _onlyUnreplied ? Colors.white : AdminColors.ink,
@@ -479,19 +499,20 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                         ),
                         onSelected: (v) => setState(() => _onlyUnreplied = v),
                       ),
-                      Wrap(
-                        spacing: 6,
-                        children: [
-                          ChoiceChip(
-                            label: const Text('Tất cả sao'),
+                      ShopFilterTabs(
+                        tabs: [
+                          ShopFilterTab(
+                            label: adminTr('Tất cả sao'),
                             selected: _starFilter == null,
-                            onSelected: (_) => setState(() => _starFilter = null),
+                            onTap: () => setState(() => _starFilter = null),
+                            count: 0,
                           ),
                           for (var star = 5; star >= 1; star--)
-                            ChoiceChip(
-                              label: Text('$star ★'),
+                            ShopFilterTab(
+                              label: adminTr('$star ★'),
                               selected: _starFilter == star,
-                              onSelected: (_) => setState(() => _starFilter = star),
+                              onTap: () => setState(() => _starFilter = star),
+                              count: 0,
                             ),
                         ],
                       ),
@@ -587,8 +608,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                       children: [
                                         InkWell(
                                           onTap: () => openInspect(),
-                                          child: Text(
-                                            record.productTitle,
+                                          child: AdminText(record.productTitle, verbatim: true,
                                             style: const TextStyle(
                                               fontSize: 14.5,
                                               fontWeight: FontWeight.w700,
@@ -621,8 +641,8 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                       ],
                                     ),
                                     const SizedBox(height: 6),
-                                    Text(
-                                      r.text,
+                                    AdminText(
+                                      r.text, verbatim: true,
                                       style: const TextStyle(
                                         fontSize: 13.5,
                                         color: AdminColors.ink,
@@ -675,8 +695,8 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                                       size: 24,
                                                     ),
                                                     const SizedBox(height: 2),
-                                                    Text(
-                                                      '▶️ Phát Video #${vIdx + 1}',
+                                                    AdminText(
+                                                      'Phát Video #${vIdx + 1}',
                                                       style: const TextStyle(
                                                         color: Colors.white,
                                                         fontSize: 10.5,
@@ -692,7 +712,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                       ),
                                     ],
                                     const SizedBox(height: 8),
-                                    Text(
+                                    AdminText(
                                       'Bởi ${r.authorName}'
                                       '${r.createdAt != null ? ' • ${DateFormat('dd/MM/yyyy HH:mm').format(r.createdAt!)}' : ''}',
                                       style: const TextStyle(
@@ -708,7 +728,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                         OutlinedButton.icon(
                                           onPressed: () => openInspect(),
                                           icon: const Icon(Iconsax.eye, size: 15),
-                                          label: Text(
+                                          label: AdminText(
                                             r.hasMedia
                                                 ? 'Xem Đôi giày & Phát Video/Ảnh đánh giá'
                                                 : 'Xem Đôi giày & Video sản phẩm',
@@ -730,7 +750,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                             onPressed: () =>
                                                 widget.controller.autoReplySingleReview(record),
                                             icon: const Icon(Icons.auto_awesome_rounded, size: 15),
-                                            label: const Text('Trả lời tự động',
+                                            label: const AdminText('Trả lời tự động',
                                                 style: TextStyle(fontSize: 12)),
                                             style: FilledButton.styleFrom(
                                               backgroundColor: AdminColors.sageSoft,
@@ -742,7 +762,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                         OutlinedButton.icon(
                                           onPressed: () => _openReplyDialog(record),
                                           icon: const Icon(Iconsax.edit_2, size: 15),
-                                          label: Text(
+                                          label: AdminText(
                                             r.hasAdminReply ? 'Sửa phản hồi' : 'Nhập tay',
                                             style: const TextStyle(fontSize: 12),
                                           ),
@@ -772,7 +792,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                                 const Icon(Iconsax.verify,
                                                     size: 14, color: AdminColors.forest),
                                                 const SizedBox(width: 6),
-                                                const Text(
+                                                const AdminText(
                                                   'Phản hồi từ VELORA',
                                                   style: TextStyle(
                                                     fontSize: 12,
@@ -782,7 +802,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                                 ),
                                                 if (r.adminReplyAt != null) ...[
                                                   const Spacer(),
-                                                  Text(
+                                                  AdminText(
                                                     DateFormat('dd/MM/yyyy HH:mm')
                                                         .format(r.adminReplyAt!),
                                                     style: const TextStyle(
@@ -794,8 +814,8 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                               ],
                                             ),
                                             const SizedBox(height: 4),
-                                            Text(
-                                              r.adminReply!,
+                                            AdminText(
+                                              r.adminReply!, verbatim: true,
                                               style: const TextStyle(
                                                 fontSize: 12.5,
                                                 color: AdminColors.ink,
@@ -810,7 +830,7 @@ class _AdminReviewsViewState extends State<AdminReviewsView> {
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'Xóa đánh giá',
+                                tooltip: adminTrNullable('Xóa đánh giá'),
                                 onPressed: () async {
                                   final ok = await showAdminConfirmDialog(
                                     context,

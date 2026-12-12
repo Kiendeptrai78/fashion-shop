@@ -36,7 +36,7 @@ class AdminWebController extends GetxController {
 
   final activeSection = AdminSection.dashboard.obs;
   final showVnd = true.obs;
-  final isVi = true.obs;
+  final isVi = (Get.locale?.languageCode != 'en').obs;
   final isLoading = false.obs;
   final isRefreshing = false.obs;
   final errorMessage = ''.obs;
@@ -50,6 +50,7 @@ class AdminWebController extends GetxController {
 
   void setLanguage(bool vi) {
     isVi.value = vi;
+    Get.updateLocale(Locale(vi ? 'vi' : 'en'));
     if (Get.isRegistered<ShopLocale>()) {
       Get.find<ShopLocale>().change(vi ? 'vi' : 'en');
     }
@@ -1185,6 +1186,7 @@ class AdminWebController extends GetxController {
         thumbnail: product.thumbnail.trim(),
         images: product.images,
         videos: product.videos,
+        videoSources: product.videoSources,
         description: product.description,
         productType: product.productType,
         isFeatured: product.isFeatured,
@@ -1244,6 +1246,7 @@ class AdminWebController extends GetxController {
       thumbnail: product.thumbnail,
       images: product.images,
       videos: product.videos,
+        videoSources: product.videoSources,
       description: product.description,
       productType: product.productType,
       isFeatured: isDiscontinued ? false : product.isFeatured,
@@ -1373,6 +1376,7 @@ class AdminWebController extends GetxController {
           thumbnail: product.thumbnail,
           images: product.images,
           videos: product.videos,
+        videoSources: product.videoSources,
           description: product.description,
           productType: product.productType,
           isFeatured: product.isFeatured,
@@ -2023,6 +2027,7 @@ class AdminWebController extends GetxController {
       thumbnail: product.thumbnail,
       images: product.images,
       videos: product.videos,
+        videoSources: product.videoSources,
       description: product.description,
       productType: product.productType,
       isFeatured: isFeatured,
@@ -2054,6 +2059,7 @@ class AdminWebController extends GetxController {
   Future<bool> assignVideosToProduct({
     required ProductModel product,
     required List<String> videoUrls,
+    List<Map<String, dynamic>>? videoSources,
     bool makeFeatured = true,
   }) async {
     final cleaned = videoUrls
@@ -2070,6 +2076,7 @@ class AdminWebController extends GetxController {
       thumbnail: product.thumbnail,
       images: product.images,
       videos: cleaned,
+      videoSources: videoSources ?? product.videoSources,
       description: product.description,
       productType: product.productType,
       isFeatured: makeFeatured ? true : product.isFeatured,

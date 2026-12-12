@@ -37,6 +37,7 @@ class AuthenticationRepository extends GetxController {
   ///variables
   final deviceStorage = GetStorage('app_preferences');
   final _auth = FirebaseAuth.instance;
+  Future<void>? _redirectFuture;
 
   ///get auth user data
   User get authUser => _auth.currentUser!;
@@ -60,11 +61,13 @@ class AuthenticationRepository extends GetxController {
       final snap = await ref.get();
       if (!snap.exists) {
         await ref.set({
-          'FirstName': 'Quản trị',
-          'LastName': 'Viên',
+          'FirstName': 'Nguyễn Gia',
+          'LastName': 'Kiên',
           'Username': 'ADMIN',
           'Email': user.email ?? AdminConfig.adminEmail,
-          'PhoneNumber': user.phoneNumber ?? '',
+          'PhoneNumber': (user.phoneNumber != null && user.phoneNumber!.isNotEmpty)
+              ? user.phoneNumber!
+              : '0328262456',
           'ProfilePicture': user.photoURL ?? '',
           'Role': 'Admin',
         });
@@ -77,7 +80,10 @@ class AuthenticationRepository extends GetxController {
   }
 
   ///function to determine the relevant
-  void screenRedirect() async {
+  Future<void> screenRedirect({VoidCallback? beforeNavigate}) =>
+      _redirectFuture ??= _prepareAndRedirect(beforeNavigate).whenComplete(() => _redirectFuture = null);
+
+  Future<void> _prepareAndRedirect(VoidCallback? beforeNavigate) async {
     if (kIsWeb) {
       screenRedirectAdmin();
       return;
@@ -109,15 +115,18 @@ class AuthenticationRepository extends GetxController {
         if (Get.isRegistered<AccountActivity>()) Get.delete<AccountActivity>(force: true);
         Get.put(AccountActivity(user.uid), permanent: true);
 
+        beforeNavigate?.call();
         if (ShopperPreferences.load().completed) {
           Get.offAll(() => const NavigationMenu());
         } else {
           Get.offAll(() => const ShopperOnboarding());
         }
       } else {
+        beforeNavigate?.call();
         Get.offAll(() => VerifyEmailScreen(email: _auth.currentUser?.email));
       }
     } else {
+      beforeNavigate?.call();
       //local storage
       deviceStorage.writeIfNull('IsFirstTime', true);
       deviceStorage.read('IsFirstTime') != true

@@ -19,9 +19,7 @@ Future<DateTime?> _showMonthPickerDialog(
   return showDialog<DateTime>(
     context: context,
     builder: (dialogCtx) => StatefulBuilder(
-      builder: (ctx, setModalState) => Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      builder: (ctx, setModalState) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
           child: Padding(
@@ -33,12 +31,12 @@ Future<DateTime?> _showMonthPickerDialog(
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: AdminText(
                         title,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF111827),
+                          color: AdminColors.ink,
                         ),
                       ),
                     ),
@@ -54,9 +52,9 @@ Future<DateTime?> _showMonthPickerDialog(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: AdminColors.surfaceMuted,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                    border: Border.all(color: AdminColors.border),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -67,12 +65,12 @@ Future<DateTime?> _showMonthPickerDialog(
                             setModalState(() => selectedYear -= 1),
                         icon: const Icon(Icons.chevron_left_rounded, size: 20),
                       ),
-                      Text(
+                      AdminText(
                         'Năm $selectedYear',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF111827),
+                          color: AdminColors.ink,
                         ),
                       ),
                       IconButton(
@@ -115,30 +113,30 @@ Future<DateTime?> _showMonthPickerDialog(
                         ),
                         decoration: BoxDecoration(
                           color: isPicked
-                              ? const Color(0xFF111827)
+                              ? AdminColors.ink
                               : Colors.white,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isPicked
-                                ? const Color(0xFF111827)
-                                : const Color(0xFFE5E7EB),
+                                ? AdminColors.ink
+                                : AdminColors.border,
                           ),
                         ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
+                            AdminText(
                               'Tháng $m',
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: isPicked
                                     ? Colors.white
-                                    : const Color(0xFF111827),
+                                    : AdminColors.ink,
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
+                            AdminText(
                               ordCount > 0
                                   ? '$ordCount đơn · ${controller.formatCompactMoney(rev)}'
                                   : '0 đơn',
@@ -150,7 +148,7 @@ Future<DateTime?> _showMonthPickerDialog(
                                     ? Colors.white70
                                     : (ordCount > 0
                                         ? const Color(0xFF15803D)
-                                        : const Color(0xFF94A3B8)),
+                                        : AdminColors.inkMuted),
                                 fontWeight: ordCount > 0
                                     ? FontWeight.w600
                                     : FontWeight.w400,
@@ -217,9 +215,7 @@ class AdminPeriodFilterBar extends StatelessWidget {
     final now = DateTime.now();
     await showDialog<void>(
       context: context,
-      builder: (dialogCtx) => Dialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      builder: (dialogCtx) => AdminDialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Padding(
@@ -228,12 +224,12 @@ class AdminPeriodFilterBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const AdminText(
                   'So sánh với kỳ khác',
                   style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -241,7 +237,7 @@ class AdminPeriodFilterBar extends StatelessWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Iconsax.autobrightness, size: 18),
-                  title: const Text(
+                  title: const AdminText(
                     'Tự động so với kỳ liền trước',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -256,7 +252,7 @@ class AdminPeriodFilterBar extends StatelessWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Iconsax.calendar, size: 18),
-                  title: const Text(
+                  title: const AdminText(
                     'Chọn một tháng bất kỳ để đối chiếu',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -280,7 +276,7 @@ class AdminPeriodFilterBar extends StatelessWidget {
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Iconsax.calendar_1, size: 18),
-                  title: const Text(
+                  title: const AdminText(
                     'Chọn một ngày cụ thể để đối chiếu',
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
@@ -351,31 +347,25 @@ class AdminPeriodFilterBar extends StatelessWidget {
               ? 'vs ${DateFormat('dd/MM').format(cmpDate)}'
               : 'So sánh');
 
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
-        ),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 12,
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
+            SizedBox(width: MediaQuery.sizeOf(context).width < 700 ? 300 : 480,
+              child: ShopFilterTabs(
+                tabs: [
                   for (final tab in tabs)
-                    _UnderlinePeriodTab(
-                      label: tab.$2,
+                    ShopFilterTab(
+                      label: adminTr(tab.$2),
                       selected: active == tab.$1,
                       onTap: () => controller.selectedTimeFilter.value = tab.$1,
+                      count: 0,
                     ),
                 ],
-              ),
-            ),
+              )),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Wrap(
@@ -433,60 +423,21 @@ class _CompactPickerButton extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
-        backgroundColor: active ? const Color(0xFFF8FAFC) : Colors.white,
-        foregroundColor: const Color(0xFF111827),
+        backgroundColor: active ? AdminColors.surfaceMuted : Colors.white,
+        foregroundColor: AdminColors.ink,
         side: BorderSide(
-          color: active ? const Color(0xFF111827) : const Color(0xFFD1D5DB),
+          color: active ? AdminColors.ink : AdminColors.borderStrong,
           width: active ? 1.3 : 1,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       icon: Icon(icon, size: 14),
-      label: Text(
+      label: AdminText(
         label,
         style: TextStyle(
           fontSize: 12,
           fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-        ),
-      ),
-    );
-  }
-}
-
-class _UnderlinePeriodTab extends StatelessWidget {
-  const _UnderlinePeriodTab({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 20),
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: selected ? const Color(0xFF111827) : Colors.transparent,
-              width: 2.2,
-            ),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? const Color(0xFF111827) : const Color(0xFF64748B),
-          ),
         ),
       ),
     );
@@ -508,7 +459,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   AdminWebController get c => widget.controller;
 
   String _deltaText(double current, double prev, String prevLabel) {
-    if (prev <= 0 && current <= 0) return 'So với $prevLabel: 0 ₫';
+    if (prev <= 0 && current <= 0) return adminTr('So với $prevLabel: 0 ₫');
     if (prev <= 0) return '+100% vs $prevLabel (0 ₫)';
     final pct = ((current - prev) / prev) * 100.0;
     final sign = pct >= 0 ? '+' : '';
@@ -587,8 +538,8 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                     OutlinedButton.icon(
                       onPressed: () => c.selectSection(AdminSection.orders),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF111827),
-                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        foregroundColor: AdminColors.ink,
+                        side: const BorderSide(color: AdminColors.borderStrong),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
                           vertical: 11,
@@ -598,7 +549,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                         ),
                       ),
                       icon: const Icon(Iconsax.shopping_bag, size: 16),
-                      label: Text(
+                      label: AdminText(
                         c.pendingOrdersCount > 0
                             ? 'Đơn chờ (${c.pendingOrdersCount})'
                             : 'Đơn hàng',
@@ -640,7 +591,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFE5E7EB)),
+                            border: Border.all(color: AdminColors.border),
                           ),
                           child: Wrap(
                             spacing: 22,
@@ -652,12 +603,12 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                 children: [
                                   Switch(
                                     value: c.onlyCompletedForFinance.value,
-                                    activeTrackColor: AdminColors.forest,
+
                                     onChanged: (v) =>
                                         c.onlyCompletedForFinance.value = v,
                                   ),
                                   const SizedBox(width: 4),
-                                  const Text(
+                                  const AdminText(
                                     'Chỉ tính đơn đã giao',
                                     style: TextStyle(
                                       fontSize: 12.5,
@@ -669,7 +620,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
+                                  AdminText(
                                     'Giá vốn: ${c.cogsRatePercent.value.toInt()}%',
                                     style: const TextStyle(
                                       fontSize: 12.5,
@@ -694,7 +645,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text(
+                                  const AdminText(
                                     'Thuế:',
                                     style: TextStyle(
                                       fontSize: 12.5,
@@ -702,30 +653,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  for (final vat in [0.0, 5.0, 8.0, 10.0])
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 6),
-                                      child: ChoiceChip(
-                                        label: Text(
-                                          '${vat.toInt()}%',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontWeight: FontWeight.w600,
-                                            color:
-                                                c.vatRatePercent.value == vat
-                                                    ? Colors.white
-                                                    : const Color(0xFF111827),
-                                          ),
+                                  SizedBox(width: 250, child: ShopFilterTabs(
+                                    tabs: [
+                                      for (final vat in [0.0, 5.0, 8.0, 10.0])
+                                        ShopFilterTab(
+                                          label: adminTr('${vat.toInt()}%'),
+                                          selected: c.vatRatePercent.value == vat,
+                                          onTap: () => c.vatRatePercent.value = vat,
+                                          count: 0,
                                         ),
-                                        selected: c.vatRatePercent.value == vat,
-                                        selectedColor: const Color(0xFF111827),
-                                        checkmarkColor: Colors.white,
-                                        backgroundColor:
-                                            const Color(0xFFF8FAFC),
-                                        onSelected: (_) =>
-                                            c.vatRatePercent.value = vat,
-                                      ),
-                                    ),
+                                    ],
+                                  )),
                                 ],
                               ),
                             ],
@@ -778,7 +716,7 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           value:
                               '${isLoss ? '-' : '+'}${c.formatMoney(netProfitUsd.abs())}',
                           valueColor: collectedUsd == 0
-                              ? const Color(0xFF111827)
+                              ? AdminColors.ink
                               : (isLoss
                                   ? const Color(0xFFB91C1C)
                                   : const Color(0xFF15803D)),
@@ -879,7 +817,7 @@ class _CleanMetricCard extends StatelessWidget {
     required this.value,
     required this.sub1,
     required this.sub2,
-    this.valueColor = const Color(0xFF111827),
+    this.valueColor = AdminColors.ink,
     this.sub2Positive,
     this.onTap,
   });
@@ -896,16 +834,15 @@ class _CleanMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deltaColor = sub2Positive == null
-        ? const Color(0xFF64748B)
+        ? AdminColors.inkSecondary
         : (sub2Positive! ? const Color(0xFF15803D) : const Color(0xFFB91C1C));
 
     return SizedBox(
       width: width,
-      child: Material(
-        color: Colors.white,
+      child: AdminCard(padding: EdgeInsets.zero, child: Material(
+        color: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(22),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -915,21 +852,21 @@ class _CleanMetricCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AdminText(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF64748B),
+                    color: AdminColors.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: 7),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AdminText(
                     value,
                     style: TextStyle(
                       fontSize: 21,
@@ -940,7 +877,7 @@ class _CleanMetricCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 7),
-                Text(
+                AdminText(
                   sub1,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -950,7 +887,7 @@ class _CleanMetricCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                AdminText(
                   sub2,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -966,7 +903,7 @@ class _CleanMetricCard extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -986,25 +923,20 @@ class _SoldProductsTableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final totalPairs = items.fold<int>(0, (s, item) => s + item.quantitySold);
 
-    return Container(
+    return AdminCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AdminText(
                   'Sản phẩm bán ra · $periodTitle ($totalPairs đôi)',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
               ),
@@ -1018,12 +950,12 @@ class _SoldProductsTableCard extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
+                  child: const AdminText(
                     'Xem tất cả →',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
+                      color: AdminColors.ink,
                     ),
                   ),
                 ),
@@ -1031,15 +963,15 @@ class _SoldProductsTableCard extends StatelessWidget {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(height: 1, color: Color(0xFFF1F5F9)),
+            child: Divider(height: 1, color: AdminColors.surfaceMuted),
           ),
           if (items.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 38),
               child: Center(
-                child: Text(
+                child: AdminText(
                   'Chưa có sản phẩm bán ra trong kỳ này.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 12.5, color: AdminColors.inkSecondary),
                 ),
               ),
             )
@@ -1048,7 +980,7 @@ class _SoldProductsTableCard extends StatelessWidget {
               children: [
                 for (var i = 0; i < items.take(8).length; i++) ...[
                   if (i > 0)
-                    const Divider(height: 14, color: Color(0xFFF1F5F9)),
+                    const Divider(height: 14, color: AdminColors.surfaceMuted),
                   Builder(builder: (_) {
                     final item = items[i];
                     return Row(
@@ -1065,17 +997,17 @@ class _SoldProductsTableCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AdminText(
                                 item.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111827),
+                                  color: AdminColors.ink,
                                 ),
                               ),
-                              Text(
+                              AdminText(
                                 item.variationsSummary.isNotEmpty
                                     ? item.variationsSummary
                                     : '${item.orderCount} đơn',
@@ -1083,25 +1015,25 @@ class _SoldProductsTableCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 11.5,
-                                  color: Color(0xFF64748B),
+                                  color: AdminColors.inkSecondary,
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
+                        AdminText(
                           'x${item.quantitySold}',
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
+                            color: AdminColors.ink,
                           ),
                         ),
                         const SizedBox(width: 14),
                         SizedBox(
                           width: 96,
-                          child: Text(
+                          child: AdminText(
                             controller.formatMoney(item.grossRevenueUsd),
                             textAlign: TextAlign.right,
                             style: const TextStyle(
@@ -1136,12 +1068,8 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
+    return AdminCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1150,23 +1078,23 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AdminText(
                     'Sổ đơn hàng · $periodTitle (${breakdowns.length})',
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF111827),
+                      color: AdminColors.ink,
                     ),
                   ),
                 ),
                 TextButton(
                   onPressed: () => controller.selectSection(AdminSection.orders),
-                  child: const Text(
+                  child: const AdminText(
                     'Tất cả đơn →',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
+                      color: AdminColors.ink,
                     ),
                   ),
                 ),
@@ -1177,9 +1105,9 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 28),
               child: Center(
-                child: Text(
+                child: AdminText(
                   'Không có đơn hàng trong kỳ đã chọn.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 12.5, color: AdminColors.inkSecondary),
                 ),
               ),
             )
@@ -1190,13 +1118,13 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                 constraints: const BoxConstraints(minWidth: 1020),
                 child: DataTable(
                   headingRowColor:
-                      WidgetStateProperty.all(const Color(0xFFF8FAFC)),
+                      WidgetStateProperty.all(AdminColors.surfaceMuted),
                   dataRowMinHeight: 50,
                   dataRowMaxHeight: 58,
                   columnSpacing: 20,
                   columns: const [
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Thời gian',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1205,7 +1133,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Sản phẩm / Khách',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1214,7 +1142,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Kênh TT',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1223,7 +1151,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Trạng thái',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1232,7 +1160,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Giảm giá',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1241,7 +1169,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Thực thu',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
@@ -1250,7 +1178,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Vốn + Thuế',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1259,7 +1187,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                       ),
                     ),
                     DataColumn(
-                      label: Text(
+                      label: AdminText(
                         'Lãi ròng',
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
@@ -1276,12 +1204,12 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                     return DataRow(
                       cells: [
                         DataCell(
-                          Text(
+                          AdminText(
                             DateFormat('HH:mm · dd/MM/yy')
                                 .format(b.record.order.orderDate),
                             style: const TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF475569),
+                              color: AdminColors.inkSecondary,
                             ),
                           ),
                         ),
@@ -1292,23 +1220,23 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                AdminText(
                                   b.record.order.itemsSummary(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 12.5,
-                                    color: Color(0xFF111827),
+                                    color: AdminColors.ink,
                                   ),
                                 ),
-                                Text(
+                                AdminText(
                                   b.record.customerName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 11,
-                                    color: Color(0xFF64748B),
+                                    color: AdminColors.inkSecondary,
                                   ),
                                 ),
                               ],
@@ -1316,7 +1244,7 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                           ),
                         ),
                         DataCell(
-                          Text(
+                          AdminText(
                             isVnPay ? 'VNPay' : 'COD',
                             style: const TextStyle(
                               fontSize: 12,
@@ -1333,37 +1261,37 @@ class _UnifiedOrderLedgerCard extends StatelessWidget {
                           ),
                         ),
                         DataCell(
-                          Text(
+                          AdminText(
                             b.discount > 0
                                 ? '-${controller.formatMoney(b.discount)}'
                                 : '—',
                             style: const TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF64748B),
+                              color: AdminColors.inkSecondary,
                             ),
                           ),
                         ),
                         DataCell(
-                          Text(
+                          AdminText(
                             controller.formatMoney(b.netRevenue),
                             style: const TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111827),
+                              color: AdminColors.ink,
                             ),
                           ),
                         ),
                         DataCell(
-                          Text(
+                          AdminText(
                             controller.formatMoney(b.cogs + b.tax),
                             style: const TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF64748B),
+                              color: AdminColors.inkSecondary,
                             ),
                           ),
                         ),
                         DataCell(
-                          Text(
+                          AdminText(
                             '${b.isLoss ? '-' : '+'}${controller.formatMoney(b.netProfit.abs())}',
                             style: TextStyle(
                               fontSize: 12.5,
@@ -1403,22 +1331,17 @@ class _CleanSingleBarChartCard extends StatelessWidget {
         series.fold<double>(0, (m, e) => e.revenue > m ? e.revenue : m);
     final maxY = maxRevenue <= 0 ? 100.0 : (maxRevenue * 1.25);
 
-    return Container(
+    return AdminCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AdminText(
             title,
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: AdminColors.ink,
             ),
           ),
           const SizedBox(height: 18),
@@ -1432,14 +1355,14 @@ class _CleanSingleBarChartCard extends StatelessWidget {
                   drawVerticalLine: false,
                   horizontalInterval: maxY / 4,
                   getDrawingHorizontalLine: (_) => const FlLine(
-                    color: Color(0xFFF1F5F9),
+                    color: AdminColors.surfaceMuted,
                     strokeWidth: 1,
                   ),
                 ),
                 borderData: FlBorderData(show: false),
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => const Color(0xFF111827),
+                    getTooltipColor: (_) => AdminColors.ink,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final item = series[group.x.toInt()];
                       return BarTooltipItem(
@@ -1464,11 +1387,11 @@ class _CleanSingleBarChartCard extends StatelessWidget {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 54,
-                      getTitlesWidget: (value, meta) => Text(
+                      getTitlesWidget: (value, meta) => AdminText(
                         controller.formatCompactMoney(value),
                         style: const TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF64748B),
+                          color: AdminColors.inkSecondary,
                         ),
                       ),
                     ),
@@ -1483,7 +1406,7 @@ class _CleanSingleBarChartCard extends StatelessWidget {
                         }
                         return Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(
+                          child: AdminText(
                             series[idx].label,
                             style: TextStyle(
                               fontSize: 11.5,
@@ -1491,8 +1414,8 @@ class _CleanSingleBarChartCard extends StatelessWidget {
                                   ? FontWeight.w700
                                   : FontWeight.w500,
                               color: idx == series.length - 1
-                                  ? const Color(0xFF111827)
-                                  : const Color(0xFF64748B),
+                                  ? AdminColors.ink
+                                  : AdminColors.inkSecondary,
                             ),
                           ),
                         );
@@ -1535,37 +1458,32 @@ class _LowStockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AdminCard(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               const Expanded(
-                child: Text(
+                child: AdminText(
                   'Sắp hết hàng (≤ 10 đôi)',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
               ),
               TextButton(
                 onPressed: () =>
                     controller.selectSection(AdminSection.products),
-                child: const Text(
+                child: const AdminText(
                   'Nhập kho →',
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
               ),
@@ -1587,9 +1505,9 @@ class _LowStockCard extends StatelessWidget {
                     width: tileW,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: AdminColors.surfaceMuted,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      border: Border.all(color: AdminColors.border),
                     ),
                     child: Row(
                       children: [
@@ -1604,23 +1522,22 @@ class _LowStockCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                product.title,
+                              AdminText(product.title, verbatim: true,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF111827),
+                                  color: AdminColors.ink,
                                 ),
                               ),
-                              Text(
+                              AdminText(
                                 product.brand?.name ?? product.categoryName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF64748B),
+                                  color: AdminColors.inkSecondary,
                                 ),
                               ),
                             ],
@@ -1642,7 +1559,7 @@ class _LowStockCard extends StatelessWidget {
                                   : const Color(0xFFE2E8F0),
                             ),
                           ),
-                          child: Text(
+                          child: AdminText(
                             isOut ? 'Hết hàng' : 'Còn ${product.stock}',
                             style: TextStyle(
                               fontSize: 11,

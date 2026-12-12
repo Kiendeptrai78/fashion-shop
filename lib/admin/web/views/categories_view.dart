@@ -131,9 +131,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
       context: context,
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
-        builder: (context, setModalState) => Dialog(
-          backgroundColor: AdminColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        builder: (context, setModalState) => AdminDialog(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 500),
             child: Padding(
@@ -147,7 +145,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             existing == null
                                 ? 'Thêm Bộ sưu tập / Danh mục mới'
                                 : 'Chỉnh sửa Danh mục ${existing.name}',
@@ -188,8 +186,8 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      activeTrackColor: AdminColors.forest,
-                      title: const Text(
+
+                      title: const AdminText(
                         'Hiển thị trên Trang chủ & Thanh lọc',
                         style: TextStyle(
                             fontSize: 13.5, fontWeight: FontWeight.w600),
@@ -204,7 +202,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                         OutlinedButton(
                           onPressed:
                               saving ? null : () => Navigator.of(context).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 10),
                         AdminPrimaryButton(
@@ -430,37 +428,37 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: AdminColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AdminText(
             label,
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF64748B),
+              color: AdminColors.inkSecondary,
             ),
           ),
           const SizedBox(height: 6),
-          Text(
+          AdminText(
             value,
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: AdminColors.ink,
               letterSpacing: -0.3,
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          AdminText(
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 11.5,
-              color: Color(0xFF64748B),
+              color: AdminColors.inkSecondary,
             ),
           ),
         ],
@@ -495,7 +493,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isSelected ? AdminColors.forest : const Color(0xFFE5E7EB),
+          color: isSelected ? AdminColors.forest : AdminColors.border,
           width: isSelected ? 1.5 : 1,
         ),
       ),
@@ -510,9 +508,9 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                 height: 76,
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AdminColors.surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  border: Border.all(color: AdminColors.border),
                 ),
                 child: heroImage.isNotEmpty
                     ? CachedNetworkImage(
@@ -521,7 +519,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                       )
                     : Icon(
                         meta.icon,
-                        color: const Color(0xFF475569),
+                        color: AdminColors.inkSecondary,
                         size: 28,
                       ),
               ),
@@ -533,12 +531,12 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             c.localizeCategory(cat.name),
                             style: const TextStyle(
                               fontSize: 16.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF111827),
+                              color: AdminColors.ink,
                             ),
                           ),
                         ),
@@ -549,10 +547,10 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF1F5F9),
+                            color: AdminColors.surfaceMuted,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(
+                          child: AdminText(
                             '${catProducts.length} mẫu giày',
                             style: const TextStyle(
                               fontSize: 12,
@@ -564,12 +562,12 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    AdminText(
                       statsParts.join('  ·  '),
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF475569),
+                        color: AdminColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -578,7 +576,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
             ],
           ),
           const SizedBox(height: 16),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: AdminColors.surfaceMuted),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -605,10 +603,10 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                             height: 36,
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: AdminColors.surfaceMuted,
                               borderRadius: BorderRadius.circular(8),
                               border:
-                                  Border.all(color: const Color(0xFFE5E7EB)),
+                                  Border.all(color: AdminColors.border),
                             ),
                             child: CachedNetworkImage(
                               imageUrl: p.thumbnail,
@@ -630,7 +628,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                       : Icons.keyboard_arrow_down_rounded,
                   size: 18,
                 ),
-                label: Text(
+                label: AdminText(
                   isSelected
                       ? 'Thu gọn'
                       : 'Xem ${catProducts.length} mẫu giày',
@@ -643,7 +641,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                   backgroundColor:
                       isSelected ? AdminColors.forest : Colors.white,
                   foregroundColor:
-                      isSelected ? Colors.white : const Color(0xFF111827),
+                      isSelected ? Colors.white : AdminColors.ink,
                   side: BorderSide(
                     color: isSelected
                         ? AdminColors.forest
@@ -660,12 +658,12 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
               ),
               const SizedBox(width: 6),
               IconButton(
-                tooltip: 'Chỉnh sửa danh mục',
+                tooltip: adminTrNullable('Chỉnh sửa danh mục'),
                 onPressed: () => _openEditor(existing: cat),
                 icon: const Icon(
                   Iconsax.edit_2,
                   size: 17,
-                  color: Color(0xFF475569),
+                  color: AdminColors.inkSecondary,
                 ),
               ),
             ],
@@ -681,7 +679,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: AdminColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFCBD5E1)),
       ),
@@ -691,21 +689,21 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AdminText(
                   '${c.localizeCategory(cat.name)} (${products.length} mẫu)',
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF111827),
+                    color: AdminColors.ink,
                   ),
                 ),
               ),
               TextButton(
                 onPressed: () => c.selectSection(AdminSection.products),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF111827),
+                  foregroundColor: AdminColors.ink,
                 ),
-                child: const Text(
+                child: const AdminText(
                   'Mở Kho hàng →',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
@@ -715,7 +713,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                 onPressed: () => _toggleCategoryDrawer(cat.id),
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF111827),
+                  foregroundColor: AdminColors.ink,
                   side: const BorderSide(color: Color(0xFFCBD5E1)),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -726,7 +724,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                   ),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 17),
-                label: const Text(
+                label: const AdminText(
                   'Thu gọn',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
@@ -740,9 +738,9 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
           if (products.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
+              child: AdminText(
                 'Chưa có mẫu giày nào trong danh mục này.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: TextStyle(fontSize: 13, color: AdminColors.inkSecondary),
               ),
             )
           else
@@ -778,7 +776,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
                               border:
-                                  Border.all(color: const Color(0xFFE5E7EB)),
+                                  Border.all(color: AdminColors.border),
                             ),
                             child: Row(
                               children: [
@@ -787,7 +785,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                                   height: 52,
                                   padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
+                                    color: AdminColors.surfaceMuted,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: CachedNetworkImage(
@@ -801,26 +799,25 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        p.title,
+                                      AdminText(p.title, verbatim: true,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: 12.5,
                                           fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF111827),
+                                          color: AdminColors.ink,
                                           decoration: isDisc
                                               ? TextDecoration.lineThrough
                                               : null,
                                         ),
                                       ),
                                       const SizedBox(height: 3),
-                                      Text(
+                                      AdminText(
                                         '${c.formatMoney(price)} · ${p.stock} đôi',
                                         style: const TextStyle(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w600,
-                                          color: Color(0xFF475569),
+                                          color: AdminColors.inkSecondary,
                                         ),
                                       ),
                                       const SizedBox(height: 5),
@@ -839,7 +836,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                                               borderRadius:
                                                   BorderRadius.circular(4),
                                             ),
-                                            child: Text(
+                                            child: AdminText(
                                               isDisc ? 'Ngừng bán' : 'Đang bán',
                                               style: TextStyle(
                                                 fontSize: 10.5,
@@ -855,12 +852,12 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                                             onTap: () =>
                                                 c.toggleProductDiscontinued(
                                                     p, !isDisc),
-                                            child: Text(
+                                            child: AdminText(
                                               isDisc ? 'Mở lại' : 'Ngừng',
                                               style: const TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
-                                                color: Color(0xFF64748B),
+                                                color: AdminColors.inkSecondary,
                                                 decoration:
                                                     TextDecoration.underline,
                                               ),
@@ -891,7 +888,7 @@ class _AdminCategoriesViewState extends State<AdminCategoriesView> {
                   foregroundColor: const Color(0xFF334155),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 17),
-                label: const Text(
+                label: const AdminText(
                   'Thu gọn danh sách ↑',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),

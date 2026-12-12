@@ -90,10 +90,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                 st.user.email.toLowerCase().contains(q);
           }).toList();
 
-          return Dialog(
-            backgroundColor: AdminColors.surface,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          return AdminDialog(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620, maxHeight: 760),
               child: Column(
@@ -108,7 +105,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text(
+                          child: AdminText(
                             existing == null
                                 ? (shipping
                                     ? 'Tạo Mã Miễn phí vận chuyển (Freeship)'
@@ -138,7 +135,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // Explicit 2-Type Selector right at the top
-                            const Text(
+                            const AdminText(
                               'Loại Voucher',
                               style: TextStyle(
                                 fontSize: 13,
@@ -183,7 +180,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                           ),
                                           const SizedBox(width: 8),
                                           const Expanded(
-                                            child: Text(
+                                            child: AdminText(
                                               'Giảm giá sản phẩm (%)',
                                               style: TextStyle(
                                                 fontSize: 13,
@@ -231,7 +228,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                           ),
                                           const SizedBox(width: 8),
                                           const Expanded(
-                                            child: Text(
+                                            child: AdminText(
                                               'Miễn phí vận chuyển',
                                               style: TextStyle(
                                                 fontSize: 13,
@@ -254,9 +251,9 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                               textCapitalization: TextCapitalization.characters,
                               validator: (v) {
                                 final s = (v ?? '').trim();
-                                if (s.isEmpty) return 'Vui lòng nhập mã voucher';
+                                if (s.isEmpty) return adminTr('Vui lòng nhập mã voucher');
                                 if (s.contains(' ')) {
-                                  return 'Mã voucher không được có khoảng trắng';
+                                  return adminTr('Mã voucher không được có khoảng trắng');
                                 }
                                 return null;
                               },
@@ -292,7 +289,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                       validator: (v) {
                                         final n = int.tryParse((v ?? '').trim());
                                         if (n == null || n <= 0 || n > 100) {
-                                          return 'Từ 1 đến 100%';
+                                          return adminTr('Từ 1 đến 100%');
                                         }
                                         return null;
                                       },
@@ -315,7 +312,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                         final n =
                                             double.tryParse((v ?? '').trim());
                                         if (n == null || n <= 0) {
-                                          return 'Nhập số dương';
+                                          return adminTr('Nhập số dương');
                                         }
                                         return null;
                                       },
@@ -329,7 +326,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(top: 5),
-                                child: Text(
+                                child: AdminText(
                                   'Tối đa quy đổi: ${formatShopMoney(maxUsd, language: 'vi')}',
                                   style: const TextStyle(
                                     fontSize: 11.5,
@@ -392,7 +389,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                     ),
                                     icon:
                                         const Icon(Iconsax.calendar, size: 16),
-                                    label: Text(
+                                    label: AdminText(
                                       'HSD: ${DateFormat('dd/MM/yyyy').format(expires)}',
                                       style: const TextStyle(fontSize: 12.5),
                                     ),
@@ -402,7 +399,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                             ),
                             Padding(
                               padding: const EdgeInsets.only(top: 5),
-                              child: Text(
+                              child: AdminText(
                                 'Đơn tối thiểu quy đổi: ${formatShopMoney(minUsd, language: 'vi')}',
                                 style: const TextStyle(
                                   fontSize: 11.5,
@@ -423,7 +420,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
+                                  const AdminText(
                                     'Đối tượng áp dụng',
                                     style: TextStyle(
                                       fontSize: 13,
@@ -441,27 +438,27 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                     items: const [
                                       DropdownMenuItem(
                                         value: 'all',
-                                        child: Text('Tất cả khách hàng'),
+                                        child: AdminText('Tất cả khách hàng'),
                                       ),
                                       DropdownMenuItem(
                                         value: 'newMember',
-                                        child: Text(
+                                        child: AdminText(
                                           'Thành viên mới (chưa mua đơn nào)',
                                         ),
                                       ),
                                       DropdownMenuItem(
                                         value: 'loyal',
-                                        child: Text(
+                                        child: AdminText(
                                           'Khách lâu năm & VIP (≥ 1 đơn)',
                                         ),
                                       ),
                                       DropdownMenuItem(
                                         value: 'vip',
-                                        child: Text('Chỉ Khách VIP'),
+                                        child: AdminText('Chỉ Khách VIP'),
                                       ),
                                       DropdownMenuItem(
                                         value: 'specific',
-                                        child: Text(
+                                        child: AdminText(
                                           'Chọn đích danh từng khách...',
                                         ),
                                       ),
@@ -475,8 +472,8 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                     SwitchListTile(
                                       contentPadding: EdgeInsets.zero,
                                       dense: true,
-                                      activeColor: AdminColors.forest,
-                                      title: Text(
+
+                                      title: AdminText(
                                         'Loại trừ tài khoản bom hàng ($bomCount tài khoản)',
                                         style: const TextStyle(
                                           fontSize: 12.5,
@@ -530,7 +527,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                                     .remove(st.user.id);
                                               }
                                             }),
-                                            title: Text(
+                                            title: AdminText(
                                               st.user.fullName.trim().isNotEmpty
                                                   ? st.user.fullName
                                                   : st.user.email,
@@ -541,7 +538,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),
-                                            subtitle: Text(
+                                            subtitle: AdminText(
                                               '${st.user.email} · ${st.receivedOrders} nhận / ${st.cancelledOrders} hủy',
                                               style:
                                                   const TextStyle(fontSize: 11),
@@ -552,7 +549,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                     ),
                                   ],
                                   const SizedBox(height: 6),
-                                  Text(
+                                  AdminText(
                                     'Áp dụng cho ${matchedUsers.length} khách hàng phù hợp.',
                                     style: const TextStyle(
                                       fontSize: 12,
@@ -567,8 +564,8 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
                               dense: true,
-                              activeColor: AdminColors.forest,
-                              title: const Text(
+
+                              title: const AdminText(
                                 'Kích hoạt Voucher ngay',
                                 style: TextStyle(
                                   fontSize: 13,
@@ -582,8 +579,8 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                             SwitchListTile(
                               contentPadding: EdgeInsets.zero,
                               dense: true,
-                              activeColor: AdminColors.forest,
-                              title: Text(
+
+                              title: AdminText(
                                 'Gửi thông báo đẩy tới ${matchedUsers.length} khách hàng',
                                 style: const TextStyle(
                                   fontSize: 13,
@@ -611,7 +608,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                         OutlinedButton(
                           onPressed:
                               saving ? null : () => Navigator.of(context).pop(),
-                          child: const Text('Hủy'),
+                          child: const AdminText('Hủy'),
                         ),
                         const SizedBox(width: 10),
                         AdminPrimaryButton(
@@ -625,7 +622,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                                 selectedUserIds.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text(
+                                  content: AdminText(
                                     'Vui lòng chọn ít nhất 1 khách hàng nhận Voucher.',
                                   ),
                                 ),
@@ -704,7 +701,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
+              AdminText(
                 label,
                 style: const TextStyle(
                   fontSize: 12.5,
@@ -712,7 +709,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                   color: AdminColors.ink,
                 ),
               ),
-              Text(
+              AdminText(
                 '-$percent% · $targetCount khách',
                 style: const TextStyle(
                   fontSize: 11,
@@ -727,24 +724,27 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
             child: FittedBox(
               child: Switch(
                 value: enabled,
-                activeColor: AdminColors.forest,
+
                 onChanged: onToggle,
               ),
             ),
           ),
-          TextButton(
+          const SizedBox(width: 8),
+          FilledButton(
             onPressed: _autoBusy ? null : onIssueNow,
-            style: TextButton.styleFrom(
-              minimumSize: Size.zero,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(82, 32),
+              backgroundColor: AdminColors.action,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: const Text(
+            child: const AdminText(
               'Phát ngay',
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: AdminColors.forest,
+                color: Colors.white,
               ),
             ),
           ),
@@ -792,7 +792,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AdminText(
                   v.shipping ? 'FREESHIP' : '-${v.percent}%',
                   style: TextStyle(
                     fontSize: 14,
@@ -801,7 +801,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                   ),
                 ),
                 const SizedBox(height: 1),
-                Text(
+                AdminText(
                   v.shipping ? 'Vận chuyển' : 'Sản phẩm',
                   style: const TextStyle(
                     fontSize: 10,
@@ -824,7 +824,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    AdminText(
                       v.code,
                       style: const TextStyle(
                         fontSize: 13.5,
@@ -833,8 +833,8 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                         color: AdminColors.ink,
                       ),
                     ),
-                    Text(
-                      '· ${v.title}',
+                    AdminText(
+                      '· ${v.title}', verbatim: true,
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -844,7 +844,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                   ],
                 ),
                 const SizedBox(height: 3),
-                Text(
+                AdminText(
                   '$maxText$minText · Đối tượng: ${v.audienceSummary} · HSD: ${DateFormat('dd/MM/yyyy').format(v.expires)}',
                   softWrap: true,
                   style: const TextStyle(
@@ -864,7 +864,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
               color: statusBg,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text(
+            child: AdminText(
               statusLabel,
               style: TextStyle(
                 fontSize: 11.5,
@@ -881,14 +881,14 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
             child: FittedBox(
               child: Switch(
                 value: v.active,
-                activeColor: AdminColors.forest,
+
                 onChanged: (val) =>
                     widget.controller.toggleVoucherActive(v, val),
               ),
             ),
           ),
           IconButton(
-            tooltip: 'Chỉnh sửa',
+            tooltip: adminTrNullable('Chỉnh sửa'),
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             onPressed: () => _openEditor(existing: v),
             icon: const Icon(
@@ -898,7 +898,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
             ),
           ),
           IconButton(
-            tooltip: 'Xóa voucher',
+            tooltip: adminTrNullable('Xóa voucher'),
             constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             onPressed: () async {
               final ok = await showAdminConfirmDialog(
@@ -938,7 +938,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
               children: [
                 Icon(icon, size: 17, color: AdminColors.ink),
                 const SizedBox(width: 8),
-                Text(
+                AdminText(
                   '$title (${items.length})',
                   style: const TextStyle(
                     fontSize: 14,
@@ -948,7 +948,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
+                  child: AdminText(
                     subtitle,
                     style: const TextStyle(
                       fontSize: 12,
@@ -963,7 +963,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
           if (items.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-              child: Text(
+              child: AdminText(
                 'Chưa có mã nào trong nhóm này.',
                 style: TextStyle(fontSize: 12.5, color: AdminColors.inkMuted),
               ),
@@ -1018,9 +1018,9 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
           .length;
 
       final typeTabs = [
-        ('all', 'Tất cả (${audienceFiltered.length})'),
-        ('shipping', 'Mã Freeship (${shippingList.length})'),
-        ('product', 'Mã Giảm giá SP (${productList.length})'),
+        ('all', 'Tất cả', audienceFiltered.length),
+        ('shipping', 'Miễn phí vận chuyển', shippingList.length),
+        ('product', 'Giảm giá sản phẩm', productList.length),
       ];
 
       return SingleChildScrollView(
@@ -1053,7 +1053,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                         ),
                       ),
                       icon: const Icon(Icons.local_shipping_outlined, size: 17),
-                      label: const Text(
+                      label: const AdminText(
                         '+ Mã Freeship',
                         style: TextStyle(
                           fontSize: 13,
@@ -1094,7 +1094,7 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                             color: AdminColors.forest,
                           ),
                           SizedBox(width: 6),
-                          Text(
+                          AdminText(
                             'Phát tự động:',
                             style: TextStyle(
                               fontSize: 12.5,
@@ -1156,58 +1156,26 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                 ),
                 const SizedBox(height: 14),
 
-                // Colorless underline Type Tabs + Audience Filter on one clean bar
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AdminColors.border),
-                  ),
+                // Shared mobile type tabs and audience filter
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Wrap(
                     alignment: WrapAlignment.spaceBetween,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 16,
                     runSpacing: 8,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (var i = 0; i < typeTabs.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 22),
-                            InkWell(
-                              onTap: () =>
-                                  setState(() => _typeFilter = typeTabs[i].$1),
-                              child: Container(
-                                height: 44,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: _typeFilter == typeTabs[i].$1
-                                          ? AdminColors.ink
-                                          : Colors.transparent,
-                                      width: 2,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  typeTabs[i].$2,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _typeFilter == typeTabs[i].$1
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: _typeFilter == typeTabs[i].$1
-                                        ? AdminColors.ink
-                                        : AdminColors.inkSecondary,
-                                  ),
-                                ),
-                              ),
+                      SizedBox(width: width < 700 ? 300 : 560, child: ShopFilterTabs(
+                        tabs: [
+                          for (final tab in typeTabs)
+                            ShopFilterTab(
+                              label: adminTr(tab.$2),
+                              selected: _typeFilter == tab.$1,
+                              onTap: () => setState(() => _typeFilter = tab.$1),
+                              count: tab.$3,
                             ),
-                          ],
                         ],
-                      ),
+                      )),
                       DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: _audienceFilter,
@@ -1219,23 +1187,23 @@ class _AdminVouchersViewState extends State<AdminVouchersView> {
                           items: const [
                             DropdownMenuItem(
                               value: 'all',
-                              child: Text('Đối tượng: Tất cả'),
+                              child: AdminText('Đối tượng: Tất cả'),
                             ),
                             DropdownMenuItem(
                               value: 'newMember',
-                              child: Text('Đối tượng: Thành viên mới'),
+                              child: AdminText('Đối tượng: Thành viên mới'),
                             ),
                             DropdownMenuItem(
                               value: 'loyal',
-                              child: Text('Đối tượng: Khách lâu năm'),
+                              child: AdminText('Đối tượng: Khách lâu năm'),
                             ),
                             DropdownMenuItem(
                               value: 'vip',
-                              child: Text('Đối tượng: Khách VIP'),
+                              child: AdminText('Đối tượng: Khách VIP'),
                             ),
                             DropdownMenuItem(
                               value: 'specific',
-                              child: Text('Đối tượng: Tặng riêng'),
+                              child: AdminText('Đối tượng: Tặng riêng'),
                             ),
                           ],
                           onChanged: (v) =>

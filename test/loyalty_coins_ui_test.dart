@@ -54,14 +54,18 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       var enabled = false;
+      var walletOpened = false;
       final content = StatefulBuilder(builder: (context, setState) => SingleChildScrollView(
         child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
-          const LoyaltyCoinsTile(balance: 1000), const SizedBox(height: 16),
+          LoyaltyCoinsTile(balance: 1000, onTap: () => walletOpened = true),
+          const SizedBox(height: 16),
           LoyaltyCoinsTile(balance: 1000, useCoins: enabled,
             onChanged: (value) => setState(() => enabled = value)),
         ]))));
       await tester.pumpWidget(app(Scaffold(body: content), language: language, textScale: 1.3));
       expect(find.byType(GoldCoinIcon), findsNWidgets(2));
+      await tester.tap(find.text(language == 'en' ? 'VELORA Coins' : 'Xu tích lũy'));
+      expect(walletOpened, isTrue);
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(enabled, isTrue);

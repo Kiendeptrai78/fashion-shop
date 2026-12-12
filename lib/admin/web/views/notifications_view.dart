@@ -51,7 +51,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
     if (!_formKey.currentState!.validate()) return;
     if (_audienceMode == 'user' && (_selectedUserId == null || _selectedUserId!.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Vui lòng chọn khách hàng nhận thông báo.')),
+        const SnackBar(content: AdminText('Vui lòng chọn khách hàng nhận thông báo.')),
       );
       return;
     }
@@ -103,7 +103,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const AdminText(
               'Nhu cầu khách hàng gần đây',
               style: TextStyle(
                 fontSize: 15,
@@ -127,7 +127,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
             ],
             const SizedBox(height: 12),
             if (interests.isEmpty)
-              const Text(
+              const AdminText(
                 'Chưa có dữ liệu tương tác mới.',
                 style: TextStyle(fontSize: 12.5, color: AdminColors.inkMuted),
               )
@@ -147,7 +147,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                           ? 'Bình luận'
                           : 'Tìm kiếm';
                   const sourceBadgeColor = Color(0xFF334155);
-                  const sourceBadgeBg = Color(0xFFF1F5F9);
+                  const sourceBadgeBg = AdminColors.surfaceMuted;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -173,7 +173,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(
+                                    child: AdminText(
                                       '${interest.userName} (${interest.userEmail})',
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -187,8 +187,8 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                               ),
                               if (interest.lastQuery.isNotEmpty) ...[
                                 const SizedBox(height: 5),
-                                Text(
-                                  interest.lastQuery,
+                                AdminText(
+                                  interest.lastQuery, verbatim: true,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AdminColors.inkSecondary,
@@ -198,7 +198,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                               ],
                               if (tags.isNotEmpty) ...[
                                 const SizedBox(height: 4),
-                                Text(
+                                AdminText(
                                   'Danh mục quan tâm: $tags (${interest.queryCount} tương tác)',
                                   style: const TextStyle(
                                     fontSize: 11.5,
@@ -246,7 +246,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                             });
                           },
                           icon: const Icon(Iconsax.flash_1, size: 15),
-                          label: const Text('Tung sản phẩm tương tự', style: TextStyle(fontSize: 12)),
+                          label: const AdminText('Tung sản phẩm tương tự', style: TextStyle(fontSize: 12)),
                           style: FilledButton.styleFrom(
                             backgroundColor: AdminColors.sageSoft,
                             foregroundColor: AdminColors.forest,
@@ -269,7 +269,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              const AdminText(
                 'Soạn thông báo',
                 style: TextStyle(
                   fontSize: 16,
@@ -290,11 +290,11 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                       items: [
                         DropdownMenuItem(
                           value: 'all',
-                          child: Text('Tất cả khách hàng (${clients.length})'),
+                          child: AdminText('Tất cả khách hàng (${clients.length})'),
                         ),
                         const DropdownMenuItem(
                           value: 'user',
-                          child: Text('Một khách hàng cụ thể'),
+                          child: AdminText('Một khách hàng cụ thể'),
                         ),
                       ],
                       onChanged: (v) => setState(() {
@@ -314,10 +314,10 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                       isExpanded: true,
                       decoration: adminInputDecoration(label: 'Loại thông báo'),
                       items: const [
-                        DropdownMenuItem(value: 'promo', child: Text('Khuyến mãi / Tin tức')),
+                        DropdownMenuItem(value: 'promo', child: AdminText('Khuyến mãi / Tin tức')),
                         DropdownMenuItem(
-                            value: 'product', child: Text('Sản phẩm mới (Mở trang SP)')),
-                        DropdownMenuItem(value: 'order', child: Text('Cập nhật đơn hàng')),
+                            value: 'product', child: AdminText('Sản phẩm mới (Mở trang SP)')),
+                        DropdownMenuItem(value: 'order', child: AdminText('Cập nhật đơn hàng')),
                       ],
                       onChanged: (v) => setState(() => _kind = v ?? 'promo'),
                     ),
@@ -336,7 +336,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                   items: clients
                       .map((c) => DropdownMenuItem(
                             value: c.id,
-                            child: Text(
+                            child: AdminText(
                               '${c.fullName.trim().isNotEmpty ? c.fullName : c.username} (${c.email})',
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -357,10 +357,10 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                     label: 'Liên kết tới sản phẩm (khi khách nhấn vào thông báo)',
                   ),
                   items: [
-                    const DropdownMenuItem(value: '', child: Text('— Chọn sản phẩm —')),
+                    const DropdownMenuItem(value: '', child: AdminText('— Chọn sản phẩm —')),
                     ...products.map((p) => DropdownMenuItem(
                           value: p.id,
-                          child: Text(p.title, overflow: TextOverflow.ellipsis),
+                          child: AdminText(p.title, verbatim: true, overflow: TextOverflow.ellipsis),
                         )),
                   ],
                   onChanged: (v) => setState(() => _selectedProductId = v ?? ''),
@@ -393,7 +393,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
               const SizedBox(height: 14),
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
-                title: const Text(
+                title: const AdminText(
                   'Bản dịch Tiếng Anh (tùy chọn — tự động dùng bản Tiếng Việt nếu bỏ trống)',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -457,7 +457,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          const AdminText(
                             'XEM TRƯỚC TRÊN APP KHÁCH HÀNG',
                             style: TextStyle(
                               fontSize: 10,
@@ -467,7 +467,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          Text(
+                          AdminText(
                             _titleViCtrl.text.trim().isNotEmpty
                                 ? _titleViCtrl.text.trim()
                                 : 'Tiêu đề thông báo sẽ hiện ở đây',
@@ -478,7 +478,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                             ),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          AdminText(
                             _bodyViCtrl.text.trim().isNotEmpty
                                 ? _bodyViCtrl.text.trim()
                                 : 'Nội dung chi tiết thông báo...',
@@ -531,7 +531,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AdminText(
                         '${widget.controller.pushDeviceCount.value} thiết bị đăng ký FCM Push',
                         style: const TextStyle(
                           fontSize: 14,
@@ -540,7 +540,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(
+                      AdminText(
                         '${clients.length} tài khoản khách hàng nhận thông báo trong hộp thư In-App ngay lập tức.',
                         style: const TextStyle(fontSize: 12, color: AdminColors.inkSecondary),
                       ),
@@ -556,7 +556,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AdminText(
                   'Lịch sử đã gửi (${campaigns.length})',
                   style: const TextStyle(
                     fontSize: 15.5,
@@ -594,8 +594,8 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                                     runSpacing: 4,
                                     crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
-                                      Text(
-                                        c.titleVi,
+                                      AdminText(
+                                        c.titleVi, verbatim: true,
                                         style: const TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
@@ -610,8 +610,8 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                                     ],
                                   ),
                                   const SizedBox(height: 4),
-                                  Text(
-                                    c.bodyVi,
+                                  AdminText(
+                                    c.bodyVi, verbatim: true,
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       color: AdminColors.inkSecondary,
@@ -619,7 +619,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                                     ),
                                   ),
                                   const SizedBox(height: 6),
-                                  Text(
+                                  AdminText(
                                     '${c.audienceLabel}'
                                     '${c.createdAt != null ? ' • ${DateFormat('dd/MM/yyyy HH:mm').format(c.createdAt!)}' : ''}',
                                     style: const TextStyle(
@@ -631,7 +631,7 @@ class _AdminNotificationsViewState extends State<AdminNotificationsView> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'Xóa lịch sử',
+                              tooltip: adminTrNullable('Xóa lịch sử'),
                               onPressed: () => widget.controller.deleteCampaignLog(c),
                               icon: const Icon(Iconsax.trash,
                                   size: 16, color: AdminColors.inkMuted),
